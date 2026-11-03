@@ -4,46 +4,34 @@
       <div v-if="posts.length">
         <div class="content">
           <article
-            class="cursor"
-            data-aos="fade-up"
-            v-for="(post, index) in posts"
+            class="post-summary"
+            v-for="post in posts"
             :key="post.id"
             @mouseenter="showTipsPost(post)"
           >
-            <RouterLink :to="{ name: 'post', params: { number: post.number, post } }">
-              <div class="post-header">
-                <!-- 当前三种尺寸实测第二张卡片为 LCP：首两张直接加载，只提升第二张，后续封面交给浏览器懒加载。 -->
-                <Cover
-                  :src="post.cover.src"
-                  :cover-key="post.cover.key"
-                  :fallback="post.cover.fallback"
-                  :alt="post.cover.title"
-                  :loading="index < 2 ? 'eager' : 'lazy'"
-                  :fetchpriority="index === 1 ? 'high' : 'auto'"
-                />
-                <div class="post-head">
-                  <h3>{{ post.title }}</h3>
-                  <span>{{ post.cover.title }}</span>
-                </div>
-              </div>
+              <!-- 首页复用原索引和永久链接，只展示文字；不挂载 Cover，因此不请求文章封面。
+                   标题链接扩展到整条摘要，分类/标签及摘要内链接保持各自独立，避免嵌套链接。 -->
+              <h2 class="post-title">
+                <RouterLink :to="{ name: 'post', params: { number: post.number } }">{{ post.title }}</RouterLink>
+              </h2>
               <div class="post-body">
                 <MarkDown :content="post.description" />
               </div>
               <div class="post-meta">
                 <span>
                   <i class="icon icon-calendar"></i>
-                  {{ post.created_at }}
+                  <time :datetime="post.created_at">{{ post.created_at }}</time>
                 </span>
                 <span>
                   <i class="icon icon-bookmark-empty"></i>
-                  {{ post.milestone ? post.milestone.title : '未分类' }}
+                  <RouterLink v-if="post.milestone" to="/category.html">{{ post.milestone.title }}</RouterLink>
+                  <template v-else>未分类</template>
                 </span>
                 <span>
                   <i class="icon icon-tag"></i>
-                  <span v-for="label in post.labels.slice(0, 2)" :key="label.id">{{ label.name }}</span>
+                  <RouterLink v-for="label in post.labels.slice(0, 2)" :key="label.id" to="/tag.html">{{ label.name }}</RouterLink>
                 </span>
               </div>
-            </RouterLink>
           </article>
         </div>
         <div class="btn-group" v-if="!isDisabledPrev || !isDisabledNext">
@@ -62,19 +50,15 @@
 
 <script setup>
 /**
- * Home，移植自 aurora-master/src/views/Home/index.vue
- * Vue2 Options API → Vue3 <script setup>，模板原样保留
- * 数据源：Vuex + GitHub Issues → 本地 Markdown（posts.js）
+ * 首页纵向摘要列表；仅改变展示，分页、排序及 Frontmatter 仍由 posts.js 提供。
  */
 import { ref, computed } from 'vue'
 import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Pagination from '../components/Pagination.vue'
-import Cover from '../components/Cover.vue'
 import RouterLink from '../components/RouterLink.vue'
 import { store, showTips, setTotalCount } from '../store'
 import { queryPosts, queryArchivesCount } from '../posts'
-import { isMobile } from '../utils'
 import './Home.css'
 
 const loading = ref(false)
