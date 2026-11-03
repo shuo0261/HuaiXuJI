@@ -2,9 +2,9 @@
   <!-- 原 Aurora App.vue 的根 <div id="app"> 由 VitePress 挂载根节点承担，此处不再嵌套重复 id -->
   <div id="bg" :style="backgroundStyle" aria-hidden="true"></div>
   <VueProgress />
-  <Transition name="header-transform" mode="out-in">
-    <Header v-show="showHeader || page.isNotFound" :class="{ 'post-page-header': isPostPage }" />
-  </Transition>
+  <div class="site-shell">
+    <!-- 品牌导航在所有路由保持同一实例；文章页和 404 也保留返回入口。 -->
+    <Header />
   <main class="main">
     <!-- 原 Vue2 版此处为 <Transition mode="out-in">；Vue 3.5 下 out-in 包裹动态组件
          在 Suspense 边界内会死锁 leave 过渡（.leave-active 永不结束），故去掉 mode，
@@ -14,6 +14,7 @@
     </Transition>
   </main>
   <Footer />
+  </div>
   <Panel />
   <ScrollTop />
 </template>
@@ -41,14 +42,11 @@ import Tag from './views/Tag.vue'
 import Friend from './views/Friend.vue'
 import About from './views/About.vue'
 import NotFound from './views/NotFound.vue'
-import { store, updateMobileState, progressStart, progressFinish, queuePageTips } from './store'
+import { updateMobileState, progressStart, progressFinish, queuePageTips } from './store'
 
 const route = useRoute()
 const { page } = useData()
 
-// Layout 在服务端与浏览器首帧都能确定文章路由；尺寸仍交给 CSS 判断，避免依赖挂载后的手机状态。
-const isPostPage = computed(() => !page.value.isNotFound && /^\/post\//.test(String(route.path || '')))
-const showHeader = ref(true)
 const backgroundStyle = ref({})
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
@@ -76,27 +74,10 @@ watch(
   () => route.path,
   (val) => {
     const path = String(val || '').replace(/\.html$/, '')
-    if (store.isMobile) {
-      showHeader.value = !/^\/post\//.test(path)
-    }
     if (/^\/post\//.test(path)) {
       setTimeout(scrollTop, 500)
     }
     queuePageTips(path)
-  },
-  { immediate: true }
-)
-
-// 移动端状态监听（对应原 App.vue watch $isMobile.value）
-watch(
-  () => store.isMobile,
-  (val) => {
-    if (val) {
-      const path = String(route.path || '').replace(/\.html$/, '')
-      showHeader.value = !/^\/post\//.test(path)
-    } else {
-      showHeader.value = true
-    }
   },
   { immediate: true }
 )
@@ -142,28 +123,28 @@ function scrollTop() {
 </script>
 
 <style>
-/* App.vue 布局样式（原 scoped，此处保持全局以命中 #app） */
-#app {
-  position: relative;
+/* Layout 用 CSS 在 SSR 阶段确定侧栏和主栏，避免按客户端宽度重排首屏；Footer 仍在主栏文档流。 */
+#app { position: relative; padding-bottom: 48px; }
+#app .site-shell { width: 100%; }
+/* 顶部品牌已恢复文章页的返回入口，关闭旧固定返回按钮，避免与品牌重叠。 */
+#app .site-shell .back-btn { display: none; }
+#app .site-shell .main { width: calc(100% - 48px); max-width: var(--page-desktop); margin: 24px auto 0; min-width: 0; user-select: text; }
+@media (min-width: 1024px) {
+  #app .site-shell { display: grid; grid-template-columns: 220px minmax(0, 876px); column-gap: 32px; align-items: start; max-width: 1176px; padding: 40px 24px 0; margin: 0 auto; }
+  #app .site-shell .main { grid-column: 2; grid-row: 1; width: 100%; max-width: none; margin: 0; }
+  #app .site-shell > footer { grid-column: 2; }
 }
-@media screen and (min-width: 768px) {
-  #app {
-    padding-bottom: 100px;
-  }
+@media (min-width: 1600px) {
+  /* 宽屏右侧额外留出 220px 给既有目录；窄桌面使用原有流内目录，不修改目录组件。 */
+  #app .site-shell { margin-left: max(24px, calc((100vw - 1450px) / 2)); margin-right: 244px; }
 }
-@media screen and (max-width: 767px) {
-  /* 手机文章原本就隐藏导航；首屏先按路由类隐藏，避免挂载后收起导航让正文整体上跳。
-     保留 showHeader 的路由/缩放监听，使返回首页和桌面导航仍沿用现有交互。 */
-  header.post-page-header {
-    display: none !important;
-  }
-  #app {
-    padding-bottom: 60px;
-  }
+@media (max-width: 1599px) {
+  #app .site-shell .toc-desktop { display: none; }
+  #app .site-shell .toc-mobile { display: block; }
 }
-#app .main {
-  margin: 0 auto;
-  max-width: var(--page-desktop);
-  user-select: text;
+@media (max-width: 1023px) {
+  /* 768px 仍会加载看板娘；平板侧栏改为顶部后只隐藏装饰容器，防止遮挡正文和菜单。 */
+  #app .site-shell footer .prpr { display: none; }
 }
+@media (max-width: 767px) { #app .site-shell .main { width: calc(100% - 28px); margin-top: 20px; } }
 </style>

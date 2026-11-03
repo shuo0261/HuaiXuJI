@@ -1,13 +1,22 @@
 <template>
-  <header>
+  <header class="site-header" @keydown.esc="closeMenu(true)">
+    <div class="brand">
     <RouterLink class="title" to="/">{{ config.title }}</RouterLink>
     <span class="subtitle">{{ config.subtitle }}</span>
-    <nav>
+    </div>
+    <button ref="toggle" class="nav-toggle" type="button" :aria-expanded="menuOpen"
+      aria-controls="site-navigation" :aria-label="menuOpen ? '关闭导航菜单' : '打开导航菜单'"
+      @click="menuOpen = !menuOpen">
+      <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
+    </button>
+    <nav id="site-navigation" aria-label="主导航" :class="{ 'is-open': menuOpen }">
       <RouterLink
         v-for="menu in displayMenu"
         :key="menu.path"
         :to="menu.path"
         :class="{ active: isActiveMenu(menu.path) }"
+        :aria-current="isActiveMenu(menu.path) ? 'page' : undefined"
+        @click="closeMenu(true)"
       >
         <i :class="['icon', `icon-${menu.icon}`]" />
         {{ menu.title }}
@@ -18,18 +27,25 @@
 
 <script setup>
 /**
- * Header，移植自 aurora-master/src/components/Header/index.vue
- * Vue2 Options API → Vue3 <script setup>，模板原样保留
- * 激活态：原版仅移动端有 .router-link-exact-active 紫色高亮；
- * 应需求为当前路由菜单项动态添加 .active 类（PC/移动端统一生效）
+ * Layout 共用的品牌导航：同一份菜单在桌面纵向展示，在手机端流内展开。
+ * 折叠状态由 CSS 与 SSR 一起确定，不测量视口后再隐藏，避免首屏布局跳动。
  */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vitepress'
 import config from '../config'
 import RouterLink from './RouterLink.vue'
 import './Header.css'
 
 const route = useRoute()
+const menuOpen = ref(false)
+const toggle = ref(null)
+// 菜单关闭后将键盘焦点交回按钮，避免停在已隐藏的链接；桌面按钮不可见时不抢焦点。
+function closeMenu(restoreFocus = false) {
+  if (!menuOpen.value) return
+  menuOpen.value = false
+  if (restoreFocus && toggle.value?.getClientRects().length) toggle.value.focus()
+}
+watch(() => route.path, () => closeMenu(true))
 
 const menu = [
   { path: '/', display: true, icon: 'shop', title: '首页' },
