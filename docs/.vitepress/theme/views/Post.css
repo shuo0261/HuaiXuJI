@@ -109,6 +109,34 @@
   }
 }
 
+/* 文章详情的窄主栏阶段（768/1024px）：原 flex 会让副标参与收缩，挤成逐字窄列。
+   改用单列网格让标题与副标各占完整行；大桌面仍沿用原横排，不影响全站导航断点。 */
+@media (max-width: 1100px) {
+  #post article .post-header .post-head .post-title {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 6px;
+  }
+  #post article .post-header .post-head .post-title > span {
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.6;
+  }
+  #post article .post-header .post-head .post-title h1 {
+    /* 生产预览确认 fallback 到 Maple 时会从一行变两行（增加 39px）。
+       SSR 即预留两行；短标题保留留白，长标题仍可自然增长，不隐藏文字或等待字体。 */
+    min-height: 3em;
+    margin: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  /* 手机阅读由正文容器改为自然左对齐，取消 justify 撑大的字距；
+     不改变字号/行高，代码块、表格等自身的对齐和滚动规则仍然有效。 */
+  #post .markdown { text-align: left; }
+}
+
 #post article .post-header .post-head .post-meta {
   display: flex;
   flex-wrap: wrap;
