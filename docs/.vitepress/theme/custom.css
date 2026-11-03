@@ -20,16 +20,21 @@
 :root {
   /* Colors */
   --whitesmoke: #f5f5f5;
-  --black-light: #46524b;
-  /* 公共组件沿用原变量名；显示阶段统一为槐叶绿，避免逐页维护两套主题色。 */
-  --purple: #719b85;
-  --purple-dark: #6c8e7b;
-  --purple-dim: #52745f;
-  --purple-deep: #3e7057;
-  --heading-color: #344c40;
-  --text-muted: #69776e;
-  --card-radius: 12px;
-  --surface-border: rgba(94, 125, 104, 0.16);
+  --black-light: #454950;
+  /* 既有组件继续读取原变量名；v2 的珊瑚强调色统一从此处派生，避免各页重复写颜色。 */
+  --purple: #b04c42;
+  --purple-dark: #a54a42;
+  --purple-dim: #8f3e38;
+  --purple-deep: #a8453d;
+  --heading-color: #35404e;
+  --text-muted: #646b76;
+  --card-radius: 8px;
+  --surface-border: rgba(93, 83, 72, 0.15);
+  --paper-color: #faf8f1;
+  --paper-fiber: rgba(93, 83, 72, 0.025);
+  --paper-grain: rgba(93, 83, 72, 0.012);
+  --surface-reading: rgba(255, 253, 248, 0.94);
+  --accent-soft: rgba(176, 76, 66, 0.08);
   --brown: #795548;
 
   /* Text & Link */
@@ -53,14 +58,14 @@
   --text-clip-end: var(--purple);
 
   /* Background */
-  --bg-white: rgba(255, 255, 252, 0.64);
-  --bg-white-dim: rgba(255, 255, 252, 0.76);
-  --bg-white-deep: rgba(255, 255, 252, 0.88);
-  --bg-dark: rgba(71, 101, 80, 0.08);
+  --bg-white: rgba(255, 253, 248, 0.56);
+  --bg-white-dim: rgba(255, 253, 248, 0.76);
+  --bg-white-deep: rgba(255, 253, 248, 0.92);
+  --bg-dark: rgba(93, 83, 72, 0.06);
   --bg-dark-dim: rgba(0, 0, 0, 0.2);
   --bg-dark-deep: rgba(0, 0, 0, 0.3);
   --bg-aplayer: rgba(178, 143, 206, 0.65);
-  --bg-sp-color: #f3f6f1;
+  --bg-sp-color: var(--paper-color);
 
   /* Sakura */
   --sakura-color: #e87a90;
@@ -120,10 +125,10 @@
   --code-padding: 12px 14px;
 
   /* Shadow */
-  --card-shadow: 0 8px 28px rgba(48, 75, 56, 0.07), 0 1px 4px rgba(48, 75, 56, 0.04);
-  --card-shadow-hover: 0 14px 32px rgba(48, 75, 56, 0.13);
-  --card-shadow-light: 0 4px 18px rgba(48, 75, 56, 0.06);
-  --card-shadow-light-hover: 0 8px 24px rgba(48, 75, 56, 0.1);
+  --card-shadow: 0 2px 8px rgba(67, 58, 49, 0.035);
+  --card-shadow-hover: 0 3px 10px rgba(67, 58, 49, 0.06);
+  --card-shadow-light: 0 1px 4px rgba(67, 58, 49, 0.025);
+  --card-shadow-light-hover: var(--card-shadow);
   --block-shadow: #ccc 0px 10px 10px -10px inset, #ccc 0px -10px 10px -10px inset;
 
   /* Image Assets */
@@ -366,7 +371,7 @@ body::-webkit-scrollbar-thumb {
 
 @media screen and (min-width: 768px) {
   #app {
-    background-color: #f3f6f1;
+    background-color: var(--paper-color);
   }
 }
 @media screen and (max-width: 767px) {
@@ -417,18 +422,22 @@ button {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-color: #edf3ed;
+  background-color: var(--paper-color);
+  /* Layout 仍运行原有随机选图；v2 默认关闭插画显示与请求。
+     此处必须覆盖内联 backgroundImage，而非 opacity:0（透明图片仍会下载）。
+     后续若恢复插画，只需移除此声明，无需改动扫描、构建或随机池。 */
+  background-image: none !important;
   /* 原 Aurora 中 #bg 位于 #app 之前的 body 直属节点；
      VitePress 下作为 #app 首子节点渲染，需压回内容层之下 */
   z-index: -1;
 }
-/* Layout 在各尺寸共用同一张背景；保留既有柔光层，确保风景图下的文字与玻璃卡片依旧可读。 */
+/* 纸纹仅为两层低对比度 CSS 细线，不生成额外资源；所有尺寸在 SSR 首帧直接呈现。 */
 #bg::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 12% 5%, rgba(203, 224, 207, 0.45), transparent 55%),
-    linear-gradient(135deg, rgba(250, 249, 242, 0.76), rgba(240, 246, 241, 0.72));
+  background: repeating-linear-gradient(115deg, var(--paper-fiber) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(25deg, var(--paper-grain) 0 1px, transparent 1px 7px);
 }
 /* 代码高亮 */
 pre {
@@ -1639,13 +1648,13 @@ main.vp-page {
   color: var(--link-color);
 }
 #tag .content li button:hover {
-  background-color: rgba(113, 155, 133, 0.18);
+  background-color: var(--accent-soft);
 }
 #post article .post-body {
   /* 文章正文使用更实的浅底，防止背景图干扰长时间阅读；代码块仍保留等宽字体。 */
   padding: 12px 24px 32px;
   border-radius: 0 0 var(--card-radius) var(--card-radius);
-  background-color: rgba(255, 255, 252, 0.94);
+  background-color: var(--surface-reading);
   font-size: 16px;
 }
 #post .markdown {
@@ -1672,6 +1681,39 @@ main.vp-page {
   background-color: var(--bg-dark);
   border-radius: 8px;
   box-shadow: none;
+}
+/* v2 只替换展示表面：纸纹底已足够提供层次，不再对大块正文和评论做实时模糊。
+   不改变文章列表/导航 DOM、评论生命周期，也不改代码高亮配色。 */
+#app #home .content { background: transparent; }
+#app .site-header nav a.active,
+#app .site-header nav a:hover { background: var(--accent-soft); }
+#app .vue-progress-bar-track { background-color: var(--link-color); }
+#app #post article .post-head {
+  background-color: var(--surface-reading);
+  border-top-color: var(--surface-border);
+  backdrop-filter: none;
+}
+#app #not-found,
+#app .article-comments { backdrop-filter: none; }
+#app .article-comments {
+  background: var(--bg-white-dim);
+  border-color: var(--surface-border);
+  border-radius: var(--card-radius);
+}
+/* 评论公开 UI 使用与正文相同的主题变量；仅覆盖外观，配置和 API 调用保持原样。 */
+#app .article-comments .artalk {
+  --at-color-main: var(--link-color);
+  --at-color-font: var(--text-color);
+  --at-color-bg: var(--paper-color);
+  --at-color-bg-transl: var(--bg-white-dim);
+  --at-color-bg-grey: var(--bg-dark);
+  --at-color-border: var(--surface-border);
+  --at-border-radius: var(--card-radius);
+}
+#app .article-comments .atk-main-editor {
+  background: var(--surface-reading);
+  border-color: var(--surface-border);
+  border-radius: var(--card-radius);
 }
 a:focus-visible,
 button:focus-visible {
