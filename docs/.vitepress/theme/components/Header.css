@@ -1,18 +1,19 @@
 /* Layout 共用品牌导航：桌面侧栏与手机流内菜单复用 DOM，不新增字体或图片请求。 */
 .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--text-color); }
 .site-header .brand { min-width: 0; }
-.site-header .title { display: inline-block; color: var(--heading-color); font-size: 32px; line-height: 1.4; letter-spacing: 5px; }
-.site-header .subtitle { display: block; color: var(--text-muted); font-size: 14px; line-height: 1.7; letter-spacing: 2px; margin-top: 6px; }
+/* 品牌沿用已加载的常规字重；收紧字距并让副标题退居次层，侧栏继续透出纸纹底。 */
+.site-header .title { display: inline-block; color: var(--heading-color); font-size: 32px; font-weight: var(--font-weight-normal); line-height: 1.4; letter-spacing: 4px; }
+.site-header .subtitle { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.7; letter-spacing: 1.5px; margin-top: 6px; }
 .site-header nav { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin: 16px 0 0; }
 .site-header nav a { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 8px; border-left: 3px solid transparent; min-height: 44px; color: var(--text-muted); transition: color .2s, background-color .2s; }
 .site-header nav a.active { color: var(--link-color); border-left-color: var(--link-color); background: var(--bg-white); }
 .site-header nav a:hover { color: var(--link-color); background: var(--bg-white); }
-.site-header nav .icon { font-size: 20px; }
+.site-header nav .icon { font-size: 18px; }
 .site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
 .site-header .nav-toggle { display: none; color: var(--heading-color); background: transparent; border: 1px solid var(--surface-border); border-radius: 8px; width: 44px; height: 44px; font: inherit; font-size: 28px; cursor: pointer; }
 @media (min-width: 1024px) {
-  /* 为左下看板娘留白；短屏只让导航自身滚动，链接层级高于装饰。 */
-  .site-header { position: sticky; top: 32px; align-self: start; grid-template-columns: minmax(0, 1fr); padding: 8px 0; max-height: max(240px, calc(100dvh - 310px)); overflow: auto; z-index: 4; }
+  /* 侧栏上下保留同等空间，矮屏在侧栏内部滚动，最后一个链接仍可访问。 */
+  .site-header { position: sticky; top: 32px; align-self: start; grid-template-columns: minmax(0, 1fr); padding: 8px 0; max-height: calc(100dvh - 64px); overflow: auto; z-index: 4; }
 }
 @media (max-width: 1023px) {
   .site-header { padding: 18px 24px; border-bottom: 1px solid var(--surface-border); background: var(--bg-white-deep); }
