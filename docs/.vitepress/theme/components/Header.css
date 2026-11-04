@@ -1,13 +1,15 @@
-/* Layout 共用品牌导航：桌面侧栏与手机流内菜单复用 DOM，不新增字体或图片请求。 */
+/* Layout 共用品牌导航：桌面侧栏与手机流内菜单复用 DOM，品牌印记来自本站静态资源。 */
 .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--text-color); }
-.site-header .brand { min-width: 0; }
+.site-header .brand { min-width: 0; position: relative; }
 /* 品牌沿用已加载的常规字重；收紧字距并让副标题退居次层，侧栏继续透出纸纹底。 */
-.site-header .title { display: inline-block; color: var(--heading-color); font-size: 32px; font-weight: var(--font-weight-normal); line-height: 1.4; letter-spacing: 4px; }
+.site-header .title { display: inline-flex; align-items: center; gap: 10px; color: var(--heading-color); font-size: 32px; font-weight: var(--font-weight-normal); line-height: 1.4; letter-spacing: 4px; }
+.site-header .title img { flex: none; width: 28px; height: 28px; margin: 0; }
 .site-header .subtitle { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.7; letter-spacing: 1.5px; margin-top: 6px; }
 .site-header nav { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin: 16px 0 0; }
-.site-header nav a { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 8px; border-left: 3px solid transparent; min-height: 44px; color: var(--text-muted); transition: color .2s, background-color .2s; }
+.site-header nav a { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 8px; border-left: 3px solid transparent; min-height: 44px; color: var(--text-muted); transition: color 140ms ease-out, background-color 140ms ease-out, opacity 100ms ease-out; }
 .site-header nav a.active { color: var(--link-color); border-left-color: var(--link-color); background: var(--bg-white); }
 .site-header nav a:hover { color: var(--link-color); background: var(--bg-white); }
+.site-header nav a:active { opacity: 0.72; }
 .site-header nav .icon { font-size: 18px; }
 .site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
 .site-header .nav-toggle { display: none; color: var(--heading-color); background: transparent; border: 1px solid var(--surface-border); border-radius: 8px; width: 44px; height: 44px; font: inherit; font-size: 28px; cursor: pointer; }
@@ -25,3 +27,29 @@
 }
 @media (max-width: 767px) { .site-header { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .site-header nav a { transition: none; } }
+
+/* 首页品牌右侧留白内的三枚槐花瓣，固定范围裁切且不接收点击。有限循环只改变位移和透明度。 */
+.brand-petals { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .brand-petals { display: block; position: absolute; inset: 0 0 0 172px; max-width: 38px; overflow: hidden; pointer-events: none; }
+  .brand-petals i {
+    position: absolute;
+    top: -8px;
+    left: 5px;
+    width: 7px;
+    height: 10px;
+    border-radius: 70% 30% 60% 40%;
+    background: color-mix(in srgb, var(--paper-color) 72%, var(--link-color));
+    opacity: 0;
+    animation: huai-fall 5.6s ease-in-out 3;
+  }
+  .brand-petals i:nth-child(2) { left: 22px; animation-delay: 1.8s; animation-duration: 6.2s; }
+  .brand-petals i:nth-child(3) { left: 12px; animation-delay: 3s; animation-duration: 5.2s; }
+  @keyframes huai-fall {
+    0% { opacity: 0; transform: translate(0, 0) rotate(-20deg); }
+    30% { opacity: 0.72; transform: translate(5px, 23px) rotate(25deg); }
+    75% { opacity: 0.55; transform: translate(-2px, 51px) rotate(65deg); }
+    100% { opacity: 0; transform: translate(3px, 76px) rotate(100deg); }
+  }
+  @media (max-width: 767px) { .brand-petals i:nth-child(n + 2) { display: none; } }
+}

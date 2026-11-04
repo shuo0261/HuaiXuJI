@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <!-- 槐序霁原创品牌印记，供站点标题区和浏览器图标共用。 -->
+  <rect x="2" y="2" width="36" height="36" rx="10" fill="#faf8f1" stroke="#dbbeb4"/>
+  <g stroke="#52616d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 9c9 4 12 12 10 22m-3-17 7-3m-4 10-7-3" fill="none"/>
+    <path d="M16 13C9 14 7 9 9 7c4 0 8 2 7 6Z" fill="#e6c1b7"/>
+    <path d="M23 12c2-4 8-4 9 0 1 3-3 7-7 6-3-1-4-4-2-6Z" fill="#fffaf0"/>
+    <path d="M17 19c-3-3-8-2-8 2 0 4 5 6 9 3 2-2 1-4-1-5Z" fill="#fffaf0"/>
+    <path d="M23 23c3-4 8-3 9 1 1 4-4 7-8 5-3-1-3-4-1-6Z" fill="#e6c1b7"/>
+  </g>
+</svg>

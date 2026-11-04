@@ -1,56 +1,49 @@
 <template>
   <div id="category">
-    <Transition name="fade-transform" mode="out-in">
-      <div class="page" v-if="category.length">
-        <Quote :quote="config.categoryOpts.qoute" />
-        <Transition name="fade-transform" mode="out-in">
-          <div v-if="posts.length">
-            <div class="clean">
-              <span>Category:</span>
-              <button type="button" class="clean-btn cursor" aria-label="清除分类筛选" @click="reset">
-                {{ milestone.title }}
-                <i class="icon icon-cancel-outline"></i>
-              </button>
-            </div>
-            <ArchiveCard
-              :posts="posts"
-              :times="times"
-              :loading="loading"
-              :isDisabledPrev="isDisabledPrev"
-              :isDisabledNext="isDisabledNext"
-              @handlePage="filterPosts"
-            />
-          </div>
-          <Loading v-else-if="milestone" />
-          <ul v-else class="content">
-            <li class="cursor" v-for="item in category" :key="item.id">
-              <!-- 分类卡片的交互层复用原筛选入口：原生按钮支持 Tab/Enter/Space，底下展示层保持原有布局。 -->
-              <button type="button" class="filter-option cursor" :aria-label="`筛选分类：${item.title}（${item.open_issues} 篇）`" @click="handleFilter(item)"></button>
-              <img class="bg" :src="item.cover" alt @error="handleCoverError" />
-              <div class="meta">
-                <div>
-                  <img class="avatar" :src="item.cover" alt @error="handleCoverError" />
-                  <span>{{ item.title }} ({{ item.open_issues }})</span>
-                </div>
-                <p>{{ item.summary }}</p>
-              </div>
-            </li>
-          </ul>
-        </Transition>
+    <div class="page" v-if="category.length">
+      <Quote :quote="config.categoryOpts.qoute" />
+      <!-- 分类入口在筛选前后保持原位置及焦点；结果立即更新，避免等待旧卡片退场。 -->
+      <ul class="category-options" aria-label="文章分类">
+        <li v-for="item in category" :key="item.id">
+          <button type="button" class="filter-option cursor"
+            :aria-label="`筛选分类：${item.title}（${item.open_issues} 篇）`"
+            :aria-pressed="milestone.title === item.title"
+            @click="handleFilter(item)">
+            <span class="category-label">{{ item.title }} <small>{{ item.open_issues }} 篇</small></span>
+            <span v-if="item.summary !== item.title" class="category-summary">{{ item.summary }}</span>
+          </button>
+        </li>
+      </ul>
+      <div v-if="posts.length" :key="milestone.number" class="category-results">
+        <div class="clean">
+          <span>当前分类</span>
+          <button type="button" class="clean-btn cursor" aria-label="清除分类筛选" @click="reset">
+            {{ milestone.title }}
+            <i class="icon icon-cancel-outline"></i>
+          </button>
+        </div>
+        <ArchiveCard
+          :posts="posts"
+          :times="times"
+          :loading="loading"
+          :isDisabledPrev="isDisabledPrev"
+          :isDisabledNext="isDisabledNext"
+          @handlePage="filterPosts"
+        />
       </div>
-      <Loading v-else />
-    </Transition>
+      <Loading v-else-if="milestone" />
+    </div>
+    <Loading v-else />
   </div>
 </template>
 
 <script setup>
 /**
  * Category，移植自 aurora-master/src/views/Category/index.vue
- * Vue2 Options API → Vue3 <script setup>，模板原样保留
+ * 分类入口与结果分开渲染，原筛选和分页逻辑共用现有文章索引。
  * 数据源：Vuex + GitHub milestones → 本地 Markdown front-matter 的 category 字段
  */
-import { ref, computed, onMounted } from 'vue'
-import { withBase } from 'vitepress'
+import { ref, computed } from 'vue'
 import Loading from '../components/Loading.vue'
 import Quote from '../components/Quote.vue'
 import ArchiveCard from '../components/ArchiveCard.vue'
@@ -58,19 +51,6 @@ import config from '../config'
 import { store } from '../store'
 import { queryPosts, queryArchivesCount, queryCategory, queryHot } from '../posts'
 import './Category.css'
-
-// 分类列表直接使用默认封面而不经过 Cover；接口失败时复用同一本地图标，避免新分类出现破图，失败兜底本身不重试。
-function handleCoverError(event) {
-  const fallback = withBase(config.defaultShareImage)
-  if (event.target.getAttribute('src') !== fallback) event.target.src = fallback
-}
-
-// 首次访问的 SSR 图片可能先于 Vue 水合失败，error 事件已错过；分类页挂载时仅补查这些破图，不重新请求接口。
-onMounted(() => {
-  document.querySelectorAll('#category img').forEach((image) => {
-    if (image.complete && !image.naturalWidth) handleCoverError({ target: image })
-  })
-})
 
 const loading = ref(false)
 const initComment = ref(false)

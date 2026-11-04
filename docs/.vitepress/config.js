@@ -32,8 +32,8 @@ export default defineConfig({
     ['meta', { name: 'referrer', content: 'no-referrer' }],
     // Favicon
     ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/assets/apple-touch-icon.png' }],
-    ['link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/assets/favicon-16x16.png' }],
-    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/assets/favicon-32x32.png' }],
+    // 浏览器标签沿用标题区的原创槐花印记，触屏图标及封面兜底仍各自独立。
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/assets/huai-mark.svg' }],
   ],
 
   // 未确认域名时不产出虚假的站点地图；填好 site.url 后与 canonical/robots 一并启用。

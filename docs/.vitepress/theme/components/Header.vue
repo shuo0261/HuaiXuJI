@@ -1,8 +1,15 @@
 <template>
   <header class="site-header" @keydown.esc="closeMenu(true)">
     <div class="brand">
-    <RouterLink class="title" to="/">{{ config.title }}</RouterLink>
-    <span class="subtitle">{{ config.subtitle }}</span>
+      <RouterLink class="title" to="/">
+        <img :src="brandIcon" alt="" width="28" height="28" />
+        {{ config.title }}
+      </RouterLink>
+      <span class="subtitle">{{ config.subtitle }}</span>
+      <!-- 只有首页品牌旁挂载少量花瓣，纯装饰且不参与文档流或交互。 -->
+      <span v-if="isActiveMenu('/')" class="brand-petals" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
     </div>
     <button ref="toggle" class="nav-toggle" type="button" :aria-expanded="menuOpen"
       aria-controls="site-navigation" :aria-label="menuOpen ? '关闭导航菜单' : '打开导航菜单'"
@@ -31,12 +38,13 @@
  * 折叠状态由 CSS 与 SSR 一起确定，不测量视口后再隐藏，避免首屏布局跳动。
  */
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vitepress'
+import { useRoute, withBase } from 'vitepress'
 import config from '../config'
 import RouterLink from './RouterLink.vue'
 import './Header.css'
 
 const route = useRoute()
+const brandIcon = withBase('/assets/huai-mark.svg')
 const menuOpen = ref(false)
 const toggle = ref(null)
 // 菜单关闭后将键盘焦点交回按钮，避免停在已隐藏的链接；桌面按钮不可见时不抢焦点。
