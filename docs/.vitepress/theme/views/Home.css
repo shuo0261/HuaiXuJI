@@ -1,8 +1,9 @@
 /* 首页仅显示文字摘要；封面能力保留给文章页，不用 CSS 隐藏图片来制造无效下载。 */
-#home .content { display: flex; flex-direction: column; gap: 0; background: var(--bg-white); }
+#home .content { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 0; background: var(--bg-white); }
 /* 提高首页局部规则的优先级以覆盖公共卡片表面，不改变其他页面的背景、圆角或阴影。 */
 #home .content .post-summary {
   position: relative;
+  z-index: 1;
   width: 100%;
   min-width: 0;
   padding: 28px 20px;
@@ -14,26 +15,20 @@
   backdrop-filter: none;
 }
 #home .post-summary:last-child { border-bottom: 0; }
-/* 首页摘要的悬停与键盘焦点共用纸色高亮；3px 竖线脱离文档流且不截获链接点击。
-   触屏只保留焦点反馈，渐变限定在浅底和标记透明度，不改变行尺寸。 */
-#home .content .post-summary { transition: background-color 140ms ease-out; }
-#home .post-summary::before {
-  content: '';
+/* 单层高亮在文字与链接下方。1px 高的底板沿顶边缩放，位移和高度变化都交给 transform。 */
+#home .post-indicator {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 3px;
-  background: var(--link-color);
+  inset: 0 0 auto;
+  height: 1px;
+  border-inline-start: 3px solid var(--link-color);
+  background: var(--accent-soft);
   opacity: 0;
   pointer-events: none;
+  transform-origin: top;
   transition: opacity 140ms ease-out;
 }
-#home .post-summary:focus-within { background: var(--bg-white); }
-#home .post-summary:focus-within::before { opacity: 1; }
-@media (hover: hover) and (pointer: fine) {
-  #home .post-summary:hover { background: var(--bg-white); }
-  #home .post-summary:hover::before { opacity: 1; }
-}
-#home .content .post-summary:active { background: var(--accent-soft); }
+#home .post-indicator.is-visible { opacity: 1; }
+#home .post-indicator.is-moving { transition: transform 250ms cubic-bezier(0.2, 0.75, 0.3, 1), opacity 140ms ease-out; }
 #home .post-title { margin: 0 0 12px; color: var(--heading-color); font-size: calc(var(--font-size-base) + 8px); font-weight: var(--font-weight-normal); line-height: 1.55; overflow-wrap: anywhere; }
 #home .post-title a { color: inherit; }
 /* 标题链接覆盖整条摘要；独立元信息链接与正文链接位于其上方，支持键盘和普通新标签页操作。 */
