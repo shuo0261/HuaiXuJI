@@ -540,6 +540,28 @@ MySQL 的 3307 端口也不应该直接向公网开放。
 - Artalk 配置；
 - 必要的本地上传图片与持久化文件。
 
+### 12.6 公开评论与友链申请的反垃圾建议
+
+Artalk 官方支持默认待审核、内置图片验证码、本地关键词词库过滤，以及 Akismet 等可选反垃圾服务。默认待审核是一种可配置模式，并非默认已经开启：公开开放文章评论或友链留言时，建议由站长在后端控制中心或私有配置中启用：
+
+```yaml
+moderator:
+  pending_default: true
+
+captcha:
+  enabled: true
+  captcha_type: image
+  always: true
+```
+
+以上仅展示需要合并的配置项，不要覆盖服务器完整配置。`always: true` 表示每次操作都需要验证码；也可关闭此项，按官方 `action_limit`、`action_reset` 设置触发频率。默认待审意味着站长批准后评论才公开显示。
+
+需要进一步过滤时，可启用 `moderator.keywords` 并配置自己的词库；Akismet 可按需填写 `moderator.akismet_key`。第三方服务密钥只放在后端私有配置，不能写进前端主题或公开仓库。
+
+友链留言使用独立的 `/friend.html` pageKey，与文章评论分开。申请请提供网站名称、网址、简介和头像地址；留言只供人工审核，站长确认后再修改前端 `config.friends`，不会自动变成友链。
+
+参考：[官方评论审核说明](https://artalk.js.org/zh/guide/backend/moderator)、[官方验证码说明](https://artalk.js.org/zh/guide/backend/captcha.html)。本仓库仅整理部署建议，不会修改正式服务器配置或数据库。
+
 ## 十三、总结
 
 这次部署让我进一步明确了静态博客和动态评论系统之间的关系。

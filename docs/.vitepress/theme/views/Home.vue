@@ -7,7 +7,6 @@
             class="post-summary"
             v-for="post in posts"
             :key="post.id"
-            @mouseenter="showTipsPost(post)"
           >
               <!-- 首页复用原索引和永久链接，只展示文字；不挂载 Cover，因此不请求文章封面。
                    标题链接扩展到整条摘要，分类/标签及摘要内链接保持各自独立，避免嵌套链接。 -->
@@ -57,7 +56,7 @@ import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Pagination from '../components/Pagination.vue'
 import RouterLink from '../components/RouterLink.vue'
-import { store, showTips, setTotalCount } from '../store'
+import { store, setTotalCount } from '../store'
 import { queryPosts, queryArchivesCount } from '../posts'
 import './Home.css'
 
@@ -109,10 +108,5 @@ function scrollTop() {
   window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
-// 看板娘
-function showTipsPost(post) {
-  const tips = `要去看看<span style="color: #b854d4"> ${post.title} </span>吗？`
-  showTips({ tips })
-}
 </script>
 

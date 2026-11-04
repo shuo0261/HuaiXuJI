@@ -42,7 +42,7 @@ import Tag from './views/Tag.vue'
 import Friend from './views/Friend.vue'
 import About from './views/About.vue'
 import NotFound from './views/NotFound.vue'
-import { updateMobileState, progressStart, progressFinish, queuePageTips } from './store'
+import { updateMobileState, progressStart, progressFinish } from './store'
 
 const route = useRoute()
 const { page } = useData()
@@ -77,7 +77,6 @@ watch(
     if (/^\/post\//.test(path)) {
       setTimeout(scrollTop, 500)
     }
-    queuePageTips(path)
   },
   { immediate: true }
 )
