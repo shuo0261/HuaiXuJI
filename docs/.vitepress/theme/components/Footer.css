@@ -147,16 +147,19 @@ footer .site-info a:hover {
   text-decoration: underline;
 }
 
-footer .sakura {
+/* 28px 花形保持原视觉位置，扩大透明点击范围并使用全站焦点轮廓。 */
+footer .panel-trigger {
   position: fixed;
-  right: 12px;
-  bottom: 12px;
-  width: 28px;
-  height: 28px;
-  animation: rotate 2s linear 0s infinite;
+  right: 6px;
+  bottom: 6px;
+  width: 40px;
+  height: 40px;
+  padding: 6px;
+  background: transparent;
+  border-radius: 50%;
 }
 @media screen and (max-width: 767px) {
-  footer .sakura {
+  footer .panel-trigger {
     display: none;
   }
 }

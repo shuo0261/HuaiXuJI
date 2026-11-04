@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 900">
+  <title>槐序霁原创回顶挂签</title>
+  <path d="M35 0v823" stroke="#53616c" stroke-width="2"/>
+  <path d="M35 0v823" stroke="#dfaa9e" stroke-width="1" stroke-dasharray="3 3"/>
+  <path d="M35 819c9 7 19 10 24 21l-5 24c-10 7-28 7-38 0l-5-24c5-11 15-14 24-21Z" fill="#fffaf0" stroke="#52616d" stroke-width="2" stroke-linejoin="round"/>
+  <path d="m25 850 10-10 10 10m-10-10v19" fill="none" stroke="#a8453d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35 871v8m-5 9 5-9 5 9" fill="none" stroke="#52616d" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="35" cy="874" r="3" fill="#e6c1b7" stroke="#52616d"/>
+</svg>

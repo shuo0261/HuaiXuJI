@@ -14,7 +14,23 @@
   backdrop-filter: none;
 }
 #home .post-summary:last-child { border-bottom: 0; }
-#home .post-summary:hover, #home .post-summary:focus-within { background: var(--bg-white); }
+/* 首页摘要的悬停与键盘焦点共用纸色高亮；3px 竖线脱离文档流且不截获链接点击。
+   触屏只保留焦点反馈，标记直接显示，无位移或动画。 */
+#home .post-summary::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--link-color);
+  opacity: 0;
+  pointer-events: none;
+}
+#home .post-summary:focus-within { background: var(--bg-white); }
+#home .post-summary:focus-within::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  #home .post-summary:hover { background: var(--bg-white); }
+  #home .post-summary:hover::before { opacity: 1; }
+}
 #home .post-title { margin: 0 0 12px; color: var(--heading-color); font-size: calc(var(--font-size-base) + 8px); font-weight: var(--font-weight-normal); line-height: 1.55; overflow-wrap: anywhere; }
 #home .post-title a { color: inherit; }
 /* 标题链接覆盖整条摘要；独立元信息链接与正文链接位于其上方，支持键盘和普通新标签页操作。 */

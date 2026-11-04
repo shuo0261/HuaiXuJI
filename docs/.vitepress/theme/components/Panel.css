@@ -33,6 +33,10 @@
   will-change: transform;
   animation: 0.9s ease-out 0s 1 normal forwards running dropDown;
 }
+/* 全站关闭动画时，面板直接落在最终位置，键盘开启后即可操作。 */
+@media (prefers-reduced-motion: reduce) {
+  #panel .container { transform: none; }
+}
 
 #panel .wrapper {
   width: 100vw;

@@ -39,18 +39,23 @@
         >
       </p>
     </div>
-    <img
+    <button
       v-if="!isMobileValue"
-      class="sakura cursor"
-      :src="sakura"
+      class="panel-trigger cursor"
+      type="button"
+      aria-label="打开风景与赛钱箱面板"
+      aria-controls="panel"
+      :aria-expanded="store.showPanel"
       @click="dropPanel"
-      alt="sakura"
-    />
+    >
+      <img :src="panelIcon" width="28" height="28" alt="" />
+    </button>
   </footer>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { withBase } from 'vitepress'
 import config from '../config'
 import { store, setShowPanel } from '../store'
 import './Footer.css'
@@ -63,7 +68,7 @@ function validFiling(item) {
 const showIcp = computed(() => validFiling(config.footer?.icp))
 const showPolice = computed(() => validFiling(config.footer?.police))
 const isMobileValue = computed(() => store.isMobile)
-const sakura = 'https://cdn.jsdelivr.net/gh/chanshiyucx/yoi/blog/sakura.png'
-// 樱花按钮属于现有主题面板入口，与已停用的看板娘工具分开保留。
+// 页脚用原生按钮打开既有面板，Enter/Space 共用点击处理；图标通过站点 base 解析本地路径。
+const panelIcon = withBase('/images/decorations/huai-flower.svg')
 const dropPanel = () => setShowPanel(true)
 </script>

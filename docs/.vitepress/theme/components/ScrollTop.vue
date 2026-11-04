@@ -11,6 +11,7 @@
  * 原组件同时驱动 vue-progressbar 的进度（顶部进度条改由独立 VueProgress 组件承担）
  */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { withBase } from 'vitepress'
 import { store, progressSet } from '../store'
 
 const showBackTop = ref(false)
@@ -21,7 +22,12 @@ let lastScrollAt = new Date()
 
 const isMobileValue = computed(() => store.isMobile)
 
-const backTopStyle = computed(() => ({ transform: `translateY(${topDistance.value}px)` }))
+// 回顶装饰替换为原创挂签；沿用原背景尺寸和滚动位置，静态路径跟随 VitePress base。
+const backTopImage = `url("${withBase('/images/decorations/back-top.svg')}")`
+const backTopStyle = computed(() => ({
+  transform: `translateY(${topDistance.value}px)`,
+  '--backtop-bg': backTopImage,
+}))
 
 onMounted(() => {
   if (!isMobileValue.value) {
