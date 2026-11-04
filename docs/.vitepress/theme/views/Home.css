@@ -15,7 +15,8 @@
 }
 #home .post-summary:last-child { border-bottom: 0; }
 /* 首页摘要的悬停与键盘焦点共用纸色高亮；3px 竖线脱离文档流且不截获链接点击。
-   触屏只保留焦点反馈，标记直接显示，无位移或动画。 */
+   触屏只保留焦点反馈，渐变限定在浅底和标记透明度，不改变行尺寸。 */
+#home .content .post-summary { transition: background-color 140ms ease-out; }
 #home .post-summary::before {
   content: '';
   position: absolute;
@@ -24,6 +25,7 @@
   background: var(--link-color);
   opacity: 0;
   pointer-events: none;
+  transition: opacity 140ms ease-out;
 }
 #home .post-summary:focus-within { background: var(--bg-white); }
 #home .post-summary:focus-within::before { opacity: 1; }
@@ -31,6 +33,7 @@
   #home .post-summary:hover { background: var(--bg-white); }
   #home .post-summary:hover::before { opacity: 1; }
 }
+#home .content .post-summary:active { background: var(--accent-soft); }
 #home .post-title { margin: 0 0 12px; color: var(--heading-color); font-size: calc(var(--font-size-base) + 8px); font-weight: var(--font-weight-normal); line-height: 1.55; overflow-wrap: anywhere; }
 #home .post-title a { color: inherit; }
 /* 标题链接覆盖整条摘要；独立元信息链接与正文链接位于其上方，支持键盘和普通新标签页操作。 */

@@ -1,132 +1,39 @@
-/* Category 样式，移植自 aurora-master/src/views/Category/index.scss（SCSS → CSS） */
-#category .page {
-  padding: 16px 0;
-  overflow: hidden;
-  border-radius: 3px;
-}
-@media screen and (min-width: 768px) {
-  #category .page {
-    background-color: var(--bg-white-dim);
-    box-shadow: var(--card-shadow);
-  }
-}
-
-#category .content {
-  display: grid;
-  grid-column-gap: 16px;
-  padding: 16px 16px 0;
-}
-@media screen and (min-width: 768px) {
-  #category .content {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-}
-@media screen and (max-width: 767px) {
-  #category .content {
-    grid-template-columns: 1fr;
-  }
-}
-
-#category .content li {
-  list-style: none;
-  position: relative;
-  margin-bottom: 16px;
-  height: 160px;
-  overflow: hidden;
-  border-radius: 3px;
-  background-color: var(--bg-white-dim);
-  box-shadow: var(--card-shadow-light);
-  transition: var(--transition-base);
-}
-/* 卡片展示仍由 li 承担；透明按钮只负责筛选与键盘焦点，内缩轮廓避免被卡片裁切。 */
+/* 分类沿用归档的纸面与细分隔线；入口和结果共用珊瑚高亮，原筛选与分页不变。 */
+#category .page { padding: 16px 0 24px; }
+#category .category-options { list-style: none; padding: 0 28px; }
+#category .category-options li { border-bottom: 1px solid var(--surface-border); }
 #category .filter-option {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+  display: block;
   width: 100%;
-  height: 100%;
-  padding: 0;
+  min-height: 44px;
+  padding: 12px;
   background: transparent;
-}
-#category .filter-option:focus-visible {
-  outline: 2px solid var(--link-color);
-  outline-offset: -4px;
-}
-#category .clean-btn {
-  font: inherit;
-}
-@media screen and (min-width: 768px) {
-  #category .content li:hover .avatar {
-    animation-play-state: paused;
-    transform: rotateZ(360deg);
-  }
-}
-
-#category .content li .bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-#category .content li .meta {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  text-align: justify;
-  text-shadow: 0 0 1px var(--bg-dark-deep);
-  background-color: var(--bg-white-dim);
-}
-#category .content li .meta > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 16px 0;
-  height: 114px;
-}
-#category .content li .meta .avatar {
-  margin: 0;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  border: 4px solid var(--bg-white-dim);
-  box-shadow: var(--card-shadow);
-  background-color: var(--bg-dark);
-  will-change: transform;
-  transition: transform 1s ease-out;
-}
-#category .content li .meta span {
-  padding: 0 12px;
-  height: 40px;
-  line-height: 40px;
-  border-radius: 3px;
-  box-shadow: var(--card-shadow-light);
-  background-color: var(--bg-white-deep);
-}
-
-#category .content li p {
-  position: absolute;
-  bottom: 0;
-  padding: 0 32px;
-  width: 100%;
-  height: 46px;
-  line-height: 46px;
-}
-
-#category .clean {
-  padding-left: 22px;
+  color: var(--heading-color);
   text-align: left;
+  overflow-wrap: anywhere;
+  transition: background-color 140ms ease-out;
 }
-#category .clean .clean-btn {
-  margin-left: 12px;
-  padding: 5px 10px;
-  border-radius: 3px;
-  background-color: var(--bg-dark);
-  transition: all 0.3s ease-out;
-  color: var(--link-color);
+#category .filter-option[aria-pressed='true'] { background: var(--accent-soft); color: var(--link-color); }
+#category .filter-option:focus-visible { outline: 2px solid var(--link-color); outline-offset: -2px; }
+#category .category-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+#category .category-label small, #category .category-summary { color: var(--text-muted); font-size: var(--font-size-small); }
+#category .category-summary { display: block; margin-top: 4px; }
+#category .clean { padding: 20px 28px 4px; color: var(--text-muted); }
+#category .clean-btn { margin-left: 12px; padding: 6px 10px; border-radius: 4px; background: var(--accent-soft); color: var(--link-color); font: inherit; }
+/* 仅在分类结果中把共用 ArchiveCard 压成文字行，标签页继续使用原样式。 */
+#category .archive ul { display: block; padding: 8px 28px 0; }
+#category .archive .content > li { margin: 0; border: 0; border-bottom: 1px solid var(--surface-border); border-radius: 0; background: transparent; box-shadow: none; transform: none; transition: background-color 140ms ease-out; }
+#category .archive ul li > a { display: block; padding: 12px; }
+#category .archive ul li h3 { padding: 0; margin-bottom: 6px; }
+#category .archive ul li .post-meta { padding: 0; border: 0; }
+#category .archive ul li:focus-within { background: var(--bg-white); }
+@media (hover: hover) and (pointer: fine) {
+  #category .filter-option:hover, #category .archive ul li:hover { background: var(--bg-white); box-shadow: none; transform: none; }
+  #category .filter-option[aria-pressed='true']:hover { background: var(--accent-soft); }
 }
-#category .clean .clean-btn:hover {
-  background-color: var(--bg-dark-dim);
+@media (prefers-reduced-motion: no-preference) {
+  #category .category-results { animation: view-arrive 160ms ease-out; }
+}
+@media (max-width: 767px) {
+  #category .category-options, #category .archive ul, #category .clean { padding-inline: 16px; }
 }

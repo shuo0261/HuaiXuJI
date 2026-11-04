@@ -5,13 +5,9 @@
   <div class="site-shell">
     <!-- 品牌导航在所有路由保持同一实例；文章页和 404 也保留返回入口。 -->
     <Header />
-  <main class="main">
-    <!-- 原 Vue2 版此处为 <Transition mode="out-in">；Vue 3.5 下 out-in 包裹动态组件
-         在 Suspense 边界内会死锁 leave 过渡（.leave-active 永不结束），故去掉 mode，
-         过渡类名与动画时长保持原样 -->
-    <Transition name="fade-transform">
-      <component :is="currentView" :key="route.path" />
-    </Transition>
+  <main class="main" :class="{ 'has-navigated': hasNavigated }">
+    <!-- 站内换页立即替换内容，只对新视图做入场过渡；首屏渲染直接展示。 -->
+    <component :is="currentView" :key="route.path" />
   </main>
   <Footer />
   </div>
@@ -46,6 +42,7 @@ import { updateMobileState, progressStart, progressFinish } from './store'
 
 const route = useRoute()
 const { page } = useData()
+const hasNavigated = ref(false)
 
 const backgroundStyle = ref({})
 let lastResizeTimer = ''
@@ -72,7 +69,9 @@ const currentView = computed(() => {
 // 路由监听（对应原 App.vue watch $route）
 watch(
   () => route.path,
-  (val) => {
+  (val, previousPath) => {
+    // 已有上一条路由才启用入场过渡，让首次打开时的文字与字体直接绘制。
+    if (previousPath !== undefined) hasNavigated.value = true
     const path = String(val || '').replace(/\.html$/, '')
     if (/^\/post\//.test(path)) {
       setTimeout(scrollTop, 500)
@@ -128,6 +127,13 @@ function scrollTop() {
 /* 顶部品牌已恢复文章页的返回入口，关闭旧固定返回按钮，避免与品牌重叠。 */
 #app .site-shell .back-btn { display: none; }
 #app .site-shell .main { width: calc(100% - 48px); max-width: var(--page-desktop); margin: 24px auto 0; min-width: 0; user-select: text; }
+@media (prefers-reduced-motion: no-preference) {
+  #app .site-shell > main.has-navigated > * { animation: view-arrive 160ms ease-out; }
+  @keyframes view-arrive {
+    from { opacity: 0.85; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 @media (min-width: 1024px) {
   #app .site-shell { display: grid; grid-template-columns: 220px minmax(0, 876px); column-gap: 32px; align-items: start; max-width: 1176px; padding: 40px 24px 0; margin: 0 auto; }
   #app .site-shell .main { grid-column: 2; grid-row: 1; width: 100%; max-width: none; margin: 0; }
