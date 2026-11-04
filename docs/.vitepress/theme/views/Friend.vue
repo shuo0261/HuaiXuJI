@@ -36,6 +36,12 @@
       </div>
       <Loading v-else />
     </Transition>
+    <!-- 友链与文章复用同一个公开开关；关闭时连申请说明和评论占位也不创建。 -->
+    <section v-if="config.artalkConfig.enable" class="friend-application">
+      <h2>申请友链</h2>
+      <p>请留言提供：网站名称、网址、简介和头像地址。申请由站长人工审核并添加，留言不会自动生成友链。</p>
+      <ArtalkComment page-key="/friend.html" :title="'友链 · ' + config.title" heading="友链留言" />
+    </section>
   </div>
 </template>
 
@@ -45,7 +51,7 @@
  * Vue2 Options API → Vue3 <script setup>，模板原样保留
  * 数据源：Vuex + GitHub Friend Issue → 本地配置（config.friends）
  */
-import { ref } from 'vue'
+import { ref, defineAsyncComponent } from 'vue'
 import Loading from '../components/Loading.vue'
 import Cover from '../components/Cover.vue'
 import Quote from '../components/Quote.vue'
@@ -53,13 +59,14 @@ import config from '../config'
 import { queryFriends } from '../posts'
 import './Friend.css'
 
+// Friend 挂载后仍由评论组件的 IntersectionObserver 决定何时加载 Artalk 客户端；pageKey 与标题无关。
+const ArtalkComment = defineAsyncComponent(() => import('../components/ArtalkComment.vue'))
+
 const friend = ref([])
-const initComment = ref(false)
 const LOAD_INX = ref(4)
 
 // 初始化（原 created）
 friend.value = queryFriends()
-initComment.value = true
 
 function loadNext() {
   LOAD_INX.value += 1

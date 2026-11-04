@@ -1,4 +1,7 @@
 /* Friend 样式，移植自 aurora-master/src/views/Friend/index.scss（SCSS → CSS） */
+#friend .friend-application { margin-top: 32px; line-height: 1.9; }
+#friend .friend-application > h2 { font-size: 22px; color: var(--heading-color); font-weight: 400; }
+#friend .friend-application > p { margin: 12px 0; overflow-wrap: anywhere; }
 #friend .page {
   padding-top: 16px;
   border-radius: 3px;

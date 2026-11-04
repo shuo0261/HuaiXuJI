@@ -1,6 +1,6 @@
 <template>
-  <section ref="region" class="article-comments" aria-label="文章评论">
-    <h2>评论</h2>
+  <section ref="region" class="article-comments" :aria-label="heading">
+    <h2>{{ heading }}</h2>
     <p v-if="message" role="status">{{ message }}</p>
     <div ref="container"></div>
   </section>
@@ -9,7 +9,8 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import config from '../config.js'
-const props = defineProps({ pageKey: String, title: String })
+// Post/Friend 共用生命周期；标题仅用于界面，关联评论的永久 ID 始终由调用方 pageKey 提供。
+const props = defineProps({ pageKey: String, title: String, heading: { type: String, default: '评论' } })
 const region = ref(null)
 const container = ref(null)
 const message = ref('滚动至此加载评论')
@@ -17,7 +18,7 @@ let observer, instance, disposed = false, started = false
 let loadTimeout
 let expired = false
 
-// 文章页开启后才挂载本组件；接近视口才加载本站打包的客户端和 CSS，SSR 不接触 DOM。
+// 文章或友链开启评论后才挂载本组件；接近视口才加载本站客户端和 CSS，SSR 不接触 DOM。
 async function initialize() {
   if (started || disposed) return
   started = true
@@ -53,7 +54,7 @@ onMounted(() => {
   }, { rootMargin: '200px' })
   observer.observe(region.value)
 })
-// Post 使用稳定 permalink 作 key，路由切换卸载旧组件；异步导入完成后也不会复活旧实例。
+// Post/Friend 随路由切换卸载旧组件；异步导入完成后也不会复活旧实例。
 onBeforeUnmount(() => { disposed = true; clearTimeout(loadTimeout); observer?.disconnect(); instance?.destroy() })
 </script>
 
