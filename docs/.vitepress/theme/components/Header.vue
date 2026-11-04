@@ -2,13 +2,14 @@
   <header class="site-header" @keydown.esc="closeMenu(true)">
     <div class="brand">
       <RouterLink class="title" to="/">
-        <img :src="brandIcon" alt="" width="28" height="28" />
+        <span class="brand-mark" :style="{ '--brand-mark': `url('${brandIcon}')` }" aria-hidden="true"></span>
         {{ config.title }}
       </RouterLink>
       <span class="subtitle">{{ config.subtitle }}</span>
-      <!-- 只有首页品牌旁挂载少量花瓣，纯装饰且不参与文档流或交互。 -->
-      <span v-if="isActiveMenu('/')" class="brand-petals" aria-hidden="true">
-        <i></i><i></i><i></i>
+      <!-- Layout 的共用品牌跨路由保留，只有播完的单枚花瓣会换成下一轮。 -->
+      <span class="brand-petals" aria-hidden="true">
+        <i v-for="(petal, index) in petals" :key="`${index}-${petal.round}`"
+          :style="petal.style" @animationend="renewPetal(index)" />
       </span>
     </div>
     <button ref="toggle" class="nav-toggle" type="button" :aria-expanded="menuOpen"
@@ -37,7 +38,7 @@
  * Layout 共用的品牌导航：同一份菜单在桌面纵向展示，在手机端流内展开。
  * 折叠状态由 CSS 与 SSR 一起确定，不测量视口后再隐藏，避免首屏布局跳动。
  */
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, withBase } from 'vitepress'
 import config from '../config'
 import RouterLink from './RouterLink.vue'
@@ -45,6 +46,27 @@ import './Header.css'
 
 const route = useRoute()
 const brandIcon = withBase('/assets/huai-mark.svg')
+const petals = ref([])
+
+// 品牌挂载后生成轨迹，SSR 与首次水合保持一致。CSS 完成一轮才更新这一枚，Vue 随节点清理监听。
+function renewPetal(index) {
+  const random = (min, max) => min + Math.random() * (max - min)
+  const previous = petals.value[index]
+  petals.value[index] = {
+    round: previous ? previous.round + 1 : 0,
+    style: {
+      '--petal-start': `${random(8, 20)}px`,
+      '--petal-drift': `${random(-7, 10)}px`,
+      '--petal-turn': `${random(-110, 120)}deg`,
+      '--petal-delay': `${random(0.15, previous ? 1.4 : 3)}s`,
+      '--petal-duration': `${random(5.2, 6.2)}s`,
+    },
+  }
+}
+onMounted(() => {
+  for (let index = 0; index < 3; index++) renewPetal(index)
+})
+
 const menuOpen = ref(false)
 const toggle = ref(null)
 // 菜单关闭后将键盘焦点交回按钮，避免停在已隐藏的链接；桌面按钮不可见时不抢焦点。

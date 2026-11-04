@@ -2,11 +2,16 @@
   <div id="home">
     <Transition name="fade-transform" mode="out-in">
       <div v-if="posts.length">
-        <div class="content">
+        <div class="content" ref="postList"
+          @pointerleave="clearHover" @focusin="followFocus" @focusout="leaveFocus">
+          <div class="post-indicator" aria-hidden="true"
+            :class="{ 'is-visible': indicatorVisible, 'is-moving': indicatorMoving }"
+            :style="indicatorStyle"></div>
           <article
             class="post-summary"
             v-for="post in posts"
             :key="post.id"
+            @pointerenter="followPointer"
           >
               <!-- 首页复用原索引和永久链接，只展示文字；不挂载 Cover，因此不请求文章封面。
                    标题链接扩展到整条摘要，分类/标签及摘要内链接保持各自独立，避免嵌套链接。 -->
@@ -51,7 +56,7 @@
 /**
  * 首页纵向摘要列表；仅改变展示，分页、排序及 Frontmatter 仍由 posts.js 提供。
  */
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Pagination from '../components/Pagination.vue'
@@ -65,6 +70,65 @@ const page = ref(0)
 const pageSize = 10
 const posts = ref([])
 const list = ref([])
+
+const postList = ref(null)
+const indicatorStyle = ref({})
+const indicatorVisible = ref(false)
+const indicatorMoving = ref(false)
+let hoveredRow = null
+let focusedRow = null
+let selectedRow = null
+let listObserver
+
+// 鼠标与键盘共用一层高亮。只有目标或尺寸变化时测量，连续移动时由 CSS 从当前视觉位置接续。
+function measureIndicator() {
+  if (!selectedRow) return
+  indicatorStyle.value = {
+    transform: `translateY(${selectedRow.offsetTop}px) scaleY(${selectedRow.offsetHeight})`,
+  }
+}
+
+function selectRow() {
+  const row = hoveredRow || focusedRow
+  if (row === selectedRow) return
+  indicatorMoving.value = Boolean(selectedRow && row)
+  if (selectedRow) listObserver?.unobserve(selectedRow)
+  selectedRow = row
+  if (row) listObserver?.observe(row)
+  measureIndicator()
+  indicatorVisible.value = Boolean(row)
+}
+
+function followPointer(event) {
+  if (event.pointerType !== 'mouse') return
+  hoveredRow = event.currentTarget
+  selectRow()
+}
+
+function clearHover() {
+  hoveredRow = null
+  selectRow()
+}
+
+function followFocus(event) {
+  focusedRow = event.target.matches(':focus-visible') ? event.target.closest('.post-summary') : null
+  if (focusedRow) hoveredRow = null
+  selectRow()
+}
+
+function leaveFocus(event) {
+  if (postList.value?.contains(event.relatedTarget)) return
+  focusedRow = null
+  selectRow()
+}
+
+onMounted(() => {
+  // 字体或视口改变时，列表和选中项的尺寸观察会重新对齐高亮；离开首页时断开观察。
+  if (!postList.value || typeof ResizeObserver === 'undefined') return
+  listObserver = new ResizeObserver(measureIndicator)
+  listObserver.observe(postList.value)
+})
+onBeforeUnmount(() => listObserver?.disconnect())
 
 const totalCount = computed(() => store.totalCount)
 const maxPage = computed(() => Math.ceil(totalCount.value / pageSize))
@@ -80,6 +144,9 @@ queryPostsPage()
 // 获取文章列表（原 queryPosts，翻页事件名改为 queryPostsPage 避免与导入重名）
 async function queryPostsPage(type = 'next') {
   if (loading.value) return
+  // 翻页会替换文章节点，先清除旧目标，下一次悬停或聚焦再定位。
+  focusedRow = null
+  clearHover()
   const queryPage = type === 'prev' ? page.value - 1 : page.value + 1
   page.value = queryPage
 
