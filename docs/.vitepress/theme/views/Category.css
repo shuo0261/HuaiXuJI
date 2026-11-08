@@ -1,6 +1,12 @@
 /* 分类沿用归档的纸面与细分隔线；入口和结果共用珊瑚高亮，原筛选与分页不变。 */
 #category .page { padding: 16px 0 24px; }
-#category .category-options { list-style: none; padding: 0 28px; }
+#category .category-browser { display: grid; gap: 18px; padding-inline: 16px; }
+#category :is(.category-picker, .category-results) { min-width: 0; }
+#category .category-browser h2 { margin: 0 0 8px; font-size: var(--font-size-base); color: var(--heading-color); }
+/* 分类再多也只滚动入口列表，结果在同一屏附近。窄屏保留较短的列表窗口。 */
+#category .category-options { list-style: none; margin: 0; padding: 0; max-height: 11rem; overflow-y: auto; }
+#category .category-results { border-top: 1px solid var(--surface-border); padding-top: 16px; }
+#category .category-empty { margin: 12px 0; color: var(--text-muted); }
 #category .category-options li { border-bottom: 1px solid var(--surface-border); }
 #category .filter-option {
   display: block;
@@ -18,10 +24,10 @@
 #category .category-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
 #category .category-label small, #category .category-summary { color: var(--text-muted); font-size: var(--font-size-small); }
 #category .category-summary { display: block; margin-top: 4px; }
-#category .clean { padding: 20px 28px 4px; color: var(--text-muted); }
+#category .clean { padding-block: 4px; color: var(--text-muted); }
 #category .clean-btn { margin-left: 12px; padding: 6px 10px; border-radius: 4px; background: var(--accent-soft); color: var(--link-color); font: inherit; }
 /* 仅在分类结果中把共用 ArchiveCard 压成文字行，标签页继续使用原样式。 */
-#category .archive ul { display: block; padding: 8px 28px 0; }
+#category .archive ul { display: block; padding: 8px 0 0; }
 #category .archive .content > li { margin: 0; border: 0; border-bottom: 1px solid var(--surface-border); border-radius: 0; background: transparent; box-shadow: none; transform: none; transition: background-color 140ms ease-out; }
 #category .archive ul li > a { display: block; padding: 12px; }
 #category .archive ul li h3 { padding: 0; margin-bottom: 6px; }
@@ -32,8 +38,10 @@
   #category .filter-option[aria-pressed='true']:hover { background: var(--accent-soft); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  #category .category-results { animation: view-arrive 160ms ease-out; }
+  #category .category-selection { animation: view-arrive 160ms ease-out; }
 }
-@media (max-width: 767px) {
-  #category .category-options, #category .archive ul, #category .clean { padding-inline: 16px; }
+@media (min-width: 1024px) {
+  #category .category-browser { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; padding-inline: 28px; }
+  #category .category-options { max-height: min(55vh, 28rem); }
+  #category .category-results { border-top: 0; border-left: 1px solid var(--surface-border); padding: 0 0 0 24px; }
 }

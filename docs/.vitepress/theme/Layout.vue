@@ -124,8 +124,6 @@ function scrollTop() {
 /* Layout 用 CSS 在 SSR 阶段确定侧栏和主栏，避免按客户端宽度重排首屏；Footer 仍在主栏文档流。 */
 #app { position: relative; padding-bottom: 48px; }
 #app .site-shell { width: 100%; }
-/* 顶部品牌已恢复文章页的返回入口，关闭旧固定返回按钮，避免与品牌重叠。 */
-#app .site-shell .back-btn { display: none; }
 #app .site-shell .main { width: calc(100% - 48px); max-width: var(--page-desktop); margin: 24px auto 0; min-width: 0; user-select: text; }
 @media (prefers-reduced-motion: no-preference) {
   #app .site-shell > main.has-navigated > * { animation: view-arrive 160ms ease-out; }

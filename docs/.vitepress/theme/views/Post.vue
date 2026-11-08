@@ -1,8 +1,9 @@
 <template>
   <div id="post">
-    <!-- 移动端返回按钮（原版无此元素；移动端文章页隐藏 header 后需要返回入口，仅 <=767px 显示） -->
-    <button class="back-btn cursor" aria-label="返回" @click="goBack">
-      <i class="icon icon-left-open-outline"></i>
+    <!-- 窄屏阅读页的流内返回入口，随文章滚动，避开品牌和目录。 -->
+    <button v-if="post" type="button" class="post-back cursor" @click="goBack">
+      <i class="icon icon-left-open-outline" aria-hidden="true"></i>
+      返回上一页
     </button>
     <Transition name="fade-transform" mode="out-in">
       <article v-if="post">
@@ -68,7 +69,7 @@
 import { ref, computed, defineAsyncComponent } from 'vue'
 import config from '../config.js'
 const ArtalkComment = defineAsyncComponent(() => import('../components/ArtalkComment.vue'))
-import { useRoute, useRouter } from 'vitepress'
+import { useRoute, useRouter, withBase } from 'vitepress'
 import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Cover from '../components/Cover.vue'
@@ -101,12 +102,14 @@ const adjacentPosts = computed(() => {
   return { previous: posts[index + 1] || null, next: posts[index - 1] || null }
 })
 
-// 返回上一级（有历史则后退，直接打开文章页时回首页）
+// 浏览器可能把新标签的空白页计入 history.length，直达文章时应回首页。
 const goBack = () => {
-  if (typeof window !== 'undefined' && window.history.length > 1) {
+  const hasPreviousPage = window.history.length > 1 &&
+    ((window.navigation?.canGoBack ?? true) || Boolean(document.referrer))
+  if (hasPreviousPage) {
     window.history.back()
   } else {
-    router.go('/')
+    router.go(withBase('/'))
   }
 }
 
