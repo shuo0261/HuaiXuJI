@@ -22,7 +22,7 @@ const progress = computed(() => store.progress)
   top: 0;
   left: 0;
   right: 0;
-  height: 4px;
+  height: 2px;
   z-index: var(--zindex-4);
   pointer-events: none;
 }
@@ -30,5 +30,9 @@ const progress = computed(() => store.progress)
   height: 100%;
   background-color: #b28fce;
   transition: width 0.2s ease 0s, opacity 0.5s ease 0s;
+}
+/* 窄屏把阅读控件收为独立回顶按钮，保留桌面顶边细进度线。 */
+@media (max-width: 1279px) {
+  .vue-progress-bar { display: none; }
 }
 </style>

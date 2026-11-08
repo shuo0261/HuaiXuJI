@@ -23,7 +23,7 @@
           </div>
           <Loading v-else-if="label" />
           <ul v-else class="content">
-            <li v-for="item in tag" :key="item.id">
+            <li v-for="item in visibleTags" :key="item.id">
               <!-- 标签列表直接用原生按钮调用既有筛选逻辑，键盘与鼠标共用 click，不另写按键事件。 -->
               <button type="button" class="cursor" @click="handleFilter(item)">{{ item.name }}</button>
             </li>
@@ -53,6 +53,20 @@ import './Tag.css'
 const loading = ref(false)
 const initComment = ref(false)
 const tag = ref([])
+const visibleTags = computed(() => {
+  if (tag.value.length <= 50) return tag.value
+  // 标签名哈希决定抽样顺序，服务端和客户端使用同一顺序，筛选或清除筛选不会重新抽样。
+  return tag.value.map(item => ({ item, rank: tagRank(item.name) }))
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, 50)
+    .map(({ item }) => item)
+})
+
+function tagRank(name) {
+  let rank = 2166136261
+  for (const character of name) rank = Math.imul(rank ^ character.codePointAt(0), 16777619)
+  return rank >>> 0
+}
 const label = ref('')
 const totalCount = ref(0)
 const page = ref(0)

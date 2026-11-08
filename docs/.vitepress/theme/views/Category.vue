@@ -2,36 +2,45 @@
   <div id="category">
     <div class="page" v-if="category.length">
       <Quote :quote="config.categoryOpts.qoute" />
-      <!-- 分类入口在筛选前后保持原位置及焦点；结果立即更新，避免等待旧卡片退场。 -->
-      <ul class="category-options" aria-label="文章分类">
-        <li v-for="item in category" :key="item.id">
-          <button type="button" class="filter-option cursor"
-            :aria-label="`筛选分类：${item.title}（${item.open_issues} 篇）`"
-            :aria-pressed="milestone.title === item.title"
-            @click="handleFilter(item)">
-            <span class="category-label">{{ item.title }} <small>{{ item.open_issues }} 篇</small></span>
-            <span v-if="item.summary !== item.title" class="category-summary">{{ item.summary }}</span>
-          </button>
-        </li>
-      </ul>
-      <div v-if="posts.length" :key="milestone.number" class="category-results">
-        <div class="clean">
-          <span>当前分类</span>
-          <button type="button" class="clean-btn cursor" aria-label="清除分类筛选" @click="reset">
-            {{ milestone.title }}
-            <i class="icon icon-cancel-outline"></i>
-          </button>
-        </div>
-        <ArchiveCard
-          :posts="posts"
-          :times="times"
-          :loading="loading"
-          :isDisabledPrev="isDisabledPrev"
-          :isDisabledNext="isDisabledNext"
-          @handlePage="filterPosts"
-        />
+      <!-- 分类入口独立滚动，筛选后焦点保留在入口，文章结果始终贴近列表。 -->
+      <div class="category-browser">
+        <section class="category-picker" aria-labelledby="category-picker-title">
+          <h2 id="category-picker-title">文章分类</h2>
+          <ul class="category-options">
+            <li v-for="item in category" :key="item.id">
+              <button type="button" class="filter-option cursor"
+                :aria-label="`筛选分类：${item.title}（${item.open_issues} 篇）`"
+                :aria-pressed="milestone.title === item.title"
+                @click="handleFilter(item)">
+                <span class="category-label">{{ item.title }} <small>{{ item.open_issues }} 篇</small></span>
+                <span v-if="item.summary !== item.title" class="category-summary">{{ item.summary }}</span>
+              </button>
+            </li>
+          </ul>
+        </section>
+        <section class="category-results" aria-labelledby="category-results-title">
+          <h2 id="category-results-title">文章结果</h2>
+          <p v-if="!milestone" class="category-empty">选择分类以查看文章。</p>
+          <div v-else-if="posts.length" :key="milestone.number" class="category-selection">
+            <div class="clean">
+              <span>{{ totalCount }} 篇</span>
+              <button type="button" class="clean-btn cursor" aria-label="清除分类筛选" @click="reset">
+                {{ milestone.title }}
+                <i class="icon icon-cancel-outline"></i>
+              </button>
+            </div>
+            <ArchiveCard
+              :posts="posts"
+              :times="times"
+              :loading="loading"
+              :isDisabledPrev="isDisabledPrev"
+              :isDisabledNext="isDisabledNext"
+              @handlePage="filterPosts"
+            />
+          </div>
+          <Loading v-else />
+        </section>
       </div>
-      <Loading v-else-if="milestone" />
     </div>
     <Loading v-else />
   </div>
