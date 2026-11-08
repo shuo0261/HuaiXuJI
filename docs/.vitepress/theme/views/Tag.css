@@ -29,6 +29,19 @@
     margin: 10px 12px;
   }
 }
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  /* 平板标签入口按容器宽度定列，字体替换时保持行数，筛选结果仍沿用原布局。 */
+  #tag .page > ul.content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    justify-items: start;
+  }
+  #tag .page > ul.content > li {
+    min-width: 0;
+    max-width: calc(100% - 24px);
+    overflow-wrap: anywhere;
+  }
+}
 @media screen and (max-width: 767px) {
   #tag .content li {
     margin: 10px 6px;
