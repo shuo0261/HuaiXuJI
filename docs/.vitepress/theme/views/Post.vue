@@ -1,9 +1,8 @@
 <template>
   <div id="post">
     <!-- 窄屏阅读页的流内返回入口，随文章滚动，避开品牌和目录。 -->
-    <button v-if="post" type="button" class="post-back cursor" @click="goBack">
+    <button v-if="post" type="button" class="post-back cursor" aria-label="返回上一页" @click="goBack">
       <i class="icon icon-left-open-outline" aria-hidden="true"></i>
-      返回上一页
     </button>
     <Transition name="fade-transform" mode="out-in">
       <article v-if="post">

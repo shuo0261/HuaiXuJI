@@ -1,11 +1,11 @@
 /* 分类沿用归档的纸面与细分隔线；入口和结果共用珊瑚高亮，原筛选与分页不变。 */
-#category .page { padding: 16px 0 24px; }
-#category .category-browser { display: grid; gap: 18px; padding-inline: 16px; }
+#category .page { padding: 12px 0 16px; }
+#category .category-browser { display: grid; gap: 12px; padding-inline: 16px; }
 #category :is(.category-picker, .category-results) { min-width: 0; }
 #category .category-browser h2 { margin: 0 0 8px; font-size: var(--font-size-base); color: var(--heading-color); }
 /* 分类再多也只滚动入口列表，结果在同一屏附近。窄屏保留较短的列表窗口。 */
 #category .category-options { list-style: none; margin: 0; padding: 0; max-height: 11rem; overflow-y: auto; }
-#category .category-results { border-top: 1px solid var(--surface-border); padding-top: 16px; }
+#category .category-results { border-top: 1px solid var(--surface-border); padding-top: 12px; }
 #category .category-empty { margin: 12px 0; color: var(--text-muted); }
 #category .category-options li { border-bottom: 1px solid var(--surface-border); }
 #category .filter-option {

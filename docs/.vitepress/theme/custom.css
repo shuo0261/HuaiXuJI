@@ -1681,6 +1681,21 @@ main.vp-page {
   border-radius: 8px;
   box-shadow: none;
 }
+/* 聚合页保留引语与筛选的层次，收紧引语原来上下各 32px 的空白。 */
+:is(#category, #tag) .page > .quote {
+  padding: 20px 16px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+@media (max-width: 1279px) {
+  /* 只缩减文章与分类、标签的页尾和正文节奏，宽屏阅读间距不变。 */
+  #app:has(.main > :is(#post, #category, #tag)) { padding-bottom: 28px; }
+  #app .site-shell:has(.main > :is(#post, #category, #tag)) > footer { margin-top: 16px; }
+  #post article .post-body { padding-bottom: 24px; }
+  #post .markdown p { margin-inline: 8px; }
+  #post .markdown p:not(:last-child), #post .markdown pre { margin-bottom: 20px; }
+  #post .markdown :is(h1, h2, h3, h4, h5, h6) { margin-top: 24px; }
+}
 /* v2 只替换展示表面：纸纹底已足够提供层次，不再对大块正文和评论做实时模糊。
    不改变文章列表/导航 DOM、评论生命周期，也不改代码高亮配色。 */
 #app #home .content { background: transparent; }
@@ -1734,8 +1749,11 @@ button:focus-visible {
     width: calc(100% - 28px);
   }
   #post article .post-body {
-    padding: 8px 4px 24px;
+    padding: 8px 10px 16px;
   }
+  #post .markdown p { margin-inline: 4px; }
+  #post .markdown p:not(:last-child), #post .markdown pre { margin-bottom: 16px; }
+  #post .markdown :is(h1, h2, h3, h4, h5, h6) { margin-top: 20px; }
   #post .markdown h2 { font-size: 21px; }
   #post .markdown h3 { font-size: 18px; }
 }
