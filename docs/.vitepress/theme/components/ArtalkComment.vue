@@ -14,7 +14,7 @@ const props = defineProps({ pageKey: String, title: String, heading: { type: Str
 const region = ref(null)
 const container = ref(null)
 const message = ref('滚动至此加载评论')
-let observer, instance, disposed = false, started = false
+let observer, instance, vendorStyle, disposed = false, started = false
 let loadTimeout
 let expired = false
 
@@ -33,8 +33,15 @@ async function initialize() {
     instance = undefined
   }, 8000)
   try {
-    const [{ default: Artalk }] = await Promise.all([import('artalk'), import('artalk/dist/Artalk.css')])
+    // VitePress 会把普通 CSS 导入合进全站样式；按文本懒加载，让关闭评论的页面不下载官方样式。
+    const [{ default: Artalk }, { default: css }] = await Promise.all([
+      import('artalk'), import('artalk/dist/Artalk.css?inline'),
+    ])
     if (disposed || expired) return
+    vendorStyle = document.createElement('style')
+    vendorStyle.dataset.artalkVendor = ''
+    vendorStyle.textContent = css
+    document.head.prepend(vendorStyle)
     instance = Artalk.init({ el: container.value, server: config.artalkConfig.server,
       site: config.artalkConfig.site, pageKey: props.pageKey, pageTitle: props.title,
       // 评论独立于统计；禁用 PV 和远程表情资源，失败后由读者自行决定是否刷新页面。
@@ -55,7 +62,13 @@ onMounted(() => {
   observer.observe(region.value)
 })
 // Post/Friend 随路由切换卸载旧组件；异步导入完成后也不会复活旧实例。
-onBeforeUnmount(() => { disposed = true; clearTimeout(loadTimeout); observer?.disconnect(); instance?.destroy() })
+onBeforeUnmount(() => {
+  disposed = true
+  clearTimeout(loadTimeout)
+  observer?.disconnect()
+  instance?.destroy()
+  vendorStyle?.remove()
+})
 </script>
 
 <style>
