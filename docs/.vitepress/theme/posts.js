@@ -67,7 +67,6 @@ const formatPost = (number, raw, coverIndex) => {
     createdRaw: parseTime(date, '{y}-{m}-{d}'),
     labels: (data.tags || []).map((name, index) => ({ id: `${number}-${index}`, name })),
     milestone: data.category ? { title: data.category } : null,
-    times: data.hot || 1,
   }
 }
 
@@ -181,15 +180,3 @@ export const queryAbout = () => config.about
  * 获取友链列表（对应原 queryPage('friend')）
  */
 export const queryFriends = () => config.friends
-
-/**
- * 文章热度（本地静态，对应原 queryHot / increaseHot）
- */
-export const queryHot = (ids) => {
-  const posts = getAllPosts()
-  const hot = {}
-  posts.forEach((o) => {
-    if (ids.includes(o.id)) hot[o.id] = o.times
-  })
-  return hot
-}

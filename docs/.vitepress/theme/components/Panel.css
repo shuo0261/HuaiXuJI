@@ -132,6 +132,7 @@
 }
 #panel .main .body .swiper-wrapper {
   width: 600px;
+  margin-inline: auto;
   overflow: hidden;
 }
 #panel .main .body .swiper-wrapper ul {
@@ -141,7 +142,8 @@
   display: flex;
   width: 2400px;
 }
-#panel .main .body .swiper-wrapper .swiper li {
+/* 600px 仅用于轮播页，赛钱箱内部的二维码列表保留自身列宽。 */
+#panel .main .body .swiper-wrapper .swiper > li {
   width: 600px;
 }
 #panel .main .body .swiper-wrapper .animate {

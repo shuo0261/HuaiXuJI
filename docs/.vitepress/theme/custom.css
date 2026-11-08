@@ -1630,6 +1630,8 @@ main.vp-page {
 #app .archive ul li .post-meta > span {
   margin-right: 0;
 }
+/* Artalk 返回前给浏览量占位，避免数字到达时把同一行的元信息挤动。 */
+.post-meta .post-views { min-inline-size: 8ch; white-space: nowrap; }
 #app .quote {
   color: var(--heading-color);
 }

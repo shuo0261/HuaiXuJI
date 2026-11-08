@@ -9,10 +9,7 @@
               <i class="icon icon-calendar"></i>
               {{ post.created_at }}
             </span>
-            <span>
-              <i class="icon icon-fire"></i>
-              热度{{ times[post.id] || 1 }}℃
-            </span>
+            <span v-if="articleViewsEnabled" class="post-views">浏览 {{ viewCounts[articlePageKey(post)] ?? '—' }}</span>
             <span>
               <i class="icon icon-bookmark-empty"></i>
               {{ post.milestone ? post.milestone.title : '未分类' }}
@@ -46,15 +43,12 @@ import Pagination from './Pagination.vue'
 import RouterLink from './RouterLink.vue'
 import config from '../config'
 import { shuffle } from '../utils'
+import { articlePageKey, articleViewsEnabled, useArticleViewCounts } from '../article-views.js'
 
-defineProps({
+const props = defineProps({
   posts: {
     type: Array,
     default: () => [],
-  },
-  times: {
-    type: Object,
-    default: () => {},
   },
   loading: {
     type: Boolean,
@@ -69,6 +63,7 @@ defineProps({
     default: false,
   },
 })
+const viewCounts = useArticleViewCounts(() => props.posts)
 
 const emit = defineEmits(['handlePage'])
 
