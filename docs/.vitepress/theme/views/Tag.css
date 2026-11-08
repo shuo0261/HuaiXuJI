@@ -1,6 +1,6 @@
 /* Tag 样式，移植自 aurora-master/src/views/Tag/index.scss（SCSS → CSS） */
 #tag .page {
-  padding: 16px 0;
+  padding: 12px 0;
   overflow: hidden;
   border-radius: 3px;
 }
@@ -19,6 +19,15 @@
 }
 #tag .content li {
   list-style: none;
+}
+/* 只收紧标签入口的行距，文章筛选结果仍沿用原卡片布局。 */
+#tag .page > ul.content {
+  row-gap: 8px;
+  margin: 0;
+  padding-block: 8px 12px;
+}
+#tag .page > ul.content > li {
+  margin-block: 0;
 }
 /* 筛选和清除入口改用原生按钮后继承正文排版，保留原标签尺寸与文字风格。 */
 #tag button {
