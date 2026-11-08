@@ -45,7 +45,7 @@ async function initialize() {
     instance = Artalk.init({ el: container.value, server: config.artalkConfig.server,
       site: config.artalkConfig.site, pageKey: props.pageKey, pageTitle: props.title,
       // 评论独立于统计；禁用 PV 和远程表情资源，失败后由读者自行决定是否刷新页面。
-      pvAdd: false, pvEl: '', countEl: '', emoticons: false,
+      pvAdd: false, emoticons: false,
     })
     instance.on('list-loaded', () => { clearTimeout(loadTimeout); if (!disposed) message.value = '' })
     instance.on('list-failed', () => { clearTimeout(loadTimeout); if (!disposed) message.value = '评论服务暂时无法连接，请稍后再试。' })

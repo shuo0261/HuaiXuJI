@@ -35,6 +35,7 @@
                   <i class="icon icon-tag"></i>
                   <RouterLink v-for="label in post.labels.slice(0, 2)" :key="label.id" to="/tag.html">{{ label.name }}</RouterLink>
                 </span>
+                <span v-if="articleViewsEnabled" class="post-views">浏览 {{ viewCounts[articlePageKey(post)] ?? '—' }}</span>
               </div>
           </article>
         </div>
@@ -63,12 +64,14 @@ import Pagination from '../components/Pagination.vue'
 import RouterLink from '../components/RouterLink.vue'
 import { store, setTotalCount } from '../store'
 import { queryPosts, queryArchivesCount } from '../posts'
+import { articlePageKey, articleViewsEnabled, useArticleViewCounts } from '../article-views.js'
 import './Home.css'
 
 const loading = ref(false)
 const page = ref(0)
 const pageSize = 10
 const posts = ref([])
+const viewCounts = useArticleViewCounts(() => posts.value)
 const list = ref([])
 
 const postList = ref(null)

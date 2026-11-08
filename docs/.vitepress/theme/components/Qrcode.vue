@@ -1,44 +1,50 @@
 <template>
-  <!-- Panel 调用此组件；未确认本站收款资料时不展示原作者二维码，也不留下空白赞赏区域。 -->
-  <ul class="qrcode" v-if="config.qrcode.length">
-    <li v-for="item in config.qrcode" :key="item.name">
-      <h3>{{ item.name }}</h3>
-      <img class="cursor" :src="item.img" :alt="item.name" @click="zoom(item.img)" />
+  <p class="qr-note">二维码用于访问公益网站。</p>
+  <ul class="qrcode">
+    <li>
+      <h3>支付宝</h3>
+      <!-- 待站主提供准确的联合国捐助地址后生成 zhifubao.png，避免显示失效或未经确认的二维码。 -->
+      <p class="qr-square pending">等待联合国官方捐助网址</p>
+    </li>
+    <li>
+      <h3>微信</h3>
+      <button type="button" class="qr-square cursor" aria-label="放大宝贝回家网址二维码" @click="emit('zoom', weixin)">
+        <img :src="weixin" alt="宝贝回家网址二维码" width="222" height="222" />
+      </button>
     </li>
   </ul>
-  <p v-else>暂未开放赞赏。</p>
 </template>
 
 <script setup>
-/**
- * Qrcode（Panel 子组件），移植自 aurora-master/src/components/Panel/components/Qrcode.vue
- * Vue2 Options API → Vue3 <script setup>，模板原样保留
- */
-import config from '../config'
+import { withBase } from 'vitepress'
 
 const emit = defineEmits(['zoom'])
-
-const zoom = (src) => {
-  emit('zoom', src)
-}
+const weixin = withBase('/images/donation/weixin.png')
 </script>
 
 <style scoped>
 .qrcode {
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, 148px);
+  justify-content: center;
+  gap: 24px;
+  padding: 6px 0 0;
+  list-style: none;
 }
+.qr-note { margin: 0; font-size: var(--font-size-small); }
 .qrcode h3 {
-  margin-bottom: 10px;
+  margin: 0 0 4px;
   font-size: var(--font-size-larger);
   font-weight: var(--font-weight-normal);
-  line-height: 2;
 }
-.qrcode img {
-  width: 150px;
-  height: 150px;
-  border-radius: 3px;
+.qr-square {
+  display: grid;
+  place-items: center;
+  width: 148px;
+  height: 148px;
+  padding: 0;
+  background: white;
 }
+.qr-square img { display: block; width: 100%; height: 100%; margin: 0; }
+.pending { margin: 0; padding: 16px; color: var(--text-muted); }
 </style>

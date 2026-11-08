@@ -5,7 +5,8 @@
         <span class="brand-mark" :style="{ '--brand-mark': `url('${brandIcon}')` }" aria-hidden="true"></span>
         {{ config.title }}
       </RouterLink>
-      <span class="subtitle">{{ config.subtitle }}</span>
+      <span class="subtitle"><span v-for="(character, index) in slogan" :key="index"
+        :style="{ '--slogan-index': index }">{{ character }}</span></span>
       <!-- Layout 的共用品牌跨路由保留，只有播完的单枚花瓣会换成下一轮。 -->
       <span class="brand-petals" aria-hidden="true">
         <i v-for="(petal, index) in petals" :key="`${index}-${petal.round}`"
@@ -46,6 +47,8 @@ import './Header.css'
 
 const route = useRoute()
 const brandIcon = withBase('/assets/huai-mark.svg')
+// 共用 Header 跨站内路由保留，字符一开始就在文档流中，CSS 只淡入一次。
+const slogan = '槐序初霁，花落满径。'
 const petals = ref([])
 
 // 品牌挂载后生成轨迹，SSR 与首次水合保持一致。CSS 完成一轮才更新这一枚，Vue 随节点清理监听。

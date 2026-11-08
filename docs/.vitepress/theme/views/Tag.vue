@@ -14,7 +14,6 @@
             </div>
             <ArchiveCard
               :posts="posts"
-              :times="times"
               :loading="loading"
               :isDisabledPrev="isDisabledPrev"
               :isDisabledNext="isDisabledNext"
@@ -47,7 +46,7 @@ import Quote from '../components/Quote.vue'
 import ArchiveCard from '../components/ArchiveCard.vue'
 import config from '../config'
 import { store } from '../store'
-import { queryPosts, queryArchivesCount, queryTag, queryHot } from '../posts'
+import { queryPosts, queryArchivesCount, queryTag } from '../posts'
 import './Tag.css'
 
 const loading = ref(false)
@@ -73,7 +72,6 @@ const page = ref(0)
 const pageSize = 10
 const posts = ref([])
 const list = ref([])
-const times = ref({})
 
 const maxPage = computed(() => Math.ceil(totalCount.value / pageSize))
 const isDisabledPrev = computed(() => page.value <= 1)
@@ -126,10 +124,6 @@ function filterPosts(type = 'next') {
   posts.value = result
   list.value[queryPage] = result
 
-  // 获取文章热度
-  const ids = result.map((o) => o.id)
-  const hot = queryHot(ids)
-  times.value = { ...times.value, ...hot }
 }
 
 // 滚动到顶部

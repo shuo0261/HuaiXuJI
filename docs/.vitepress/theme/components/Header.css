@@ -32,7 +32,9 @@
 /* 品牌右侧留白内裁切花瓣，和标题、副标及菜单按钮隔开；每轮只动画位移与透明度。 */
 .brand-petals { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .brand-petals { display: block; position: absolute; inset: 0 0 0 150px; max-width: 38px; overflow: hidden; pointer-events: none; }
+  .site-header .subtitle > span { animation: slogan-appear 360ms ease-out calc(var(--slogan-index) * 80ms) both; }
+  @keyframes slogan-appear { from { opacity: 0; } to { opacity: 1; } }
+  .brand-petals { display: block; position: absolute; inset: 0 0 0 178px; max-width: 38px; overflow: hidden; pointer-events: none; }
   .brand-petals i {
     position: absolute;
     top: -8px;
@@ -51,7 +53,7 @@
     100% { opacity: 0; transform: translate(var(--petal-drift), 76px) rotate(var(--petal-turn)); }
   }
   @media (max-width: 1023px) {
-    .brand-petals { inset-inline-start: 162px; }
+    .brand-petals { inset-inline-start: 168px; }
     .brand-petals i:nth-child(n + 3) { display: none; }
   }
   @media (max-width: 767px) { .brand-petals i:nth-child(2) { display: none; } }

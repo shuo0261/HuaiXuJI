@@ -1,9 +1,5 @@
 <template>
   <div id="post">
-    <!-- 窄屏阅读页的流内返回入口，随文章滚动，避开品牌和目录。 -->
-    <button v-if="post" type="button" class="post-back cursor" aria-label="返回上一页" @click="goBack">
-      <i class="icon icon-left-open-outline" aria-hidden="true"></i>
-    </button>
     <Transition name="fade-transform" mode="out-in">
       <article v-if="post">
         <div class="post-header">
@@ -31,6 +27,7 @@
                 <i class="icon icon-tag"></i>
                 <span v-for="label in post.labels" :key="label.id">{{ label.name }}</span>
               </span>
+              <span v-if="articleViewsEnabled" class="post-views">浏览 {{ views ?? '—' }}</span>
             </div>
           </div>
         </div>
@@ -54,7 +51,7 @@
 
     <!-- 默认关闭时不创建组件或占位；permalink 与标题无关，切换文章时销毁旧实例。 -->
     <ArtalkComment v-if="config.artalkConfig.enable && post" :key="post.number"
-      :page-key="'/post/' + post.number + '.html'" :title="post.title" />
+      :page-key="articlePageKey(post)" :title="post.title" />
   </div>
 </template>
 
@@ -63,26 +60,27 @@
  * Post，移植自 aurora-master/src/views/Post/index.vue
  * Vue2 Options API → Vue3 <script setup>，模板原样保留
  * 数据源：Vuex + GitHub Issues → 本地 Markdown（posts.js）
- * 评论由主题开关控制，仅文章详情按需加载，不展示手工热度或阅读量。
+ * 评论与真实浏览量由主题开关控制，使用独立的加载时机。
  */
 import { ref, computed, defineAsyncComponent } from 'vue'
 import config from '../config.js'
 const ArtalkComment = defineAsyncComponent(() => import('../components/ArtalkComment.vue'))
-import { useRoute, useRouter, withBase } from 'vitepress'
+import { useRoute } from 'vitepress'
 import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Cover from '../components/Cover.vue'
 import ArticleToc from '../components/ArticleToc.vue'
 import RouterLink from '../components/RouterLink.vue'
 import { articleHeadings } from '../article-headings.js'
+import { articlePageKey, articleViewsEnabled, useArticleView } from '../article-views.js'
 import { queryPost, queryPosts, queryArchivesCount } from '../posts'
 import { progressStart, progressFinish } from '../store'
 import './Post.css'
 
 const route = useRoute()
-const router = useRouter()
 
 const post = ref('')
+const views = useArticleView(() => post.value)
 // Post 和 MarkDown 使用同一解析规则，目录首屏即可 SSR 输出，不等待浏览器扫描正文。
 const toc = computed(() => articleHeadings(post.value?.body || ''))
 // 从路由路径提取文章标识（VitePress 中 /post/:number → /post/<number>.html）
@@ -100,17 +98,6 @@ const adjacentPosts = computed(() => {
   if (index < 0) return { previous: null, next: null }
   return { previous: posts[index + 1] || null, next: posts[index - 1] || null }
 })
-
-// 浏览器可能把新标签的空白页计入 history.length，直达文章时应回首页。
-const goBack = () => {
-  const hasPreviousPage = window.history.length > 1 &&
-    ((window.navigation?.canGoBack ?? true) || Boolean(document.referrer))
-  if (hasPreviousPage) {
-    window.history.back()
-  } else {
-    router.go(withBase('/'))
-  }
-}
 
 // 获取文章详情（原 created）
 progressStart()
