@@ -29,6 +29,8 @@
               <div class="info">
                 <img :src="item.avatar" alt />
                 <span>{{ item.name }}</span>
+                <!-- 触屏上没有稳定的悬停提示，简介随单列卡片换行。 -->
+                <small v-if="item.description" class="friend-description">{{ item.description }}</small>
               </div>
             </a>
           </li>
