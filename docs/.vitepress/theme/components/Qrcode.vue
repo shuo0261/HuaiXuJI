@@ -1,11 +1,10 @@
 <template>
-  <p class="qr-note">网址二维码分别通往联合国难民署官方捐助页面和宝贝回家官方网站。</p>
   <ul class="qrcode">
     <li v-for="{ name, src } in codes" :key="name">
-      <h3>{{ name }}</h3>
       <button type="button" class="qr-square cursor" :aria-label="`放大${name}网址二维码`" @click="emit('zoom', src)">
         <img :src="src" :alt="`${name}网址二维码`" width="222" height="222" />
       </button>
+      <h3>{{ name }}</h3>
     </li>
   </ul>
 </template>
@@ -24,25 +23,29 @@ const codes = [
 <style scoped>
 .qrcode {
   display: grid;
-  grid-template-columns: repeat(2, 148px);
-  justify-content: center;
-  gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(320px, calc(100% - 40px));
+  gap: clamp(12px, 4vw, 24px);
+  margin-inline: auto;
   padding: 6px 0 0;
   list-style: none;
 }
-.qr-note { margin: 0; font-size: var(--font-size-small); }
 .qrcode h3 {
-  margin: 0 0 4px;
+  margin: 4px 0 0;
   font-size: var(--font-size-larger);
   font-weight: var(--font-weight-normal);
+  text-align: center;
 }
 .qr-square {
   display: grid;
   place-items: center;
-  width: 148px;
-  height: 148px;
+  width: 100%;
+  aspect-ratio: 1;
   padding: 0;
   background: white;
 }
 .qr-square img { display: block; width: 100%; height: 100%; margin: 0; }
+@media (max-width: 767px) {
+  .qrcode h3 { font-size: var(--font-size-small); }
+}
 </style>

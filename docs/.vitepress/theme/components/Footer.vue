@@ -40,7 +40,6 @@
       </p>
     </div>
     <button
-      v-if="!isMobileValue"
       class="panel-trigger cursor"
       type="button"
       aria-label="打开风景与赛钱箱面板"
@@ -67,7 +66,6 @@ function validFiling(item) {
 }
 const showIcp = computed(() => validFiling(config.footer?.icp))
 const showPolice = computed(() => validFiling(config.footer?.police))
-const isMobileValue = computed(() => store.isMobile)
 // 页脚用原生按钮打开既有面板，Enter/Space 共用点击处理；图标通过站点 base 解析本地路径。
 const panelIcon = withBase('/images/decorations/huai-flower.svg')
 const dropPanel = () => setShowPanel(true)

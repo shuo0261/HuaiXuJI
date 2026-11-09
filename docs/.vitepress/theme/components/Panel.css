@@ -6,11 +6,7 @@
   width: 100vw;
   height: 100vh;
   z-index: var(--zindex-4);
-}
-@media screen and (max-width: 767px) {
-  #panel {
-    display: none;
-  }
+  overflow: hidden;
 }
 
 #panel .mask,
@@ -131,7 +127,7 @@
   background-color: white;
 }
 #panel .main .body .swiper-wrapper {
-  width: 600px;
+  width: min(600px, 100%);
   margin-inline: auto;
   overflow: hidden;
 }
@@ -140,11 +136,12 @@
 }
 #panel .main .body .swiper-wrapper .swiper {
   display: flex;
-  width: 2400px;
+  width: 400%;
 }
-/* 600px 仅用于轮播页，赛钱箱内部的二维码列表保留自身列宽。 */
+/* 每页正好占一个视窗宽度，内层二维码网格自行响应窄屏。 */
 #panel .main .body .swiper-wrapper .swiper > li {
-  width: 600px;
+  flex: 0 0 25%;
+  min-width: 0;
 }
 #panel .main .body .swiper-wrapper .animate {
   transition: transform 0.4s ease-in-out;
@@ -290,4 +287,14 @@
   border: 10px solid var(--bg-white-dim);
   box-shadow: var(--bg-dark-deep) 0px 0px 10px;
   animation: zoomIn 0.3s ease-out 0s forwards;
+}
+
+@media (max-width: 767px) {
+  /* 为两侧翻页按钮保留边距，放大图也限制在手机视口内。 */
+  #app #panel .main,
+  #panel :is(.short-line, .long-line) { width: calc(100% - 40px); }
+  #panel .main .body .btn,
+  #panel .main .body .btn::before { width: 36px; height: 36px; }
+  #panel .main .body .btn i { font-size: 20px; }
+  #panel .zoom img { width: min(400px, calc(100vw - 24px), calc(100dvh - 24px)); height: auto; }
 }

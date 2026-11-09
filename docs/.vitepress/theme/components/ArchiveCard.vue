@@ -9,7 +9,7 @@
               <i class="icon icon-calendar"></i>
               {{ post.created_at }}
             </span>
-            <span v-if="articleViewsEnabled" class="post-views">热度 {{ viewCounts[articlePageKey(post)] ?? '—' }}</span>
+            <span v-if="articleViewsEnabled" class="post-views"><i class="icon icon-fire" aria-hidden="true"></i>热度 {{ viewCounts[articlePageKey(post)] ?? '—' }}</span>
             <span>
               <i class="icon icon-bookmark-empty"></i>
               {{ post.milestone ? post.milestone.title : '未分类' }}
