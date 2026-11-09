@@ -27,7 +27,7 @@
                 <i class="icon icon-tag"></i>
                 <span v-for="label in post.labels" :key="label.id">{{ label.name }}</span>
               </span>
-              <span v-if="articleViewsEnabled" class="post-views">浏览 {{ views ?? '—' }}</span>
+              <span v-if="articleViewsEnabled" class="post-views">热度 {{ views ?? '—' }}</span>
             </div>
           </div>
         </div>

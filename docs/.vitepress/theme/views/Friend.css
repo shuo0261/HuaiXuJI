@@ -26,6 +26,7 @@
 @media screen and (max-width: 767px) {
   #friend .me {
     margin: 0 16px 6px;
+    overflow-wrap: anywhere;
   }
 }
 #friend .me span:first-child {
@@ -86,8 +87,10 @@
 }
 @media screen and (max-width: 767px) {
   #friend .content {
-    grid-template-columns: 1fr 1fr;
+    /* 友链卡片由列宽约束，长标题也不能把单列撑出父容器。 */
+    grid-template-columns: minmax(0, 1fr);
   }
+  #friend .content li { min-width: 0; }
 }
 
 #friend .content li {
@@ -110,9 +113,9 @@
 }
 @media screen and (max-width: 767px) {
   #friend .content li > a {
-    width: 178px;
-    height: 100px;
+    width: 100%;
   }
+  #friend .content li > a > .cover { position: absolute; inset: 0; height: 100%; }
 }
 @media screen and (min-width: 768px) {
   #friend .content li > a:hover {
@@ -155,8 +158,10 @@
 }
 @media screen and (max-width: 767px) {
   #friend .content li > a .info {
-    width: 178px;
-    height: 100px;
+    /* 移动端由头像和文字撑开卡片高度，封面继续作为背景层。 */
+    position: relative;
+    width: 100%;
+    min-height: 100px;
   }
 }
 #friend .content li > a .info img {
@@ -184,6 +189,7 @@
   box-shadow: 0 0 10px var(--bg-dark-deep);
   background-color: var(--bg-white-dim);
 }
+#friend .friend-description { display: none; }
 @media screen and (min-width: 768px) {
   #friend .content li > a .info span {
     padding: 20px 0 8px;
@@ -192,7 +198,18 @@
 }
 @media screen and (max-width: 767px) {
   #friend .content li > a .info span {
-    padding: 24px 0 4px;
+    padding: 24px 8px 4px;
     font-size: var(--font-size-base);
+    overflow-wrap: anywhere;
+  }
+  #friend .friend-description {
+    display: block;
+    max-width: 100%;
+    padding: 4px 12px 8px;
+    color: var(--text-muted);
+    font-size: var(--font-size-small);
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 }

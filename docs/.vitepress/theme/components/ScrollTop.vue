@@ -50,7 +50,7 @@ function updateScroll() {
   updateButtons()
 }
 
-// 两个固定按钮共用避让判断；换页后等正文更新再检查，避免沿用上一页的遮挡状态。
+// 换页后检查按钮的固定热区；碰到正文控件时只暂隐，不随滚动重算位置。
 function updateButtons() {
   showBackTop.value = window.scrollY >= 320 && !overlapsReadingControl(backTop.value)
   hideReturn.value = overlapsReadingControl(returnButton.value)
@@ -126,6 +126,15 @@ onBeforeUnmount(() => {
   body:not(:has(#post article)) .back-to-top { display: none; }
 }
 @media (max-width: 1023px) {
-  .post-back { top: calc(104px + env(safe-area-inset-top)); bottom: auto; }
+  /* 平板和手机从视口顶边锚定到菜单左侧，避开首屏的标题区和底部回顶按钮。 */
+  .post-back {
+    top: max(23px, env(safe-area-inset-top));
+    right: calc(80px + env(safe-area-inset-right));
+    bottom: auto;
+    left: auto;
+  }
+}
+@media (max-width: 767px) {
+  .post-back { right: calc(70px + env(safe-area-inset-right)); }
 }
 </style>

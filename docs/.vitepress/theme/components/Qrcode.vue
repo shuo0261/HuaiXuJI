@@ -1,15 +1,10 @@
 <template>
-  <p class="qr-note">二维码用于访问公益网站。</p>
+  <p class="qr-note">网址二维码分别通往联合国难民署官方捐助页面和宝贝回家官方网站。</p>
   <ul class="qrcode">
-    <li>
-      <h3>支付宝</h3>
-      <!-- 待站主提供准确的联合国捐助地址后生成 zhifubao.png，避免显示失效或未经确认的二维码。 -->
-      <p class="qr-square pending">等待联合国官方捐助网址</p>
-    </li>
-    <li>
-      <h3>微信</h3>
-      <button type="button" class="qr-square cursor" aria-label="放大宝贝回家网址二维码" @click="emit('zoom', weixin)">
-        <img :src="weixin" alt="宝贝回家网址二维码" width="222" height="222" />
+    <li v-for="{ name, src } in codes" :key="name">
+      <h3>{{ name }}</h3>
+      <button type="button" class="qr-square cursor" :aria-label="`放大${name}网址二维码`" @click="emit('zoom', src)">
+        <img :src="src" :alt="`${name}网址二维码`" width="222" height="222" />
       </button>
     </li>
   </ul>
@@ -19,7 +14,11 @@
 import { withBase } from 'vitepress'
 
 const emit = defineEmits(['zoom'])
-const weixin = withBase('/images/donation/weixin.png')
+// 文件名沿用赛钱箱约定，界面使用目标机构名称，避免将网址二维码误作付款码。
+const codes = [
+  { name: '联合国难民署', src: withBase('/images/donation/zhifubao.png') },
+  { name: '宝贝回家', src: withBase('/images/donation/weixin.png') },
+]
 </script>
 
 <style scoped>
@@ -46,5 +45,4 @@ const weixin = withBase('/images/donation/weixin.png')
   background: white;
 }
 .qr-square img { display: block; width: 100%; height: 100%; margin: 0; }
-.pending { margin: 0; padding: 16px; color: var(--text-muted); }
 </style>
