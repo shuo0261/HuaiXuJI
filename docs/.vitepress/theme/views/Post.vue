@@ -2,6 +2,10 @@
   <div id="post">
     <Transition name="fade-transform" mode="out-in">
       <article v-if="post">
+        <!-- 返回入口随文章滚动，封面缺省时仍由 Cover 保留顶部区域。 -->
+        <button type="button" class="post-back cursor" aria-label="返回上一页" @click="goBack">
+          <i class="icon icon-left-open-outline" aria-hidden="true"></i>
+        </button>
         <div class="post-header">
           <!-- 文章首屏封面是实测 LCP；SSR 即发起高优先级请求，保留 Cover 原有 16:9 占位。 -->
           <Cover :src="post.cover.src" :cover-key="post.cover.key" :fallback="post.cover.fallback" :alt="post.cover.title" loading="eager" fetchpriority="high" maskHeight="0.8rem" />
@@ -27,7 +31,7 @@
                 <i class="icon icon-tag"></i>
                 <span v-for="label in post.labels" :key="label.id">{{ label.name }}</span>
               </span>
-              <span v-if="articleViewsEnabled" class="post-views">热度 {{ views ?? '—' }}</span>
+              <span v-if="articleViewsEnabled" class="post-views"><i class="icon icon-fire" aria-hidden="true"></i>热度 {{ views ?? '—' }}</span>
             </div>
           </div>
         </div>
@@ -65,7 +69,7 @@
 import { ref, computed, defineAsyncComponent } from 'vue'
 import config from '../config.js'
 const ArtalkComment = defineAsyncComponent(() => import('../components/ArtalkComment.vue'))
-import { useRoute } from 'vitepress'
+import { useRoute, useRouter, withBase } from 'vitepress'
 import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Cover from '../components/Cover.vue'
@@ -78,6 +82,15 @@ import { progressStart, progressFinish } from '../store'
 import './Post.css'
 
 const route = useRoute()
+const router = useRouter()
+
+// 浏览器可能把新标签的空白页计入历史；直达文章时回到站点首页。
+function goBack() {
+  const hasPreviousPage = window.history.length > 1 &&
+    ((window.navigation?.canGoBack ?? true) || Boolean(document.referrer))
+  if (hasPreviousPage) window.history.back()
+  else router.go(withBase('/'))
+}
 
 const post = ref('')
 const views = useArticleView(() => post.value)

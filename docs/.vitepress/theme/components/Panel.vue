@@ -82,8 +82,8 @@ const panelTitle = computed(() => {
   const inx = (currentInx.value + 1) % 2
   return ['背景主题', '赛钱箱'][inx]
 })
-const distance = computed(() => [0, -600, -1200, -1800][currentInx.value])
-const containerStyle = computed(() => ({ transform: `translate3d(${distance.value}px, 0, 0)` }))
+// 轮播轨道由四个等宽页面组成，按比例移动以复用桌面和手机的翻页逻辑。
+const containerStyle = computed(() => ({ transform: `translate3d(${currentInx.value * -25}%, 0, 0)` }))
 const likeBtnText = computed(() => (isLikeSite.value ? "谢谢点赞 (●'◡'●)" : '点赞一下 (<ゝω・)☆'))
 
 // 本地点赞计数

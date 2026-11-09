@@ -35,7 +35,7 @@
                   <i class="icon icon-tag"></i>
                   <RouterLink v-for="label in post.labels.slice(0, 2)" :key="label.id" to="/tag.html">{{ label.name }}</RouterLink>
                 </span>
-                <span v-if="articleViewsEnabled" class="post-views">热度 {{ viewCounts[articlePageKey(post)] ?? '—' }}</span>
+                <span v-if="articleViewsEnabled" class="post-views"><i class="icon icon-fire" aria-hidden="true"></i>热度 {{ viewCounts[articlePageKey(post)] ?? '—' }}</span>
               </div>
           </article>
         </div>

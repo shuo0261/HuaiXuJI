@@ -159,7 +159,10 @@ footer .panel-trigger {
   border-radius: 50%;
 }
 @media screen and (max-width: 767px) {
+  /* 手机从页脚打开同一个面板，入口随页脚滚动以避开正文和回顶按钮。 */
   footer .panel-trigger {
-    display: none;
+    display: block;
+    position: static;
+    margin: 8px auto 0;
   }
 }

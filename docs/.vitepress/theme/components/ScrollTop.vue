@@ -1,8 +1,4 @@
 <template>
-  <button v-if="isArticle" ref="returnButton" type="button" class="reader-button post-back cursor"
-    :class="{ 'is-avoiding': hideReturn }" aria-label="返回上一页" @click="goBack">
-    <i class="icon icon-left-open-outline" aria-hidden="true"></i>
-  </button>
   <button ref="backTop" type="button" class="reader-button back-to-top cursor" :class="{ 'is-visible': showBackTop }"
     aria-label="回到顶部" @click="scrollTop">
     <!-- 直立的槐枝与小花朝向页顶，颜色随按钮状态变化。 -->
@@ -15,18 +11,13 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import { useData, useRoute, useRouter, withBase } from 'vitepress'
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { useRoute } from 'vitepress'
 import { progressSet } from '../store'
 
 const showBackTop = ref(false)
 const backTop = ref(null)
-const returnButton = ref(null)
-const hideReturn = ref(false)
 const route = useRoute()
-const router = useRouter()
-const { page } = useData()
-const isArticle = computed(() => !page.value.isNotFound && route.path.startsWith(withBase('/post/')))
 let lastScrollAt = 0
 let scrollTimer
 
@@ -34,28 +25,19 @@ function scrollTop() {
   window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
 }
 
-// 回退时排除浏览器新标签的空白历史；站内跳转或正常来源仍使用浏览器后退。
-function goBack() {
-  const hasPreviousPage = window.history.length > 1 &&
-    ((window.navigation?.canGoBack ?? true) || Boolean(document.referrer))
-  if (hasPreviousPage) window.history.back()
-  else router.go(withBase('/'))
-}
-
 // 全部尺寸共用滚动位置；限频更新阅读进度，停下后再同步最后一次位置。
 function updateScroll() {
   const root = document.documentElement
   const scrollRange = root.scrollHeight - root.clientHeight
   if (scrollRange > 0) progressSet(window.scrollY / scrollRange * 100)
-  updateButtons()
+  updateBackTop()
 }
 
-// 换页后检查按钮的固定热区；碰到正文控件时只暂隐，不随滚动重算位置。
-function updateButtons() {
+// 换页后检查回顶按钮的固定热区；文章返回按钮由文章自身定位。
+function updateBackTop() {
   showBackTop.value = window.scrollY >= 320 && !overlapsReadingControl(backTop.value)
-  hideReturn.value = overlapsReadingControl(returnButton.value)
 }
-watch(() => route.path, updateButtons, { flush: 'post' })
+watch(() => route.path, updateBackTop, { flush: 'post' })
 
 // 窄屏正文不为回顶让出一整列；仅在按钮命中阅读控件时暂时让出点击区域。
 function overlapsReadingControl(button) {
@@ -85,7 +67,7 @@ function handleScroll() {
 
 onMounted(() => {
   if (window.scrollY > 0) updateScroll()
-  else updateButtons()
+  else updateBackTop()
   window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('resize', updateScroll)
 })
@@ -117,24 +99,9 @@ onBeforeUnmount(() => {
 .back-to-top.is-visible { visibility: visible; }
 .reader-button:is(:hover, :focus-visible) { background: var(--bg-white-deep); }
 .reader-button:focus-visible { outline: 2px solid var(--link-color); outline-offset: 2px; }
-.post-back { display: none; }
-.post-back.is-avoiding { visibility: hidden; }
 
 /* 中屏和手机只在长文显示浮动按钮，左侧避开右侧的复制键和装饰入口。 */
 @media (max-width: 1279px) {
-  .post-back { display: grid; bottom: calc(64px + env(safe-area-inset-bottom)); }
   body:not(:has(#post article)) .back-to-top { display: none; }
-}
-@media (max-width: 1023px) {
-  /* 平板和手机从视口顶边锚定到菜单左侧，避开首屏的标题区和底部回顶按钮。 */
-  .post-back {
-    top: max(23px, env(safe-area-inset-top));
-    right: calc(80px + env(safe-area-inset-right));
-    bottom: auto;
-    left: auto;
-  }
-}
-@media (max-width: 767px) {
-  .post-back { right: calc(70px + env(safe-area-inset-right)); }
 }
 </style>
