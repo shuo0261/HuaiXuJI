@@ -1,11 +1,13 @@
 <template>
   <div id="post">
+    <!-- 返回按钮的轨道与正文、评论共用文章页容器，吸附范围延续到评论结束。 -->
+    <div v-if="post" class="post-back-track">
+      <button type="button" class="post-back cursor" aria-label="返回上一页" @click="goBack">
+        <i class="icon icon-left-open-outline" aria-hidden="true"></i>
+      </button>
+    </div>
     <Transition name="fade-transform" mode="out-in">
       <article v-if="post">
-        <!-- 返回入口随文章滚动，封面缺省时仍由 Cover 保留顶部区域。 -->
-        <button type="button" class="post-back cursor" aria-label="返回上一页" @click="goBack">
-          <i class="icon icon-left-open-outline" aria-hidden="true"></i>
-        </button>
         <div class="post-header">
           <!-- 文章首屏封面是实测 LCP；SSR 即发起高优先级请求，保留 Cover 原有 16:9 占位。 -->
           <Cover :src="post.cover.src" :cover-key="post.cover.key" :fallback="post.cover.fallback" :alt="post.cover.title" loading="eager" fetchpriority="high" maskHeight="0.8rem" />
