@@ -50,5 +50,22 @@
   #home .content .post-summary { padding: 24px 8px; }
   #home .post-title { font-size: var(--font-size-larger); line-height: 1.65; margin-bottom: 10px; }
   #home .post-body { -webkit-line-clamp: 4; max-height: 7.6em; }
-  #home .post-meta { gap: 8px 12px; margin-top: 14px; }
+  /* 首页手机端固定日期、分类、标签和热度的排列，字体替换或 PV 更新时不再重新分行。 */
+  #home .post-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 8px 12px;
+    margin-top: 14px;
+  }
+  /* 分类和标签可以在各自网格内折行，长名称也不会挤到相邻列。 */
+  #home .post-meta > span > a {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    white-space: normal;
+  }
+  #home .post-meta > .post-views {
+    grid-column: 2;
+    grid-row: 2;
+  }
 }
