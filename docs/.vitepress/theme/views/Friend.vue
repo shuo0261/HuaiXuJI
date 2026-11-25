@@ -17,17 +17,23 @@
           >
         </div>
         <ul v-if="friend.length" class="content">
-          <li v-for="(item, index) in friend" :key="item.name">
+          <li v-for="item in friend" :key="item.name">
             <a :href="item.link" :title="item.description" rel="noopener noreferrer" target="_blank">
               <Cover
                 class="cover"
                 :src="item.cover"
                 :alt="item.name"
-                :loadCover="index < LOAD_INX"
-                @loadNext="loadNext"
               />
               <div class="info">
-                <img :src="item.avatar" alt />
+                <img
+                  :src="avatarSrc(item.avatar)"
+                  width="50"
+                  height="50"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                  @error="onAvatarError"
+                />
                 <span>{{ item.name }}</span>
                 <!-- 触屏上没有稳定的悬停提示，简介随单列卡片换行。 -->
                 <small v-if="item.description" class="friend-description">{{ item.description }}</small>
@@ -55,6 +61,7 @@
  * 数据源：Vuex + GitHub Friend Issue → 本地配置（config.friends）
  */
 import { ref, defineAsyncComponent } from 'vue'
+import { withBase } from 'vitepress'
 import Cover from '../components/Cover.vue'
 import Quote from '../components/Quote.vue'
 import config from '../config'
@@ -65,13 +72,23 @@ import './Friend.css'
 const ArtalkComment = defineAsyncComponent(() => import('../components/ArtalkComment.vue'))
 
 const friend = ref([])
-const LOAD_INX = ref(4)
+// 外链头像缺失或加载失败时复用仓库内已有本地图标，避免破图，也不额外引入占位资源。
+const fallbackAvatar = withBase(config.defaultShareImage || '/assets/apple-touch-icon.png')
+
+function avatarSrc(src) {
+  if (!src) return fallbackAvatar
+  return src.startsWith('/') && !src.startsWith('//') ? withBase(src) : src
+}
+
+// 友链头像渲染阶段容错：仅回退一次到本地兜底图，防止兜底资源异常时触发死循环 error。
+function onAvatarError(event) {
+  const img = event.currentTarget
+  if (!img || img.dataset.fallbackApplied) return
+  img.dataset.fallbackApplied = 'true'
+  img.src = fallbackAvatar
+}
 
 // 初始化（原 created）
 friend.value = queryFriends()
-
-function loadNext() {
-  LOAD_INX.value += 1
-}
 </script>
 

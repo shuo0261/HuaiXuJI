@@ -1,6 +1,6 @@
 <template>
   <div class="segment" :style="{ borderColor: color }">
-    <div class="label" :style="{ color }">
+    <div class="label" :class="{ 'is-light': useDarkLabel }" :style="{ color }">
       <span>{{ title }}</span>
     </div>
     <slot></slot>
@@ -12,7 +12,9 @@
  * Segment，移植自 aurora-master/src/components/Segment/index.vue
  * Vue2 Options API → Vue3 <script setup>，模板原样保留
  */
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   color: {
     type: String,
     default: '',
@@ -22,6 +24,21 @@ defineProps({
     default: '',
   },
 })
+
+// 按 WCAG 相对亮度判断丝带底色深浅：亮色（如浅黄/玉子/苗绿等）改用深色文字，保证 SSR 与客户端对比度一致达标。
+function isLightHexColor(hex) {
+  const match = String(hex || '').trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)
+  if (!match) return false
+  const raw = match[1].length === 3 ? match[1].split('').map((c) => c + c).join('') : match[1]
+  const [r, g, b] = [0, 2, 4].map((offset) => {
+    const channel = parseInt(raw.slice(offset, offset + 2), 16) / 255
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  })
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return luminance >= 0.34
+}
+
+const useDarkLabel = computed(() => isLightHexColor(props.color))
 </script>
 
 <style scoped>
@@ -74,6 +91,9 @@ defineProps({
 }
 .segment .label span {
   color: white;
+}
+.segment .label.is-light span {
+  color: var(--heading-color);
 }
 .segment .label::after {
   content: '';
