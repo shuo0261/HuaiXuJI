@@ -1,10 +1,10 @@
 /* Layout 共用品牌导航：桌面侧栏与手机流内菜单复用 DOM，品牌印记来自本站静态资源。 */
 .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--text-color); }
 .site-header .brand { min-width: 0; position: relative; }
-/* 品牌名与副标采用古韵展示体，拉开与正文阅读体、导航菜单的层次感。 */
-.site-header .title { display: inline-flex; align-items: center; gap: 10px; color: var(--heading-color); font-family: var(--font-family-display); font-size: 34px; font-weight: var(--font-weight-normal); line-height: 1.35; letter-spacing: 5px; }
+/* 品牌沿用全站统一的常规字重与本地字体，收紧字距并让副标题退居次层，侧栏继续透出纸纹底。 */
+.site-header .title { display: inline-flex; align-items: center; gap: 10px; color: var(--heading-color); font-size: 32px; font-weight: var(--font-weight-normal); line-height: 1.4; letter-spacing: 4px; }
 .site-header .brand-mark { display: none; }
-.site-header .subtitle { display: block; color: var(--text-muted); font-family: var(--font-family-display); font-size: 14px; line-height: 1.75; letter-spacing: 2px; margin-top: 6px; }
+.site-header .subtitle { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.7; letter-spacing: 1.5px; margin-top: 6px; }
 .site-header nav { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin: 16px 0 0; }
 .site-header nav a { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 8px; border-left: 3px solid transparent; min-height: 44px; color: var(--text-muted); transition: color 140ms ease-out, background-color 140ms ease-out, opacity 100ms ease-out; }
 .site-header nav a.active { color: var(--link-color); border-left-color: var(--link-color); background: var(--bg-white); }

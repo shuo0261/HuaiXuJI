@@ -2,34 +2,34 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
-test('分层字体体系启用 GuDianMingChaoTi 展示体、常规阅读体与等宽技术体', () => {
+test('全站保持统一的本地 Maple Mono NF CN 字体体系与轻薄卡片阴影', () => {
   const cssDir = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
   const allCss = fs.readdirSync(cssDir)
     .filter((f) => f.endsWith('.css'))
     .map((f) => fs.readFileSync(new URL(f, cssDir), 'utf8'))
     .join('\n')
 
-  assert.match(allCss, /@font-face\{[^}]*font-family:GuDianMingChaoTi/)
-  assert.match(allCss, /--font-family-display:[^;]*GuDianMingChaoTi/)
-  assert.match(allCss, /--font-family-base:[^;]*sans-serif/)
-  assert.match(allCss, /--font-family-mono:[^;]*Maple Mono NF CN/)
+  assert.match(allCss, /--font-family-base:[^;]*Maple Mono NF CN/)
+  assert.doesNotMatch(allCss, /--font-family-display:/)
+  assert.match(allCss, /--card-radius:\s*8px/)
 })
 
-test('宣纸柔光氛围背景层已恢复且具备柔光遮罩与细纸纹层次', () => {
+test('背景层保持纯米白细纸纹，隐藏彩色背景图且无多余柔光遮罩', () => {
   const cssDir = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
   const allCss = fs.readdirSync(cssDir)
     .filter((f) => f.endsWith('.css'))
     .map((f) => fs.readFileSync(new URL(f, cssDir), 'utf8'))
     .join('\n')
 
-  assert.doesNotMatch(allCss, /#bg\{[^}]*background-image:\s*none\s*!important/)
-  assert.match(allCss, /#bg:before\{[^}]*radial-gradient/)
+  assert.match(allCss, /#bg\{[^}]*background-image:none!important/)
   assert.match(allCss, /#bg:after\{[^}]*repeating-linear-gradient/)
+  assert.doesNotMatch(allCss, /#bg:before\{/)
 })
 
-test('首页轻画报卡片包含文章缩略封面且首篇为高优先级加载', () => {
+test('首页保持无框极简文字流与共享指示条，不渲染缩略封面卡片并保留分类/标签直达', () => {
   const indexHtml = fs.readFileSync(new URL('../docs/.vitepress/dist/index.html', import.meta.url), 'utf8')
-  assert.ok(indexHtml.includes('class="post-thumb"'))
-  assert.match(indexHtml, /class="post-thumb"[\s\S]*loading="eager"[\s\S]*fetchpriority="high"/)
-  assert.match(indexHtml, /class="post-thumb"[\s\S]*loading="lazy"/)
+  assert.ok(indexHtml.includes('class="post-indicator"'))
+  assert.equal(indexHtml.includes('class="post-thumb"'), false)
+  assert.match(indexHtml, /\/category\.html\?category=/)
+  assert.match(indexHtml, /\/tag\.html\?tag=/)
 })

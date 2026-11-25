@@ -146,11 +146,9 @@
   }
 }
 #post article .post-header .post-head .post-title h1 {
-  font-family: var(--font-family-display);
   font-weight: var(--font-weight-normal);
-  font-size: 28px;
-  line-height: 1.45;
-  letter-spacing: 0.5px;
+  font-size: 26px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
   min-width: 0;
 }
