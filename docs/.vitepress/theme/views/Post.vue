@@ -10,7 +10,7 @@
       <article v-if="post">
         <div class="post-header">
           <!-- 文章首屏封面是实测 LCP；SSR 即发起高优先级请求，保留 Cover 原有 16:9 占位。 -->
-          <Cover :src="post.cover.src" :cover-key="post.cover.key" :fallback="post.cover.fallback" :alt="post.cover.title" loading="eager" fetchpriority="high" maskHeight="0.8rem" />
+          <Cover :src="post.cover.src" :cover-key="post.cover.key" :fallback="post.cover.fallback" :alt="post.cover.title" loading="eager" fetchpriority="high" />
           <div class="post-head">
             <div class="post-title">
               <h1>{{ post.title }}</h1>
@@ -68,7 +68,7 @@
  * 数据源：Vuex + GitHub Issues → 本地 Markdown（posts.js）
  * 评论与真实浏览量由主题开关控制，使用独立的加载时机。
  */
-import { ref, computed, defineAsyncComponent } from 'vue'
+import { ref, computed, inject, defineAsyncComponent } from 'vue'
 import config from '../config.js'
 const ArtalkComment = defineAsyncComponent(() => import('../components/ArtalkComment.vue'))
 import { useRoute, useRouter, withBase } from 'vitepress'
@@ -85,12 +85,27 @@ import './Post.css'
 
 const route = useRoute()
 const router = useRouter()
+const hasInternalHistory = inject('hasInternalHistory', null)
 
-// 浏览器可能把新标签的空白页计入历史；直达文章时回到站点首页。
+/**
+ * 文章页返回按钮调用：仅确认上一页属于站内历史时执行 history.back()，外站直达或新标签打开稳妥回首页。
+ * 优先读取浏览器 Navigation API 的同源历史条目；不支持时回退检查站内路由跳转标记与同源 referrer。
+ */
+function canGoBackInSite() {
+  if (typeof window === 'undefined' || window.history.length <= 1) return false
+  const nav = window.navigation
+  if (nav?.entries && nav.currentEntry) {
+    const prev = nav.entries()[nav.currentEntry.index - 1]
+    if (!prev?.url) return false
+    try { return new URL(prev.url).origin === window.location.origin } catch { return false }
+  }
+  if (hasInternalHistory?.value) return true
+  if (!document.referrer) return false
+  try { return new URL(document.referrer).origin === window.location.origin } catch { return false }
+}
+
 function goBack() {
-  const hasPreviousPage = window.history.length > 1 &&
-    ((window.navigation?.canGoBack ?? true) || Boolean(document.referrer))
-  if (hasPreviousPage) window.history.back()
+  if (canGoBackInSite()) window.history.back()
   else router.go(withBase('/'))
 }
 

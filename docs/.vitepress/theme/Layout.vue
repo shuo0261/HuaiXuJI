@@ -22,7 +22,7 @@
  * vue-router 路由表（/ /post/:number /archive /category /tag /friend /about）
  * 改为基于 VitePress route.path 的视图分发；Inspiration/Book 页面未列入需求范围
  */
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import backgroundImages from 'virtual:background-images'
 import Header from './components/Header.vue'
@@ -43,6 +43,8 @@ import { updateMobileState, progressStart, progressFinish } from './store'
 const route = useRoute()
 const { page } = useData()
 const hasNavigated = ref(false)
+// 向下提供站内路由跳转标记，供 Post 返回按钮在不支持 Navigation API 的浏览器中判断是否存在站内历史。
+provide('hasInternalHistory', hasNavigated)
 
 const backgroundStyle = ref({})
 let lastResizeTimer = ''
@@ -138,12 +140,8 @@ function scrollTop() {
   #app .site-shell > footer { grid-column: 2; }
 }
 @media (min-width: 1600px) {
-  /* 宽屏右侧额外留出 220px 给既有目录；窄桌面使用原有流内目录，不修改目录组件。 */
+  /* 宽屏右侧额外留出 244px 给 ArticleToc 桌面目录，显隐断点统一由 ArticleToc.vue 在 1600px 处维护。 */
   #app .site-shell { margin-left: max(24px, calc((100vw - 1450px) / 2)); margin-right: 244px; }
-}
-@media (max-width: 1599px) {
-  #app .site-shell .toc-desktop { display: none; }
-  #app .site-shell .toc-mobile { display: block; }
 }
 @media (max-width: 1023px) {
   /* 768px 仍会加载看板娘；平板侧栏改为顶部后只隐藏装饰容器，防止遮挡正文和菜单。 */
