@@ -37,6 +37,7 @@ import Category from './views/Category.vue'
 import Tag from './views/Tag.vue'
 import Friend from './views/Friend.vue'
 import About from './views/About.vue'
+import Search from './views/Search.vue'
 import NotFound from './views/NotFound.vue'
 import { updateMobileState, progressStart, progressFinish } from './store'
 
@@ -62,6 +63,7 @@ const currentView = computed(() => {
     if (path === '/tag') return Tag
     if (path === '/friend') return Friend
     if (path === '/about') return About
+    if (path === '/search') return Search
     return Home
   } catch (e) {
     return Home

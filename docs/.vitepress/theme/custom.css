@@ -1609,7 +1609,7 @@ main.vp-page {
 }
 
 /* 首页、文章与聚合页共用表面规则；友链边框落在卡片链接 a 上，避免 li 与 a 叠加产生双层框。 */
-:is(#home article, #post article, #archive .page, #category .page, #tag .page, #friend .page, #about .page,
+:is(#home article, #post article, #archive .page, #category .page, #tag .page, #friend .page, #about .page, #search .page,
   #app .archive ul li, #category .content li, #friend .content li > a) {
   border: 1px solid var(--surface-border);
   border-radius: var(--card-radius);
@@ -1620,7 +1620,7 @@ main.vp-page {
   text-align: center;
   color: var(--text-muted);
 }
-:is(#archive, #category, #tag, #friend, #about) .page {
+:is(#archive, #category, #tag, #friend, #about, #search) .page {
   background-color: var(--bg-white-dim);
   box-shadow: var(--card-shadow);
 }
