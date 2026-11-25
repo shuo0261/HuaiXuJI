@@ -20,7 +20,8 @@
 #post .post-navigation strong { display: block; margin-top: 6px; color: var(--heading-color); }
 #post .post-navigation .next { grid-column: 2; }
 @media (max-width: 767px) {
-  #post .post-navigation { grid-template-columns: minmax(0, 1fr); padding: 0 16px 16px; }
+  /* 手机端上下篇导航与正文共享 32px 左侧通道，避免吸附返回按钮遮挡卡片左侧文字。 */
+  #post .post-navigation { grid-template-columns: minmax(0, 1fr); padding: 0 14px 16px 32px; }
   #post .post-navigation .next { grid-column: auto; }
 }
 #post article {
@@ -34,36 +35,53 @@
   /* 横向裁切不能让应用根节点成为 sticky 的滚动容器。 */
   #app:has(.post-back-track) { overflow-x: clip; }
   #post { position: relative; }
-  /* 绝对定位轨道不占正文空间；只有按钮响应点击，轨道下的目录和评论仍可操作。 */
+  /* 绝对定位轨道不占正文空间；1024px–1279px 落在侧栏与主栏的 32px 缝隙中，不压正文左边缘。 */
   #post .post-back-track {
     position: absolute;
     inset-block: 0;
-    inset-inline-start: -18px;
+    inset-inline-start: -24px;
     z-index: 2;
     display: block;
-    width: 44px;
+    width: 40px;
     padding-block-start: 10px;
     pointer-events: none;
   }
   #post .post-back {
     position: sticky;
-    inset-block-start: max(4px, env(safe-area-inset-top));
+    inset-block-start: max(6px, env(safe-area-inset-top));
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     border: 1px solid var(--surface-border);
     border-radius: 50%;
     color: var(--link-color);
-    background: var(--paper-color);
+    background: var(--surface-reading);
+    box-shadow: var(--card-shadow);
     pointer-events: auto;
+  }
+  /* 视觉尺寸略收紧以减少对正文侵占，通过透明伪元素维持 44px 触控热区。 */
+  #post .post-back::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
   }
   #post .post-back:is(:hover, :focus-visible) { background: var(--bg-white-deep); }
   #post .post-back:focus-visible { outline: 2px solid var(--link-color); outline-offset: 2px; }
 }
+@media (max-width: 1023px) {
+  /* 平板端 .main 距视口左侧 24px，轨道左探 20px（右缘停在卡片内 20px < 24px 左内边距）。 */
+  #post .post-back-track { inset-inline-start: -20px; }
+}
 @media (max-width: 767px) {
-  #post .post-back-track { inset-inline-start: -8px; }
+  /* 手机端按钮视觉宽 36px、外探 10px（入内 26px），与各区域 32px 左内边距形成 6px 避让通道，零压字。 */
+  #post .post-back-track { inset-inline-start: -10px; width: 36px; }
+  #post .post-back { width: 36px; height: 36px; }
+  #post .post-back::after { inset: -4px; }
+  #post .toc-mobile { margin-left: 0; margin-right: 0; }
+  #post .article-comments { padding: 16px 16px 16px 32px; }
 }
 @media screen and (min-width: 768px) {
   #post article {
@@ -104,9 +122,9 @@
 }
 @media screen and (max-width: 767px) {
   #post article .post-header .post-head {
-    /* Post 的移动阅读阶段让标题参与排版，避免长标题与元信息在封面内重叠。 */
+    /* Post 的移动阅读阶段让标题参与排版，左留 32px 避让返回按钮，避免长标题与返回键或元信息重叠。 */
     position: relative;
-    padding: 16px;
+    padding: 16px 16px 16px 32px;
     min-height: 80px;
   }
 }

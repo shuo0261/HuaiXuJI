@@ -1762,6 +1762,10 @@ button:focus-visible {
   }
 }
 @media (max-width: 767px) {
+  /* 底部预留安全缓冲，保证页面末尾控件与评论提交区能滚出右下角悬浮回顶按钮上方。 */
+  #app {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
   #app .main {
     width: calc(100% - 28px);
   }
@@ -1772,16 +1776,19 @@ button:focus-visible {
   .markdown p {
     word-break: normal;
   }
+  /* 手机端文章正文左侧预留 32px 通道避让吸附返回按钮（按钮视觉入内 26px），内部段落/标题/表格对齐基线。 */
   #post article .post-body {
-    padding: 8px 10px 16px;
+    padding: 10px 14px 16px 32px;
   }
-  #post .markdown p { margin-inline: 4px; }
+  #post .markdown p { margin-inline: 0; }
   #post .markdown p:not(:last-child), #post .markdown pre { margin-bottom: 16px; }
-  #post .markdown :is(h1, h2, h3, h4, h5, h6) { margin-top: 20px; }
+  #post .markdown :is(h1, h2, h3, h4, h5, h6) { margin: 20px 0 12px; }
+  #post .markdown ol { margin: 16px 0 16px 24px; }
+  #post .markdown ul { margin: 16px 0 16px 20px; }
   #post .markdown h2 { font-size: 21px; }
   #post .markdown h3 { font-size: 18px; }
   /* 移动端收紧表格外边距和单元格留白，兼顾可读性与容器内横向滚动。 */
-  #post .markdown .table-wrapper { margin: 0 4px 16px; }
+  #post .markdown .table-wrapper { margin: 0 0 16px; }
   #post .markdown .table-wrapper > table td,
   #post .markdown .table-wrapper > table th { padding: 6px 12px; }
 }
