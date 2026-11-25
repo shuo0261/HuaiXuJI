@@ -22,7 +22,9 @@ footer .site-info p {
   max-width: 100%;
 }
 footer .site-info .motto {
-  font-size: 14px;
+  font-family: var(--font-family-display);
+  font-size: 15px;
+  letter-spacing: 2px;
 }
 footer .site-info .credits {
   font-size: 12px;

@@ -32,8 +32,9 @@ defineProps({
   text-align: center;
 }
 .quote span {
-  letter-spacing: 1px;
-  font-size: var(--font-size-large);
+  font-family: var(--font-family-display);
+  letter-spacing: 2px;
+  font-size: calc(var(--font-size-large) + 2px);
   overflow-wrap: anywhere;
 }
 @media (max-width: 767px) {
