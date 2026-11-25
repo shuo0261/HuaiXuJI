@@ -1,62 +1,145 @@
-/* 首页仅显示文字摘要；封面能力保留给文章页，不用 CSS 隐藏图片来制造无效下载。 */
-#home .content { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 0; background: var(--bg-white); }
-/* 提高首页局部规则的优先级以覆盖公共卡片表面，不改变其他页面的背景、圆角或阴影。 */
+/* 首页轻画报卡片：桌面左文右图、手机上图下文，使用半透宣纸材质与柔和弥散阴影呈现画感与层次。 */
+#home .content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: transparent;
+}
 #home .content .post-summary {
   position: relative;
-  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  align-items: center;
+  gap: 22px;
   width: 100%;
   min-width: 0;
-  padding: 28px 20px;
-  border: 0;
-  border-bottom: 1px solid var(--surface-border);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
+  padding: 22px 24px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius);
+  background: var(--bg-white-dim);
+  box-shadow: var(--card-shadow), inset 0 1px 0 var(--surface-highlight);
+  backdrop-filter: blur(8px) saturate(112%);
+  transition: transform 220ms ease-out, box-shadow 220ms ease-out, border-color 220ms ease-out, background-color 220ms ease-out;
 }
-#home .post-summary:last-child { border-bottom: 0; }
-/* 单层高亮在文字与链接下方。1px 高的底板沿顶边缩放，位移和高度变化都交给 transform。 */
-#home .post-indicator {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  border-inline-start: 3px solid var(--link-color);
-  background: var(--accent-soft);
-  opacity: 0;
+#home .post-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+#home .post-thumb {
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--card-shadow-light);
   pointer-events: none;
-  transform-origin: top;
-  transition: opacity 140ms ease-out;
 }
-#home .post-indicator.is-visible { opacity: 1; }
-#home .post-indicator.is-moving { transition: transform 250ms cubic-bezier(0.2, 0.75, 0.3, 1), opacity 140ms ease-out; }
-#home .post-title { margin: 0 0 12px; color: var(--heading-color); font-size: calc(var(--font-size-base) + 8px); font-weight: var(--font-weight-normal); line-height: 1.55; overflow-wrap: anywhere; }
+#home .post-thumb .wrapper {
+  transition: transform 420ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  #home .content .post-summary:hover {
+    transform: translateY(-2px);
+    background: var(--bg-white-deep);
+    border-color: rgba(176, 76, 66, 0.22);
+    box-shadow: var(--card-shadow-hover), inset 0 1px 0 var(--surface-highlight);
+  }
+  #home .content .post-summary:hover .post-title {
+    color: var(--link-color);
+  }
+  #home .content .post-summary:hover .post-thumb .wrapper {
+    transform: scale(1.04);
+  }
+}
+#home .post-title {
+  margin: 0 0 10px;
+  color: var(--heading-color);
+  font-family: var(--font-family-display);
+  font-size: 22px;
+  font-weight: var(--font-weight-normal);
+  line-height: 1.5;
+  letter-spacing: 0.4px;
+  overflow-wrap: anywhere;
+  transition: color 180ms ease-out;
+}
 #home .post-title a { color: inherit; }
-/* 标题链接覆盖整条摘要；独立元信息链接与正文链接位于其上方，支持键盘和普通新标签页操作。 */
-#home .post-title a::after { content: ''; position: absolute; inset: 0; }
+/* 标题链接覆盖整张卡片；独立元信息链接与摘要内链接位于其上方，支持键盘和新标签打开。 */
+#home .post-title a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 #home .post-title a:focus-visible { outline: none; }
-#home .post-title a:focus-visible::after { outline: 2px solid var(--link-color); outline-offset: -2px; border-radius: 4px; }
-#home .post-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-height: 5.7em; overflow: hidden; overflow-wrap: anywhere; font-size: var(--font-size-base); line-height: 1.9; color: var(--text-color); }
+#home .post-title a:focus-visible::after { outline: 2px solid var(--link-color); outline-offset: -2px; border-radius: var(--card-radius); }
+#home .post-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-height: 5.55em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-base);
+  line-height: 1.85;
+  color: var(--text-color);
+}
 #home .post-body .markdown { font-size: inherit; line-height: inherit; }
 #home .post-body p { margin: 0; }
 #home .post-body a { position: relative; z-index: 1; }
-#home .post-meta { position: relative; z-index: 1; pointer-events: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: var(--font-size-small); color: var(--text-muted); }
-#home .post-meta > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+#home .post-meta {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 14px;
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+#home .post-meta > span {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 #home .post-meta time { white-space: nowrap; }
 #home .post-meta a { pointer-events: auto; color: inherit; }
 #home .post-meta a:hover { color: var(--link-color); text-decoration: underline; }
-#home .post-meta a:focus-visible, #home .post-body a:focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
+#home .post-meta a:focus-visible,
+#home .post-body a:focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
 #home .btn-group { display: flex; justify-content: center; align-items: center; margin: 24px 0; }
+
+@media (max-width: 860px) {
+  #home .content .post-summary {
+    grid-template-columns: minmax(0, 1fr) 196px;
+    gap: 16px;
+    padding: 18px 20px;
+  }
+}
+
 @media (max-width: 767px) {
-  #home .content .post-summary { padding: 24px 8px; }
-  #home .post-title { font-size: var(--font-size-larger); line-height: 1.65; margin-bottom: 10px; }
-  #home .post-body { -webkit-line-clamp: 4; max-height: 7.6em; }
+  #home .content { gap: 14px; }
+  /* 手机端改为上图下文轻画报卡片，避免缩略图与标题并排挤压造成折行局促。 */
+  #home .content .post-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+  #home .post-thumb {
+    order: -1;
+    border-radius: 8px;
+  }
+  #home .post-title {
+    font-size: 19px;
+    line-height: 1.55;
+    margin-bottom: 8px;
+  }
+  #home .post-body { -webkit-line-clamp: 3; max-height: 5.55em; }
   /* 首页手机端固定日期、分类、标签和热度的排列，字体替换或 PV 更新时不再重新分行。 */
   #home .post-meta {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: start;
     gap: 8px 12px;
-    margin-top: 14px;
+    margin-top: 12px;
   }
   /* 分类和标签可以在各自网格内折行，长名称也不会挤到相邻列。 */
   #home .post-meta > span > a {
@@ -67,5 +150,13 @@
   #home .post-meta > .post-views {
     grid-column: 2;
     grid-row: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #home .content .post-summary,
+  #home .post-thumb .wrapper,
+  #home .post-title {
+    transition: none;
   }
 }
