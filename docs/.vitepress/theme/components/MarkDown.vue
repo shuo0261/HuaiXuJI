@@ -1,5 +1,5 @@
 <template>
-  <div class="markdown" v-html="html" @click="copyCode"></div>
+  <div ref="root" class="markdown" v-html="html" @click="copyCode"></div>
 </template>
 
 <script setup>
@@ -25,17 +25,20 @@ const props = defineProps({
   },
 })
 
+const root = ref(null)
 const html = ref('')
 const copyTimers = new Map()
+let imageListenerController = null
 let disposed = false
 
 // 文章正文的 SSR 与客户端共用此输出；围栏和缩进代码块都保留原始文本，按钮不混入 code 节点。
+// 无论是否声明语言均保留 hljs 类，保证无语言标识/缩进代码块同样具备横向滚动能力，不被 pre 圆角裁切。
 function renderCode(code, lang = '') {
   const button = props.target === '#post'
     ? '<button type="button" class="code-copy" aria-label="复制代码"><span class="copy-label" role="status" aria-live="polite">复制</span></button>'
     : ''
-  const language = lang ? ` class="hljs language-${md.utils.escapeHtml(lang)}"` : ''
-  return `<pre class="hljs">${button}<code${language}>${md.utils.escapeHtml(code)}</code></pre>`
+  const language = lang ? `hljs language-${md.utils.escapeHtml(lang)}` : 'hljs'
+  return `<pre class="hljs">${button}<code class="${language}">${md.utils.escapeHtml(code)}</code></pre>`
 }
 
 // v-html 里的原生按钮由根节点代理点击（键盘激活也产生 click）；只读取 code.textContent，避免复制 HTML 或提示文案。
@@ -112,41 +115,62 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
   // 正文图由 handleImg 解析已有 vw/vh 约定；SSR 直接输出宽高，懒加载期间也能保持布局稳定。
   const dimensions = width && height ? ` width="${width}" height="${height}"` : ''
 
+  // 对图片地址、样式、alt 与图注统一做 HTML 转义，防止引号或尖括号破坏 DOM 结构。
+  const safeHref = md.utils.escapeHtml(cdnHref)
+  const safeStyle = md.utils.escapeHtml(style)
+  const safeAlt = md.utils.escapeHtml(text)
   const title = token.attrGet('title')
-  const titleHtml = title || text ? `<span class="title">◭ ${title || text}</span>` : ''
+  const caption = title || text
+  const titleHtml = caption ? `<span class="title">◭ ${md.utils.escapeHtml(caption)}</span>` : ''
 
+  // 灯箱已剥离，移除 img-zoomable / cursor 避免误导点击；加载完成后由组件内监听隐藏占位层。
   return `<span class="img-box ${isFull ? 'full' : ''}">
-  <span class="bg" style="${style}">
+  <span class="bg" style="${safeStyle}">
     <span class="loading">
       <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
     </span>
   </span>
-  <img class="img-zoomable cursor" style="${style}"${dimensions} loading="lazy" decoding="async" alt="${text}" data-src="${cdnHref}" src="${cdnHref}" />${titleHtml}</span>`
+  <img style="${safeStyle}"${dimensions} loading="lazy" decoding="async" alt="${safeAlt}" data-src="${safeHref}" src="${safeHref}" />${titleHtml}</span>`
 }
 
-// 表格：输出原主题的 table-wrapper 结构（原 renderer.table）
-md.renderer.rules.table_open = () => `<div class="table-wrapper">\n<table>\n<thead>\n`
-md.renderer.rules.thead_close = () => `</thead>\n<tbody>\n`
-md.renderer.rules.table_close = () => `</tbody></table>\n</div>\n`
+// 表格：仅在外层包裹 table-wrapper 以提供横向滚动，thead/tbody 交由 markdown-it 默认规则生成，避免标签嵌套重复。
+md.renderer.rules.table_open = () => `<div class="table-wrapper">\n<table>\n`
+md.renderer.rules.table_close = () => `</table>\n</div>\n`
+
+/**
+ * 绑定当前正文容器内图片的完成状态：仅在 root 内查询，避免影响页面其他 Markdown 区域。
+ * 图片加载完成或失败后隐藏 .bg 占位层，防止透明图透底和圆点动画持续空转。
+ */
+function bindImagePlaceholders() {
+  imageListenerController?.abort()
+  if (disposed || !root.value) return
+  imageListenerController = new AbortController()
+  const { signal } = imageListenerController
+  root.value.querySelectorAll('.img-box img').forEach((img) => {
+    const box = img.closest('.img-box')
+    if (!box) return
+    const markLoaded = () => box.classList.add('is-loaded')
+    if (img.complete) {
+      markLoaded()
+      return
+    }
+    img.addEventListener('load', markLoaded, { once: true, signal })
+    img.addEventListener('error', markLoaded, { once: true, signal })
+  })
+}
 
 const renderMarkdown = () => {
   html.value = md.render(props.content || '', { articleAnchors: props.target === '#post' })
 
-  // 对于只是纯解析文字不需要代码高亮和灯箱
-  if (!props.target) return
   if (typeof document === 'undefined') return
-  nextTick(() => {
-    // 图片直接展示；代码复制由根节点事件代理处理，无需逐次查找和绑定按钮。
-    document.querySelectorAll('.markdown .img-zoomable').forEach((img) => {
-      img.style.opacity = 1
-    })
-  })
+  nextTick(bindImagePlaceholders)
 }
 
 watch(() => props.content, renderMarkdown, { immediate: true })
 
 onBeforeUnmount(() => {
   disposed = true
+  imageListenerController?.abort()
   copyTimers.forEach(clearTimeout)
   copyTimers.clear()
 })

@@ -1219,8 +1219,12 @@ td.hljs-ln-numbers {
   opacity: 1;
 }
 .markdown pre code {
+  /* 代码正文区独立横向滚动，使 pre 的圆角、三色圆点与复制按钮在超长行下保持固定不被滚走。 */
+  display: block;
+  overflow-x: auto;
   padding-bottom: 10px;
   padding-left: 12px;
+  padding-right: 12px;
 }
 .markdown pre .code-copy {
   /* 正文渲染时预留的代码标题栏：按钮常显，触屏和键盘用户不依赖 hover 才能发现。 */
@@ -1381,6 +1385,9 @@ td.hljs-ln-numbers {
   background-color: var(--bg-dark);
   transform: translateX(-50%);
 }
+.markdown span[class*='img-box'].is-loaded .bg {
+  display: none;
+}
 .markdown span[class*='img-box'] img {
   position: relative;
   margin: 0 auto;
@@ -1400,6 +1407,7 @@ td.hljs-ln-numbers {
   margin: 0 16px 25px;
   max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .markdown .table-wrapper::-webkit-scrollbar-track-piece {
   background-color: transparent;
@@ -1758,5 +1766,9 @@ button:focus-visible {
   #post .markdown :is(h1, h2, h3, h4, h5, h6) { margin-top: 20px; }
   #post .markdown h2 { font-size: 21px; }
   #post .markdown h3 { font-size: 18px; }
+  /* 移动端收紧表格外边距和单元格留白，兼顾可读性与容器内横向滚动。 */
+  #post .markdown .table-wrapper { margin: 0 4px 16px; }
+  #post .markdown .table-wrapper > table td,
+  #post .markdown .table-wrapper > table th { padding: 6px 12px; }
 }
 
