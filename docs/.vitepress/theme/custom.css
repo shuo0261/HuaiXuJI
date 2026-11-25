@@ -28,9 +28,8 @@
   --purple-deep: #a8453d;
   --heading-color: #35404e;
   --text-muted: #646b76;
-  --card-radius: 12px;
-  --surface-border: rgba(93, 83, 72, 0.10);
-  --surface-highlight: rgba(255, 255, 255, 0.72);
+  --card-radius: 8px;
+  --surface-border: rgba(93, 83, 72, 0.15);
   --paper-color: #faf8f1;
   --paper-fiber: rgba(93, 83, 72, 0.025);
   --paper-grain: rgba(93, 83, 72, 0.012);
@@ -59,10 +58,9 @@
   --text-clip-end: var(--purple);
 
   /* Background */
-  /* 在宣纸柔光背景层之上保持温润通透与足够文字对比度。 */
-  --bg-white: rgba(255, 253, 248, 0.68);
-  --bg-white-dim: rgba(255, 253, 248, 0.82);
-  --bg-white-deep: rgba(255, 253, 248, 0.90);
+  --bg-white: rgba(255, 253, 248, 0.56);
+  --bg-white-dim: rgba(255, 253, 248, 0.76);
+  --bg-white-deep: rgba(255, 253, 248, 0.92);
   --bg-dark: rgba(93, 83, 72, 0.06);
   --bg-dark-dim: rgba(0, 0, 0, 0.2);
   --bg-dark-deep: rgba(0, 0, 0, 0.3);
@@ -94,10 +92,8 @@
   --code-color-green: #35cd4b;
 
   /* Typography */
-  /* 分层字体体系：展示体（品牌/引语/主标题）用古韵明朝体衔接同宗宋韵衬线；正文用温润无衬线；等宽体专注代码与数字。 */
-  --font-family-display: 'GuDianMingChaoTi', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia, serif;
-  --font-family-base: 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-family-mono: 'Maple Mono NF CN', 'Noto Sans Mono CJK SC', Consolas, monospace;
+  /* 全站恢复统一本地 Maple Mono NF CN 排版体系，避免多字体混排造成视觉杂乱；后备字体仅用于下载期间。 */
+  --font-family-base: 'Maple Mono NF CN', 'Noto Sans Mono CJK SC', Consolas, 'Microsoft YaHei', monospace;
   --font-weight-normal: 400;
   --font-weight-bold: 700;
   --font-size-base: 14px;
@@ -129,11 +125,11 @@
   --code-padding: 12px 14px;
 
   /* Shadow */
-  /* 采用双层暖灰弥散阴影，让卡片在纸纹与柔光风景上呈现轻盈浮层感，弱化生硬边框感。 */
-  --card-shadow: 0 10px 30px -10px rgba(72, 58, 46, 0.10), 0 2px 8px rgba(72, 58, 46, 0.05);
-  --card-shadow-hover: 0 16px 36px -10px rgba(72, 58, 46, 0.16), 0 4px 12px rgba(72, 58, 46, 0.07);
-  --card-shadow-light: 0 6px 20px -8px rgba(72, 58, 46, 0.08), 0 1px 4px rgba(72, 58, 46, 0.04);
-  --card-shadow-light-hover: 0 12px 28px -8px rgba(72, 58, 46, 0.13), 0 3px 8px rgba(72, 58, 46, 0.06);
+  /* 保持轻薄贴纸的克制微阴影，避免厚重悬浮卡片堆砌感。 */
+  --card-shadow: 0 2px 8px rgba(67, 58, 49, 0.035);
+  --card-shadow-hover: 0 3px 10px rgba(67, 58, 49, 0.06);
+  --card-shadow-light: 0 1px 4px rgba(67, 58, 49, 0.025);
+  --card-shadow-light-hover: var(--card-shadow);
   --block-shadow: #ccc 0px 10px 10px -10px inset, #ccc 0px -10px 10px -10px inset;
 
   /* Image Assets */
@@ -165,7 +161,7 @@
   --vp-c-border: var(--bg-dark-dim);
   --vp-c-gutter: transparent;
   --vp-font-family-base: var(--font-family-base);
-  --vp-font-family-mono: var(--font-family-mono);
+  --vp-font-family-mono: var(--font-family-base);
   --vp-sidebar-bg-color: transparent;
   --vp-nav-bg-color: transparent;
   --vp-local-nav-bg-color: transparent;
@@ -176,17 +172,8 @@
 }
 
 /* ============================================================
- * 3. Fontello 图标字体与古韵展示体（assets/font/）
+ * 3. Fontello 图标字体（assets/font/fontello.scss）
  * ============================================================ */
-/* 启用仓库已有 GuDianMingChaoTi 精选明朝体，配合 --font-family-display 中的同宗宋韵衬线供气质节点使用。 */
-@font-face {
-  font-family: 'GuDianMingChaoTi';
-  src: url('./assets/GuDianMingChaoTi.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 @font-face {
   font-family: 'Fontello';
   src: url('./assets/fontello.woff2') format('woff2');
@@ -436,38 +423,19 @@ button {
   background-position: center;
   background-repeat: no-repeat;
   background-color: var(--paper-color);
-  /* 恢复 Layout 随机风景背景层，由下方宣纸柔光遮罩控制对比度；无图或加载期间自动以 --paper-color 兜底。 */
-  opacity: 0.92;
-  transition: opacity 420ms ease-out;
+  /* 保持纯米白纸纹底面：不透出全屏彩色插画干扰阅读，且避免首屏额外背景图请求。 */
+  background-image: none !important;
   /* 原 Aurora 中 #bg 位于 #app 之前的 body 直属节点；
      VitePress 下作为 #app 首子节点渲染，需压回内容层之下 */
   z-index: -1;
 }
-#bg.is-ready {
-  opacity: 1;
-}
-/* 宣纸柔光遮罩：四周微透画卷景深，中央阅读区保持温润高对比度，避免背景抢文字焦点。 */
-#bg::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 74% 68% at 52% 42%, rgba(250, 248, 241, 0.86) 0%, rgba(250, 248, 241, 0.68) 64%, rgba(250, 248, 241, 0.54) 100%),
-    linear-gradient(180deg, rgba(250, 248, 241, 0.58) 0%, rgba(250, 248, 241, 0.78) 52%, rgba(250, 248, 241, 0.90) 100%);
-}
-/* 纸纹仅为两层低对比度 CSS 细线，覆于柔光层之上呈现宣纸浸画质感；不生成额外资源。 */
+/* 纸纹仅为两层低对比度 CSS 细线，不生成额外资源；所有尺寸在 SSR 首帧直接呈现。 */
 #bg::after {
   content: '';
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(115deg, var(--paper-fiber) 0 1px, transparent 1px 5px),
     repeating-linear-gradient(25deg, var(--paper-grain) 0 1px, transparent 1px 7px);
-}
-@media (max-width: 767px) {
-  /* 手机端进一步柔和背景浓度，确保窄屏与强光环境下阅读清爽不花眼。 */
-  #bg::before {
-    background: linear-gradient(180deg, rgba(250, 248, 241, 0.78) 0%, rgba(250, 248, 241, 0.88) 45%, rgba(250, 248, 241, 0.94) 100%);
-  }
 }
 /* 代码高亮 */
 pre {
@@ -1100,7 +1068,7 @@ td.hljs-ln-numbers {
   position: absolute;
   top: 9px;
   left: 74px;
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-base);
   font-size: 11px;
   line-height: 18px;
   letter-spacing: 0.5px;
@@ -1507,19 +1475,7 @@ main.vp-page {
 }
 :is(#archive, #category, #tag, #friend, #about, #search) .page {
   background-color: var(--bg-white-dim);
-  box-shadow: var(--card-shadow), inset 0 1px 0 var(--surface-highlight);
-  backdrop-filter: blur(8px) saturate(112%);
-}
-/* 日期、热度计数与时间轴数字采用等宽技术体，保持数字对齐与信息节奏。 */
-time,
-.post-meta .post-views,
-#archive .archive-tree h2 span,
-#category .category-label small {
-  font-family: var(--font-family-mono);
-  font-variant-numeric: tabular-nums;
-}
-#archive .archive-tree h2 {
-  font-family: var(--font-family-display);
+  box-shadow: var(--card-shadow);
 }
 #app .main {
   /* 平板保留两栏时也预留页边距，避免 768px 处内容贴边。 */

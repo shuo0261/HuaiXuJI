@@ -1,6 +1,6 @@
 <template>
   <!-- 原 Aurora App.vue 的根 <div id="app"> 由 VitePress 挂载根节点承担，此处不再嵌套重复 id -->
-  <div id="bg" :class="{ 'is-ready': bgReady }" :style="backgroundStyle" aria-hidden="true"></div>
+  <div id="bg" :style="backgroundStyle" aria-hidden="true"></div>
   <VueProgress />
   <div class="site-shell">
     <!-- 品牌导航在所有路由保持同一实例；文章页和 404 也保留返回入口。 -->
@@ -48,7 +48,6 @@ const hasNavigated = ref(false)
 provide('hasInternalHistory', hasNavigated)
 
 const backgroundStyle = ref({})
-const bgReady = ref(false)
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
 
@@ -95,7 +94,6 @@ onMounted(() => {
   if (backgroundImages.length) {
     const selected = backgroundImages[Math.floor(Math.random() * backgroundImages.length)]
     backgroundStyle.value = { backgroundImage: `url("${withBase(selected)}")` }
-    bgReady.value = true
   }
   updateMobileState()
   progressFinish()
