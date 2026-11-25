@@ -13,6 +13,7 @@ import { ref, watch, onBeforeUnmount, nextTick } from 'vue'
 import MarkdownIt from 'markdown-it'
 import { fileCDN, handleImg } from '../utils'
 import { assignHeadingIds } from '../article-headings.js'
+import { highlightCode } from '../code-highlight.js'
 
 const props = defineProps({
   content: {
@@ -37,8 +38,10 @@ function renderCode(code, lang = '') {
   const button = props.target === '#post'
     ? '<button type="button" class="code-copy" aria-label="复制代码"><span class="copy-label" role="status" aria-live="polite">复制</span></button>'
     : ''
-  const language = lang ? `hljs language-${md.utils.escapeHtml(lang)}` : 'hljs'
-  return `<pre class="hljs">${button}<code class="${language}">${md.utils.escapeHtml(code)}</code></pre>`
+  const cleanLang = String(lang || '').trim()
+  const language = cleanLang ? `hljs language-${md.utils.escapeHtml(cleanLang)}` : 'hljs'
+  const langAttr = cleanLang ? ` data-lang="${md.utils.escapeHtml(cleanLang)}"` : ''
+  return `<pre class="hljs"${langAttr}>${button}<code class="${language}">${highlightCode(code, cleanLang)}</code></pre>`
 }
 
 // v-html 里的原生按钮由根节点代理点击（键盘激活也产生 click）；只读取 code.textContent，避免复制 HTML 或提示文案。

@@ -861,32 +861,30 @@ td.hljs-ln-numbers {
 }
 
 /* ============================================================
- * 8. 代码高亮主题（styles/code.scss）
+ * 8. 代码高亮主题（贴合槐序霁暖纸纹与珊瑚强调风格）
  * ============================================================ */
-/* Base16 Atelier Dune Dark - Theme */
-/* by Bram de Haan (http://atelierbram.github.io/syntax-highlighting/atelier-schemes/dune) */
-/* Original Base16 color scheme by Chris Kempson (https://github.com/chriskempson/base16) */
-
-/* Atelier-Dune Comment */
 .hljs-comment,
 .hljs-quote {
-  color: #999580;
+  color: #8f8778;
+  font-style: italic;
 }
 
-/* Atelier-Dune Red */
 .hljs-variable,
 .hljs-template-variable,
 .hljs-attribute,
-.hljs-tag,
-.hljs-name,
+.hljs-attr,
 .hljs-regexp,
 .hljs-link,
 .hljs-selector-id,
 .hljs-selector-class {
-  color: #d73737;
+  color: #e3b56c;
 }
 
-/* Atelier-Dune Orange */
+.hljs-tag,
+.hljs-name {
+  color: #7eb2d8;
+}
+
 .hljs-number,
 .hljs-meta,
 .hljs-built_in,
@@ -894,33 +892,31 @@ td.hljs-ln-numbers {
 .hljs-literal,
 .hljs-type,
 .hljs-params {
-  color: #cd5da0;
+  color: #c996d4;
 }
 
-/* Atelier-Dune Green */
 .hljs-string,
 .hljs-symbol,
-.hljs-bullet {
-  color: #60ac39;
+.hljs-bullet,
+.hljs-code {
+  color: #93bf7d;
 }
 
-/* Atelier-Dune Blue */
 .hljs-title,
 .hljs-section {
-  color: #6684e1;
+  color: #86b7dc;
 }
 
-/* Atelier-Dune Purple */
 .hljs-keyword,
 .hljs-selector-tag {
-  color: var(--purple-deep);
+  color: #e07b6e;
 }
 
 .hljs {
   display: block;
   overflow-x: auto;
-  background: #20201d;
-  color: #a6a28c;
+  background: #23201d;
+  color: #e4dfd3;
   padding: 0.5em;
 }
 
@@ -1097,6 +1093,20 @@ td.hljs-ln-numbers {
   background: var(--code-color-red);
   border-radius: 50%;
   box-shadow: 20px 0 var(--code-color-yello), 40px 0 var(--code-color-green);
+}
+/* 声明语言的代码块在顶部栏柔和展示语言标识，不混入 code 文本节点。 */
+.markdown pre[data-lang]::after {
+  content: attr(data-lang);
+  position: absolute;
+  top: 9px;
+  left: 74px;
+  font-family: var(--font-family-mono);
+  font-size: 11px;
+  line-height: 18px;
+  letter-spacing: 0.5px;
+  color: #9e9688;
+  text-transform: lowercase;
+  pointer-events: none;
 }
 .markdown pre:hover .code-copy {
   opacity: 1;

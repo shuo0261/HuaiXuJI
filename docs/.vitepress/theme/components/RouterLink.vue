@@ -48,21 +48,26 @@ const target = computed(() => {
   return normalize('/')
 })
 
-// VitePress 默认非 cleanUrls：内部页面路径统一补 .html
+// VitePress 默认非 cleanUrls：内部页面路径统一补 .html，同时完整保留 ?query 与 #hash 参数。
 function normalize(path) {
-  if (path === '/') return path
-  return path.endsWith('.html') ? path : `${path}.html`
+  const match = String(path || '/').match(/^([^?#]*)(.*)$/)
+  const base = match ? match[1] || '/' : '/'
+  const suffix = match ? match[2] || '' : ''
+  if (base === '/') return `/${suffix}`
+  return `${base.endsWith('.html') ? base : `${base}.html`}${suffix}`
 }
 
 const isExternal = computed(() => /^(https?:|mailto:|tel:|#)/.test(props.to))
 
 const href = computed(() => (isExternal.value ? props.to : withBase(target.value)))
 
-// 归一化：去 .html 后缀与尾斜杠；根路径回退为 '/'（避免变成空串导致 startsWith('/') 恒真）
+// 归一化：去 query/hash、去 .html 后缀与尾斜杠；根路径回退为 '/'（避免变成空串导致 startsWith('/') 恒真）
 const currentPath = computed(
-  () => String(route.path || '').replace(/\.html$/, '').replace(/\/$/, '') || '/'
+  () => String(route.path || '').replace(/[?#].*$/, '').replace(/\.html$/, '').replace(/\/$/, '') || '/'
 )
-const targetPath = computed(() => target.value.replace(/\.html$/, '').replace(/\/$/, '') || '/')
+const targetPath = computed(
+  () => target.value.replace(/[?#].*$/, '').replace(/\.html$/, '').replace(/\/$/, '') || '/'
+)
 
 const isExactActive = computed(() => currentPath.value === targetPath.value)
 const isActive = computed(
@@ -83,6 +88,6 @@ const navigate = (event) => {
     return // 交给浏览器默认行为（新标签页打开）
   }
   event.preventDefault()
-  router.go(target.value)
+  router.go(href.value)
 }
 </script>

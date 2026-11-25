@@ -22,7 +22,7 @@
  * vue-router 路由表（/ /post/:number /archive /category /tag /friend /about）
  * 改为基于 VitePress route.path 的视图分发；Inspiration/Book 页面未列入需求范围
  */
-import { ref, computed, watch, provide, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import backgroundImages from 'virtual:background-images'
 import Header from './components/Header.vue'
@@ -71,15 +71,16 @@ const currentView = computed(() => {
   }
 })
 
-// 路由监听（对应原 App.vue watch $route）
+// 路由监听：站内切入文章页时随新视图即时复位到顶部（无 hash 才复位），
+// 不再使用 500ms 延迟定时器，避免用户进页后刚开始向下阅读又被强行拉回顶部。
 watch(
   () => route.path,
   (val, previousPath) => {
     // 已有上一条路由才启用入场过渡，让首次打开时的文字与字体直接绘制。
     if (previousPath !== undefined) hasNavigated.value = true
     const path = String(val || '').replace(/\.html$/, '')
-    if (/^\/post\//.test(path)) {
-      setTimeout(scrollTop, 500)
+    if (previousPath !== undefined && val !== previousPath && /^\/post\//.test(path)) {
+      nextTick(scrollTopInstant)
     }
   },
   { immediate: true }
@@ -116,12 +117,10 @@ function handleResize() {
   lastResizeTimer = setTimeout(updateMobileState, 300)
 }
 
-// 滚动到顶部
-function scrollTop() {
-  // 延迟任务真正执行时再判断 hash，用户在这 500ms 内点击目录也不会被旧任务拉回页顶。
+// 站内切入文章页即时回到顶部；若目标带锚点 hash 则尊重浏览器锚点定位。
+function scrollTopInstant() {
   if (typeof window === 'undefined' || window.location.hash) return
-  // 页面回顶阶段同时检查系统偏好，避免显式 smooth 绕过 CSS 的减少动画设置。
-  window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  window.scrollTo({ top: 0, behavior: 'auto' })
 }
 
 </script>

@@ -51,7 +51,7 @@
  * Vue2 Options API → Vue3 <script setup>，模板原样保留
  * 数据源：Vuex + GitHub labels → 本地 Markdown front-matter 的 tags 字段
  */
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import Loading from '../components/Loading.vue'
 import Quote from '../components/Quote.vue'
 import ArchiveCard from '../components/ArchiveCard.vue'
@@ -88,31 +88,59 @@ const maxPage = computed(() => Math.ceil(totalCount.value / pageSize))
 const isDisabledPrev = computed(() => page.value <= 1)
 const isDisabledNext = computed(() => page.value >= maxPage.value)
 
+/** 将当前选中的标签同步到地址栏 ?tag=，支持首页标签直达与页面刷新保持筛选结果。 */
+function syncTagQuery(name) {
+  if (typeof window === 'undefined') return
+  const url = new URL(window.location.href)
+  if (name) url.searchParams.set('tag', name)
+  else url.searchParams.delete('tag')
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+}
+
 // 初始化（原 created）
 queryTagList()
 initComment.value = true
+
+// 客户端挂载时读取地址栏 ?tag= 参数，匹配则直接展示该标签的筛选结果。
+onMounted(() => {
+  if (typeof window === 'undefined' || !tag.value.length) return
+  const requested = new URLSearchParams(window.location.search).get('tag')?.trim()
+  if (!requested) return
+  const matched = tag.value.find((item) => item.name === requested)
+  if (matched) applyTagFilter(matched, false)
+})
 
 // 获取标签列表
 function queryTagList() {
   tag.value = queryTag()
 }
 
-// 筛选条件
-function handleFilter(item) {
+function applyTagFilter(item, shouldSyncUrl = true) {
   if (label.value && label.value.name === item.name) return
-  reset()
+  clearState()
   label.value = item
   totalCount.value = queryArchivesCount({ label: item.name })
   filterPosts()
+  if (shouldSyncUrl) syncTagQuery(item.name)
 }
 
-// 重置
-function reset() {
+// 筛选条件
+function handleFilter(item) {
+  applyTagFilter(item, true)
+}
+
+function clearState() {
   label.value = ''
   totalCount.value = 0
   page.value = 0
   list.value = []
   posts.value = []
+}
+
+// 重置
+function reset() {
+  clearState()
+  syncTagQuery('')
 }
 
 // 查找文章
