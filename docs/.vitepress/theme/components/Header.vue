@@ -1,5 +1,5 @@
 <template>
-  <header class="site-header" @keydown.esc="closeMenu(true)">
+  <header ref="headerEl" class="site-header" @keydown.esc="closeMenu(true)">
     <div class="brand">
       <RouterLink class="title" to="/">
         <span class="brand-mark" :style="{ '--brand-mark': `url('${brandIcon}')` }" aria-hidden="true"></span>
@@ -39,7 +39,7 @@
  * Layout 共用的品牌导航：同一份菜单在桌面纵向展示，在手机端流内展开。
  * 折叠状态由 CSS 与 SSR 一起确定，不测量视口后再隐藏，避免首屏布局跳动。
  */
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, withBase } from 'vitepress'
 import config from '../config'
 import RouterLink from './RouterLink.vue'
@@ -70,15 +70,31 @@ onMounted(() => {
   for (let index = 0; index < 3; index++) renewPetal(index)
 })
 
+const headerEl = ref(null)
 const menuOpen = ref(false)
 const toggle = ref(null)
-// 菜单关闭后将键盘焦点交回按钮，避免停在已隐藏的链接；桌面按钮不可见时不抢焦点。
+// 菜单关闭后将键盘焦点交回按钮，避免停在已隐藏的链接；桌面按钮不可见或点击外部正文时不抢焦点。
 function closeMenu(restoreFocus = false) {
   if (!menuOpen.value) return
   menuOpen.value = false
   if (restoreFocus && toggle.value?.getClientRects().length) toggle.value.focus()
 }
+// 仅在移动端折叠菜单展开期间监听文档点击：落在 header 之外时自动收起，不干扰外部控件焦点。
+function handleOutsidePointerDown(event) {
+  if (!menuOpen.value || !headerEl.value) return
+  if (!headerEl.value.contains(event.target)) closeMenu(false)
+}
+watch(menuOpen, (open) => {
+  if (typeof document === 'undefined') return
+  if (open) document.addEventListener('pointerdown', handleOutsidePointerDown)
+  else document.removeEventListener('pointerdown', handleOutsidePointerDown)
+})
 watch(() => route.path, () => closeMenu(true))
+onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('pointerdown', handleOutsidePointerDown)
+  }
+})
 
 const menu = [
   { path: '/', display: true, icon: 'shop', title: '首页' },
