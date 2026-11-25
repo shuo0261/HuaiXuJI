@@ -41,6 +41,7 @@
           <ArticleToc :items="toc" />
           <MarkDown :content="post.body" target="#post" />
         </div>
+        <PostShare :post="post" />
         <nav v-if="adjacentPosts.previous || adjacentPosts.next" class="post-navigation" aria-label="文章导航">
           <RouterLink v-if="adjacentPosts.previous" class="previous" rel="prev" :to="{ name: 'post', params: { number: adjacentPosts.previous.number } }">
             <span>上一篇</span>
@@ -76,6 +77,7 @@ import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Cover from '../components/Cover.vue'
 import ArticleToc from '../components/ArticleToc.vue'
+import PostShare from '../components/PostShare.vue'
 import RouterLink from '../components/RouterLink.vue'
 import { articleHeadings } from '../article-headings.js'
 import { articlePageKey, articleViewsEnabled, useArticleView } from '../article-views.js'

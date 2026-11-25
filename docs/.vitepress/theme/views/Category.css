@@ -49,23 +49,40 @@
   #category .category-options { max-height: 8rem; }
 }
 @media (max-width: 767px) {
-  /* 手机用同一组原生按钮横排，键盘聚焦由浏览器滚动条内项目，结果始终紧接入口。 */
+  /* 手机端改为自然多行胶囊排列，一屏看清全部分类，避免单行横滑造成右侧半截字裁切与手势冲突。 */
+  #category .category-browser {
+    gap: 16px;
+    padding-inline: 14px;
+  }
   #category .category-options {
     display: flex;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 10px 8px;
     max-height: none;
-    padding-bottom: 4px;
-    overflow: auto hidden;
-    -webkit-overflow-scrolling: touch;
+    overflow: visible;
   }
   #category .category-options li {
-    flex: 0 0 auto;
-    max-width: 85%;
+    flex: 0 1 auto;
+    max-width: 100%;
     border: 1px solid var(--surface-border);
-    border-radius: 6px;
+    border-radius: 20px;
+    background: var(--bg-white);
   }
-  #category .filter-option { padding: 8px 12px; border-radius: inherit; }
-  #category .clean-btn { min-height: 44px; padding: 8px 14px; }
-  #category .category-label { gap: 4px 8px; }
+  #category .category-options li:has(.filter-option[aria-pressed='true']) {
+    border-color: var(--link-color);
+  }
+  #category .filter-option {
+    width: auto;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: inherit;
+    font-size: var(--font-size-base);
+  }
+  #category .category-label { gap: 4px 6px; }
   #category .category-summary { display: none; }
+  #category .category-results { padding-top: 14px; }
+  #category .category-empty { margin: 10px 0 4px; }
+  #category .clean { padding-block: 4px 8px; margin-bottom: 4px; }
+  #category .clean-btn { min-height: 44px; padding: 8px 14px; }
+  #category .archive ul li > a { padding: 12px 6px; }
 }
