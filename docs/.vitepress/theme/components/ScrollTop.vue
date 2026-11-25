@@ -53,7 +53,7 @@ function overlapsReadingControl(button) {
   const dock = button.getBoundingClientRect()
   if (!dock.width || !dock.height) return false
   const controls = document.querySelectorAll(
-    '#post :is(.post-head, .post-navigation, .toc-mobile, .markdown :is(a, button, summary)), ' +
+    '#post :is(.post-head, .post-actions, .post-navigation, .toc-mobile, .markdown :is(a, button, summary)), ' +
     '.article-comments :is(.atk-main-editor, .atk-send-btn, .comment-retry, a, button, [role="button"]), ' +
     'main :is(.btn-group, .clean, .filter-option, .category-options, #tag ul.content button), ' +
     '.site-header :is(a, button), footer :is(a, button)',
