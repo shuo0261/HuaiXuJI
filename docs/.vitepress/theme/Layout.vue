@@ -145,9 +145,5 @@ function scrollTop() {
   /* 宽屏右侧额外留出 244px 给 ArticleToc 桌面目录，显隐断点统一由 ArticleToc.vue 在 1600px 处维护。 */
   #app .site-shell { margin-left: max(24px, calc((100vw - 1450px) / 2)); margin-right: 244px; }
 }
-@media (max-width: 1023px) {
-  /* 768px 仍会加载看板娘；平板侧栏改为顶部后只隐藏装饰容器，防止遮挡正文和菜单。 */
-  #app .site-shell footer .prpr { display: none; }
-}
 @media (max-width: 767px) { #app .site-shell .main { width: calc(100% - 28px); margin-top: 20px; } }
 </style>

@@ -12,11 +12,10 @@ A static blog that fully replicates the visual style of [Aurora](https://github.
 | Data layer | Local Markdown + `import.meta.glob` raw imports + [gray-matter](https://github.com/jonschlinkert/gray-matter) front-matter parsing |
 | Styling | Original SCSS variables converted to CSS custom properties, mapped onto the VitePress `--vp-*` variable system |
 | Icons | Fontello icon font (self-hosted with the theme) |
-| Live2D waifu | Original Live2D models, rendered fully client-side |
 | State | Composable reactive store (replaces Vuex, zero extra deps) |
-| Comments | Placeholder `<div id="artalk-comments"></div>` (for [Artalk](https://artalk.js.org/) integration) |
+| Comments | [Artalk](https://artalk.js.org/) client (lazy-loaded with isolated styling) |
 
-Removed dependencies: Vuex, GitHub Issues API, LeanCloud, Gitalk, jQuery/backstretch, vue-progressbar, APlayer.
+Removed dependencies: Vuex, GitHub Issues API, LeanCloud, Gitalk, jQuery/backstretch, vue-progressbar, APlayer, Live2D waifu.
 
 ## Quick Start
 
@@ -46,7 +45,7 @@ blog/
 │   ├── post/
 │   │   ├── [slug].md             # Post detail dynamic route
 │   │   └── [slug].paths.js       # Generates routes from the posts directory
-│   ├── public/                   # Static assets copied as-is (favicon, robots.txt, live2d)
+│   ├── public/                   # Static assets copied as-is (favicon, robots.txt, images, fonts)
 │   └── .vitepress/
 │       ├── config.js             # Site config (SEO / sitemap / meta)
 │       └── theme/
@@ -173,7 +172,7 @@ A `<div id="artalk-comments"></div>` placeholder is reserved at the bottom of ev
 - **RouterLink shim**: VitePress does not expose vue-router's `<RouterLink>`, so the theme ships a same-named component that renders a real `<a>` (with `router-link-active` class names, producing identical DOM).
 - **Buffer shim**: gray-matter requires `Buffer` in the browser; `theme/node-shims.js` injects the polyfill.
 - **Dual glob syntax**: `import.meta.glob('../posts/*.md', { as: 'raw' })` is the required spelling, but that option is deprecated in Vite 5 (resolves to nothing at runtime), so an equivalent `{ eager: true, query: '?raw', import: 'default' }` glob is merged in as a fallback.
-- **Live2D waifu / APlayer**: Live2D is fully functional (dress-up, model switching, photo); the APlayer music widget was not ported.
+- **Live2D waifu / APlayer**: Both the Live2D waifu assets/code and the APlayer music widget have been removed to keep the static site lightweight.
 
 ## Credits
 

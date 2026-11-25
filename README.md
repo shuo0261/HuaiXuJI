@@ -14,19 +14,17 @@
 | 数据层   | 本地 Markdown + `import.meta.glob` 读取原文 + [gray-matter](https://github.com/jonschlinkert/gray-matter) 解析 front-matter |
 | 样式     | 原版 SCSS 变量全部转为 CSS 自定义属性，并与 VitePress `--vp-` 变量体系映射                                                  |
 | 图标     | Fontello 图标字体（随主题本地托管）                                                                                         |
-| 看板娘   | Live2D（原版模型，纯前端渲染）                                                                                              |
 | 状态管理 | 组合式响应式 store（替代 Vuex，无额外依赖）                                                                                 |
-| 评论区   | 预留 `<div id="artalk-comments"></div>` 占位（待接入 [Artalk](https://artalk.js.org/)）                                     |
+| 评论区   | 已接入 [Artalk](https://artalk.js.org/) 客户端（懒加载与样式隔离）                                                          |
 
-已剥离的依赖：Vuex、GitHub Issues API、LeanCloud、Gitalk、jQuery/backstretch、vue-progressbar、APlayer。
+已剥离的依赖：Vuex、GitHub Issues API、LeanCloud、Gitalk、jQuery/backstretch、vue-progressbar、APlayer、Live2D 看板娘。
 
 ## 主要功能
 
-- 本地 Markdown 写作，首页、归档、分类与标签自动聚合。
+- 本地 Markdown 写作，首页、归档、分类、标签与纯前端站内搜索自动聚合，构建期同步生成 RSS `feed.xml`。
 - 文章独立 SEO 与 SSR 正文，二级、三级标题自动目录；桌面侧栏、手机折叠入口。
-- Maple Mono NF CN 本地 WOFF2 分包、浅色毛玻璃卡片与响应式阅读布局。
+- Maple Mono NF CN 本地 WOFF2 分包、浅色纸纹卡片与响应式阅读布局。
 - 本地随机背景池；文章封面显式指定或按 slug 固定分配，失败回退本地图。
-- 桌面 Live2D 延迟加载及本地互动文案，手机跳过模型下载；部分贴图仍使用原远程地址。
 - 关于本站、个人寄语与资料、朱自清《匆匆》全文，以及原主题友链。
 
 ## 快速开始
@@ -57,7 +55,7 @@ blog/
 │   ├── post/
 │   │   ├── [slug].md             # 文章详情页动态路由
 │   │   └── [slug].paths.js       # 扫描 posts 目录生成路由
-│   ├── public/                   # 原样拷贝的静态资源（favicon、robots.txt、live2d）
+│   ├── public/                   # 原样拷贝的静态资源（favicon、robots.txt、images、fonts）
 │   └── .vitepress/
 │       ├── config.js             # 站点配置（SEO / sitemap / meta）
 │       └── theme/
@@ -216,7 +214,7 @@ jobs:
 - **RouterLink 垫片**：VitePress 不暴露 vue-router 的 `<RouterLink>`，主题提供了渲染真实 `<a>` 的同名组件（输出 `router-link-active` 等类名，最终 DOM 与 vue-router 一致）。
 - **Buffer 垫片**：gray-matter 在浏览器端需要 `Buffer`，`theme/node-shims.js` 已注入 polyfill。
 - **glob 双语法**：`import.meta.glob('../posts/*.md', { as: 'raw' })` 为需求指定的写法，该语法在 Vite 5 中已弃用（运行返回空），因此叠加 `{ eager: true, query: '?raw', import: 'default' }` 等价写法合并兜底。
-- **看板娘 / APlayer**：Live2D 完整保留（换装、切换模型、拍照）；音乐播放器 APlayer 未移植。
+- **看板娘 / APlayer**：Live2D 看板娘及其静态资源与 APlayer 音乐播放器均已移除，保持站点轻量。
 
 ## 致谢
 
