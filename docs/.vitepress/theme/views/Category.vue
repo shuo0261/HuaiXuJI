@@ -62,7 +62,7 @@
  * 分类入口与结果分开渲染，原筛选和分页逻辑共用现有文章索引。
  * 数据源：Vuex + GitHub milestones → 本地 Markdown front-matter 的 category 字段
  */
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import Loading from '../components/Loading.vue'
 import Quote from '../components/Quote.vue'
 import ArchiveCard from '../components/ArchiveCard.vue'
@@ -85,31 +85,62 @@ const maxPage = computed(() => Math.ceil(totalCount.value / pageSize))
 const isDisabledPrev = computed(() => page.value <= 1)
 const isDisabledNext = computed(() => page.value >= maxPage.value)
 
-// 初始化（原 created）
+/** 将当前选中的分类同步到地址栏 ?category=，支持刷新与分享直达且不新增多余历史记录。 */
+function syncCategoryQuery(title) {
+  if (typeof window === 'undefined') return
+  const url = new URL(window.location.href)
+  if (title) url.searchParams.set('category', title)
+  else url.searchParams.delete('category')
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+}
+
+// 初始化：默认选中首个可用分类，让首屏直接展示文章结果，避免空选留白等待一次点击。
 queryCategoryList()
 initComment.value = true
+if (category.value.length) {
+  applyCategoryFilter(category.value[0], false)
+}
+
+// 客户端挂载时检查 URL ?category= 参数（例如从首页分类直达或刷新页面），优先应用指定分类。
+onMounted(() => {
+  if (typeof window === 'undefined' || !category.value.length) return
+  const requested = new URLSearchParams(window.location.search).get('category')?.trim()
+  if (!requested) return
+  const matched = category.value.find((item) => item.title === requested)
+  if (matched) applyCategoryFilter(matched, false)
+})
 
 // 获取分类列表
 function queryCategoryList() {
   category.value = queryCategory()
 }
 
-// 筛选条件
-async function handleFilter(item) {
+function applyCategoryFilter(item, shouldSyncUrl = true) {
   if (milestone.value && milestone.value.number === item.number) return
-  reset()
+  clearState()
   milestone.value = item
   totalCount.value = queryArchivesCount({ milestone: item.title })
   filterPosts()
+  if (shouldSyncUrl) syncCategoryQuery(item.title)
 }
 
-// 重置
-function reset() {
+// 筛选条件（用户点击分类项调用）
+async function handleFilter(item) {
+  applyCategoryFilter(item, true)
+}
+
+function clearState() {
   milestone.value = ''
   totalCount.value = 0
   page.value = 0
   list.value = []
   posts.value = []
+}
+
+// 重置（用户主动点击清除筛选按钮调用）
+function reset() {
+  clearState()
+  syncCategoryQuery('')
 }
 
 // 查找文章

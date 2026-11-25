@@ -39,12 +39,14 @@ export async function generateOg() {
   for (const post of posts) {
     // 标题按字符数缩放而不截断；超出画布能力时明确失败，避免发布缺字或被裁切的分享图。
     if (Array.from(post.title).length > 100) throw new Error(`[OG] 标题过长，请调整排版：${post.slug}`)
-    const tree = { type: 'div', props: { style: { width: 1200, height: 630, padding: '48px 64px', display: 'flex', flexDirection: 'column', backgroundColor: '#edf4e9', color: '#304737', fontFamily: fonts.map(f => f.name).join(', '), border: '12px solid #c4d8b9' }, children: [
-      textNode('槐序霁', { fontSize: 28, color: '#60805a', marginBottom: 30 }),
-      textNode(post.title, { fontSize: post.title.length > 45 ? 36 : 48, lineHeight: 1.35, marginBottom: 22 }),
-      textNode(post.description, { fontSize: 23, lineHeight: 1.6, color: '#607362' }),
-      textNode(`${post.category}   ${post.date}`, { position: 'absolute', left: 64, bottom: 96, fontSize: 20 }),
-      textNode(slogan, { position: 'absolute', left: 64, bottom: 48, fontSize: 22, color: '#60805a' }),
+    // OG 卡片配色与 v2 米白纸纹（#faf8f1）+ 珊瑚红（#b04c42）+ 黛青标题（#35404e）保持全站一致。
+    const tree = { type: 'div', props: { style: { width: 1200, height: 630, padding: '48px 64px', display: 'flex', flexDirection: 'column', backgroundColor: '#faf8f1', color: '#35404e', fontFamily: fonts.map(f => f.name).join(', '), border: '12px solid #e7dfd2' }, children: [
+      { type: 'div', props: { style: { width: 64, height: 6, borderRadius: 3, backgroundColor: '#b04c42', marginBottom: 20 } } },
+      textNode('槐序霁', { fontSize: 28, color: '#b04c42', marginBottom: 26 }),
+      textNode(post.title, { fontSize: post.title.length > 45 ? 36 : 48, lineHeight: 1.35, marginBottom: 20, color: '#35404e' }),
+      textNode(post.description, { fontSize: 23, lineHeight: 1.6, color: '#646b76' }),
+      textNode(`${post.category}   ${post.date}`, { position: 'absolute', left: 64, bottom: 96, fontSize: 20, color: '#646b76' }),
+      textNode(slogan, { position: 'absolute', left: 64, bottom: 48, fontSize: 22, color: '#b04c42' }),
     ] } }
     const svg = await satori(tree, { width: 1200, height: 630, fonts })
     const png = new Resvg(svg).render().asPng()

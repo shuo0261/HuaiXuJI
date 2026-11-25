@@ -24,12 +24,19 @@
                 </span>
                 <span>
                   <i class="icon icon-bookmark-empty" aria-hidden="true"></i>
-                  <RouterLink v-if="post.milestone" to="/category.html">{{ post.milestone.title }}</RouterLink>
+                  <RouterLink
+                    v-if="post.milestone"
+                    :to="`/category.html?category=${encodeURIComponent(post.milestone.title)}`"
+                  >{{ post.milestone.title }}</RouterLink>
                   <template v-else>未分类</template>
                 </span>
                 <span>
                   <i class="icon icon-tag" aria-hidden="true"></i>
-                  <RouterLink v-for="label in post.labels.slice(0, 2)" :key="label.id" to="/tag.html">{{ label.name }}</RouterLink>
+                  <RouterLink
+                    v-for="label in post.labels.slice(0, 2)"
+                    :key="label.id"
+                    :to="`/tag.html?tag=${encodeURIComponent(label.name)}`"
+                  >{{ label.name }}</RouterLink>
                 </span>
                 <span v-if="articleViewsEnabled" class="post-views">
                   <i class="icon icon-fire" aria-hidden="true"></i>热度 {{ viewCounts[articlePageKey(post)] ?? '—' }}
