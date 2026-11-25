@@ -27,11 +27,19 @@ defineProps({
   align-items: center;
   position: relative;
   margin-bottom: 16px;
-  padding: 32px 0;
+  /* 预留左右安全留白并居中，避免窄屏一言折行偏左或贴近左右装饰引号。 */
+  padding: 28px 36px;
+  text-align: center;
 }
 .quote span {
   letter-spacing: 1px;
   font-size: var(--font-size-large);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .quote {
+    padding: 24px 32px;
+  }
 }
 .quote i {
   position: absolute;

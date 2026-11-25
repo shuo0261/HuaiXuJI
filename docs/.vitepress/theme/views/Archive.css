@@ -14,8 +14,14 @@
 #archive .archive-tree a:hover { color: var(--link-color); }
 #archive .archive-tree :is(summary, a):focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
 @media (max-width: 767px) {
+  /* 窄屏收紧时间线嵌套缩进，并扩大月份折叠行与文章链接的触控热区。 */
   #archive .archive-tree { padding: 8px 16px 24px; }
-  #archive .archive-tree li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  #archive .archive-tree details { padding: 0 0 10px 12px; }
+  #archive .archive-tree summary { min-height: 44px; padding: 10px 0; }
+  #archive .archive-tree ul { padding: 4px 0 4px 8px; }
+  #archive .archive-tree li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--surface-border); }
+  #archive .archive-tree li:last-child { border-bottom: 0; }
+  #archive .archive-tree a { display: block; padding: 4px 0; }
 }
 #archive .page {
   padding: 16px 0;

@@ -46,6 +46,8 @@ const codes = [
 }
 .qr-square img { display: block; width: 100%; height: 100%; margin: 0; }
 @media (max-width: 767px) {
+  /* 窄屏为面板两侧 44px 翻页按钮预留内收空间，防止二维码贴边或与翻页键重叠。 */
+  .qrcode { width: min(280px, calc(100% - 84px)); }
   .qrcode h3 { font-size: var(--font-size-small); }
 }
 </style>

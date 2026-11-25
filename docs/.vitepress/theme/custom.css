@@ -363,7 +363,8 @@ body::-webkit-scrollbar-thumb {
 
 #app {
   min-height: 100vh;
-  overflow-x: hidden;
+  /* 使用 clip 而非 hidden：同样阻断横向滚动条，且不会把 #app 变成滚动容器而破坏非文章页的 sticky 侧栏。 */
+  overflow-x: clip;
   /* Layout 将背景放在应用内部；建立层叠上下文，防止负层级背景落到整页背后。 */
   isolation: isolate;
 }
@@ -564,26 +565,33 @@ td.hljs-ln-numbers {
   transform-origin: bottom left;
   transform: scaleX(1);
 }
-.aurora-link:hover::before {
-  opacity: 1;
-  transform: scale(1) translateY(-100%);
-}
-.aurora-link:before {
-  content: '\e809  ' attr(href);
-  position: absolute;
-  padding: 0px 4px;
-  width: max-content;
-  pointer-events: none;
-  /* 链接提示同时含图标和网址：图标保留 Fontello，网址由统一正文体接续。 */
-  font-family: 'Fontello', var(--font-family-base);
-  font-size: var(--font-size-small);
-  box-shadow: var(--card-shadow-light);
-  border-radius: 3px;
-  background-color: white;
-  opacity: 0;
-  transform: scale(0.7) translateY(-75%);
-  transform-origin: left center;
-  transition: all 0.3s ease 0s;
+/* 链接网址悬浮气泡仅在支持悬停的精确指针设备上启用，并限制最大宽度，避免触屏残留和长链溢出。 */
+@media (hover: hover) and (pointer: fine) {
+  .aurora-link:hover::before {
+    opacity: 1;
+    transform: scale(1) translateY(-100%);
+  }
+  .aurora-link:before {
+    content: '\e809  ' attr(href);
+    position: absolute;
+    padding: 0px 4px;
+    width: max-content;
+    max-width: min(360px, 80vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    /* 链接提示同时含图标和网址：图标保留 Fontello，网址由统一正文体接续。 */
+    font-family: 'Fontello', var(--font-family-base);
+    font-size: var(--font-size-small);
+    box-shadow: var(--card-shadow-light);
+    border-radius: 3px;
+    background-color: white;
+    opacity: 0;
+    transform: scale(0.7) translateY(-75%);
+    transform-origin: left center;
+    transition: all 0.3s ease 0s;
+  }
 }
 
 /* @mixin clip —— 工具类形式提供 */
@@ -1300,26 +1308,33 @@ td.hljs-ln-numbers {
   transform-origin: bottom left;
   transform: scaleX(1);
 }
-.markdown a:hover::before {
-  opacity: 1;
-  transform: scale(1) translateY(-100%);
-}
-.markdown a:before {
-  content: '\e809  ' attr(href);
-  position: absolute;
-  padding: 0px 4px;
-  width: max-content;
-  pointer-events: none;
-  /* 链接提示同时含图标和网址：图标保留 Fontello，网址由统一正文体接续。 */
-  font-family: 'Fontello', var(--font-family-base);
-  font-size: var(--font-size-small);
-  box-shadow: var(--card-shadow-light);
-  border-radius: 3px;
-  background-color: white;
-  opacity: 0;
-  transform: scale(0.7) translateY(-75%);
-  transform-origin: left center;
-  transition: all 0.3s ease 0s;
+/* 仅在桌面精确指针设备上展示正文链接悬浮气泡，限制宽度防溢出，避免移动端点击后残留。 */
+@media (hover: hover) and (pointer: fine) {
+  .markdown a:hover::before {
+    opacity: 1;
+    transform: scale(1) translateY(-100%);
+  }
+  .markdown a:before {
+    content: '\e809  ' attr(href);
+    position: absolute;
+    padding: 0px 4px;
+    width: max-content;
+    max-width: min(360px, 80vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    /* 链接提示同时含图标和网址：图标保留 Fontello，网址由统一正文体接续。 */
+    font-family: 'Fontello', var(--font-family-base);
+    font-size: var(--font-size-small);
+    box-shadow: var(--card-shadow-light);
+    border-radius: 3px;
+    background-color: white;
+    opacity: 0;
+    transform: scale(0.7) translateY(-75%);
+    transform-origin: left center;
+    transition: all 0.3s ease 0s;
+  }
 }
 
 .markdown blockquote {
@@ -1575,25 +1590,11 @@ main.vp-page {
 }
 
 /* ============================================================
- * 12. 移动端导航栏贴合 header 背景图底部
- * （header nav 悬浮偏高，header 的 padding-bottom: 30px 在导航条
- *   下方留出一条背景图空隙；仅移动端生效，PC 端布局不变）
- * ============================================================ */
-@media (max-width: 767px) {
-  header {
-    padding-bottom: 0;
-  }
-  header nav {
-    margin-top: 10px;
-  }
-}
-
-/* ============================================================
  * 13. 导航栏当前路由激活态
  * （原版仅在移动端有 .router-link-exact-active 紫色高亮；PC 端
  *   应需求同步提供：颜色与 :hover 一致（--link-color）。特异性
  *   header nav a.active 与 a:hover 同级，本文件在 Header.css 之后
- *   加载，激活色稳定生效）
+ *   加载，激活色稳定生效；移动端顶栏内边距统一交由 Header.css 维护）
  * ============================================================ */
 @media (min-width: 768px) {
   header nav a.active,
@@ -1607,11 +1608,17 @@ main.vp-page {
   }
 }
 
-/* 首页、文章与聚合页共用表面规则；保留各页结构和交互，仅在渲染阶段统一边界与层次。 */
+/* 首页、文章与聚合页共用表面规则；友链边框落在卡片链接 a 上，避免 li 与 a 叠加产生双层框。 */
 :is(#home article, #post article, #archive .page, #category .page, #tag .page, #friend .page, #about .page,
-  #app .archive ul li, #category .content li, #friend .content li) {
+  #app .archive ul li, #category .content li, #friend .content li > a) {
   border: 1px solid var(--surface-border);
   border-radius: var(--card-radius);
+}
+/* 归档、分类、标签与友链共用空状态提示样式，避免本地同步数据为空时停在 Loading。 */
+.empty-state {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--text-muted);
 }
 :is(#archive, #category, #tag, #friend, #about) .page {
   background-color: var(--bg-white-dim);
@@ -1757,6 +1764,13 @@ button:focus-visible {
 @media (max-width: 767px) {
   #app .main {
     width: calc(100% - 28px);
+  }
+  /* 移动端所有 Markdown 正文（含文章页与关于页长文）统一自然左对齐和正常断词，避免两端对齐拉大字距。 */
+  .markdown {
+    text-align: left;
+  }
+  .markdown p {
+    word-break: normal;
   }
   #post article .post-body {
     padding: 8px 10px 16px;

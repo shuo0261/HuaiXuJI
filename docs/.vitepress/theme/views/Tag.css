@@ -51,15 +51,13 @@
     overflow-wrap: anywhere;
   }
 }
-@media screen and (max-width: 767px) {
-  #tag .content li {
-    margin: 10px 6px;
-  }
-}
 #tag .content li button {
+  max-width: 100%;
   padding: 4px 10px 6px;
   border-radius: 3px;
   background-color: var(--bg-dark);
+  text-align: left;
+  overflow-wrap: anywhere;
   transition: background 0.3s ease-out;
 }
 #tag .content li button:hover {
@@ -67,17 +65,49 @@
 }
 
 #tag .clean {
-  padding-left: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 0 22px;
   text-align: left;
 }
 #tag .clean .clean-btn {
-  margin-left: 12px;
-  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  max-width: 100%;
+  padding: 6px 12px;
   border-radius: 3px;
   background-color: var(--bg-dark);
+  overflow-wrap: anywhere;
   transition: background 0.3s ease-out;
   color: var(--link-color);
 }
 #tag .clean .clean-btn:hover {
   background-color: var(--bg-dark-dim);
+}
+
+@media screen and (max-width: 767px) {
+  #tag .page > ul.content {
+    gap: 10px 8px;
+    padding: 8px 14px 12px;
+  }
+  #tag .content li {
+    margin: 0;
+    max-width: 100%;
+  }
+  /* 扩大手机端标签与清除筛选按钮触控热区，并允许超长无空格标签换行不截断；置于基础规则之后确保优先级生效。 */
+  #tag .content li button {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+  #tag .clean {
+    padding: 0 14px;
+  }
+  #tag .clean .clean-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
 }

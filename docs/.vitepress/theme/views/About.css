@@ -78,13 +78,23 @@
   line-height: 1.8;
   text-align: left;
 }
+@media screen and (max-width: 767px) {
+  /* 手机端 header 转为纵向排布后清除左侧桌面边距，保持资料块视觉居中。 */
+  #about .content .header .info {
+    margin-left: 0;
+    align-items: center;
+    text-align: center;
+  }
+}
 #about .content .header .info .icon {
   margin-right: 3px;
 }
 
 #about .content .contact {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 12px 24px;
   margin: 16px 0 22px;
 }
 #about .content .contact a {
@@ -154,8 +164,11 @@
   }
 }
 @media screen and (max-width: 767px) {
+  #about .content .contact {
+    gap: 12px 16px;
+  }
   #about .content .contact a {
-    margin: 0 20px;
+    margin: 0;
     width: var(--contact-size-sp);
     height: var(--contact-size-sp);
     min-width: var(--contact-size-sp);

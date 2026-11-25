@@ -1,7 +1,7 @@
 <template>
   <div id="friend">
     <Transition name="fade-transform" mode="out-in">
-      <div class="page" v-if="friend.length">
+      <div class="page">
         <Quote :quote="config.friendOpts.qoute" />
         <div class="me">
           <span>欢迎各位大佬交换友链 (づ￣ 3￣)づ</span>
@@ -16,7 +16,7 @@
             ></span
           >
         </div>
-        <ul class="content">
+        <ul v-if="friend.length" class="content">
           <li v-for="(item, index) in friend" :key="item.name">
             <a :href="item.link" :title="item.description" rel="noopener noreferrer" target="_blank">
               <Cover
@@ -35,8 +35,9 @@
             </a>
           </li>
         </ul>
+        <!-- 本地友链配置为同步读取；列表为空时保留互换说明与空状态，不永久显示 Loading。 -->
+        <p v-else class="empty-state">暂无友链，欢迎在下方留言交换。</p>
       </div>
-      <Loading v-else />
     </Transition>
     <!-- 友链与文章复用同一个公开开关；关闭时连申请说明和评论占位也不创建。 -->
     <section v-if="config.artalkConfig.enable" class="friend-application">
@@ -54,7 +55,6 @@
  * 数据源：Vuex + GitHub Friend Issue → 本地配置（config.friends）
  */
 import { ref, defineAsyncComponent } from 'vue'
-import Loading from '../components/Loading.vue'
 import Cover from '../components/Cover.vue'
 import Quote from '../components/Quote.vue'
 import config from '../config'
