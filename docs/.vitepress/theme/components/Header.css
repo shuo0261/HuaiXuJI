@@ -11,6 +11,7 @@
 .site-header nav a:hover { color: var(--link-color); background: var(--bg-white); }
 .site-header nav a:active { opacity: 0.72; }
 .site-header nav .icon { font-size: 18px; }
+.site-header nav .nav-svg-icon { flex: none; }
 .site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
 .site-header .nav-toggle { display: none; color: var(--heading-color); background: transparent; border: 1px solid var(--surface-border); border-radius: 8px; width: 44px; height: 44px; font: inherit; font-size: 28px; cursor: pointer; }
 @media (min-width: 1024px) {

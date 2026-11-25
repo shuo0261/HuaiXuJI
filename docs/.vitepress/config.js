@@ -2,6 +2,7 @@ import { defineConfig } from 'vitepress'
 import { backgroundImagesPlugin } from './background-images.js'
 import site, { getSiteUrl } from './site.js'
 import { transformPageData, writeRobots } from './seo.js'
+import { writeRss } from './rss.js'
 import theme from './theme/config.js'
 import { validateArtalk } from './artalk-config.js'
 
@@ -34,12 +35,17 @@ export default defineConfig({
     ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/assets/apple-touch-icon.png' }],
     // 浏览器标签沿用标题区的原创槐花印记，触屏图标及封面兜底仍各自独立。
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/assets/huai-mark.svg' }],
+    // 提供标准 RSS 自动发现入口；正式域名填写后与 feed.xml 同步使用绝对地址。
+    ['link', { rel: 'alternate', type: 'application/rss+xml', title: site.title, href: siteUrl ? `${siteUrl}/feed.xml` : '/feed.xml' }],
   ],
 
   // 未确认域名时不产出虚假的站点地图；填好 site.url 后与 canonical/robots 一并启用。
   sitemap: siteUrl ? { hostname: siteUrl } : undefined,
   transformPageData,
-  buildEnd: writeRobots,
+  buildEnd(siteConfig) {
+    writeRobots(siteConfig)
+    writeRss(siteConfig)
+  },
 
   markdown: {
     // Aurora 自带代码高亮配色，由主题 custom.css 提供

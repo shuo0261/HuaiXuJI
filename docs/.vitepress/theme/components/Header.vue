@@ -27,7 +27,23 @@
         :aria-current="isActiveMenu(menu.path) ? 'page' : undefined"
         @click="closeMenu(true)"
       >
-        <i :class="['icon', `icon-${menu.icon}`]" />
+        <svg
+          v-if="menu.icon === 'search'"
+          class="nav-svg-icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <i v-else :class="['icon', `icon-${menu.icon}`]" aria-hidden="true" />
         {{ menu.title }}
       </RouterLink>
     </nav>
@@ -103,6 +119,7 @@ const menu = [
   { path: '/tag.html', display: config.tagOpts.display, icon: 'tag', title: '标签' },
   { path: '/friend.html', display: config.friendOpts.display, icon: 'heart', title: '友链' },
   { path: '/about.html', display: config.aboutOpts.display, icon: 'universal-access', title: '关于' },
+  { path: '/search.html', display: true, icon: 'search', title: '搜索' },
 ]
 
 const displayMenu = computed(() => menu.filter((o) => o.display))
