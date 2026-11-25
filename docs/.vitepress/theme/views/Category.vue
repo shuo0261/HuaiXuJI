@@ -1,9 +1,9 @@
 <template>
   <div id="category">
-    <div class="page" v-if="category.length">
+    <div class="page">
       <Quote :quote="config.categoryOpts.qoute" />
       <!-- 分类入口独立滚动，筛选后焦点保留在入口，文章结果始终贴近列表。 -->
-      <div class="category-browser">
+      <div class="category-browser" v-if="category.length">
         <section class="category-picker" aria-labelledby="category-picker-title">
           <h2 id="category-picker-title">文章分类</h2>
           <ul class="category-options">
@@ -37,11 +37,22 @@
               @handlePage="filterPosts"
             />
           </div>
-          <Loading v-else />
+          <Loading v-else-if="loading" />
+          <div v-else class="category-selection">
+            <div class="clean">
+              <span>0 篇</span>
+              <button type="button" class="clean-btn cursor" aria-label="清除分类筛选" @click="reset">
+                {{ milestone.title }}
+                <i class="icon icon-cancel-outline"></i>
+              </button>
+            </div>
+            <p class="category-empty">该分类下暂无文章。</p>
+          </div>
         </section>
       </div>
+      <!-- 本地分类为同步读取；无分类数据时展示空状态，不永久显示 Loading。 -->
+      <p v-else class="empty-state">暂无分类。</p>
     </div>
-    <Loading v-else />
   </div>
 </template>
 

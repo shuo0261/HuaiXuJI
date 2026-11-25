@@ -50,20 +50,26 @@ defineProps({
   display: inline-block;
   position: relative;
   margin-bottom: 10px;
-  padding: 0 14px 0 32px;
-  height: 32px;
-  line-height: 32px;
+  padding: 5px 14px 5px 32px;
+  /* 标题条改为最小高度自适应并限制最大宽度，防止窄屏长标题折行溢出或顶出卡片右缘。 */
+  min-height: 32px;
+  height: auto;
+  max-width: calc(100% + 16px);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
   border-radius: 0 3px 3px 0;
   background-color: currentColor;
 }
 @media screen and (min-width: 768px) {
   .segment .label {
     left: -32px;
+    max-width: calc(100% + 32px);
   }
 }
 @media screen and (max-width: 767px) {
   .segment .label {
     left: -16px;
+    max-width: calc(100% + 16px);
   }
 }
 .segment .label span {

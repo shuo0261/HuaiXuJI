@@ -1,5 +1,11 @@
 <template>
-  <div id="panel" v-show="showPanel">
+  <div
+    id="panel"
+    v-show="showPanel"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="panelTitle"
+  >
     <div class="mask" @click="hidePanel"></div>
     <div class="container">
       <div class="wrapper">
@@ -10,6 +16,14 @@
         <div class="main">
           <div class="header">
             <div class="inner">{{ panelTitle }}</div>
+            <button
+              type="button"
+              class="close-btn cursor"
+              aria-label="关闭面板"
+              @click="hidePanel"
+            >
+              <i class="icon icon-cancel-outline" aria-hidden="true"></i>
+            </button>
           </div>
           <div class="body" v-if="showPanel">
             <div class="swiper-wrapper">
@@ -28,11 +42,11 @@
                 </li>
               </ul>
             </div>
-            <button class="cursor btn left-btn" @click="swiperTo(-1)">
-              <i class="icon icon-left-open-outline"></i>
+            <button type="button" class="cursor btn left-btn" aria-label="上一项" @click="swiperTo(-1)">
+              <i class="icon icon-left-open-outline" aria-hidden="true"></i>
             </button>
-            <button class="cursor btn right-btn" @click="swiperTo(1)">
-              <i class="icon icon-right-open-outline"></i>
+            <button type="button" class="cursor btn right-btn" aria-label="下一项" @click="swiperTo(1)">
+              <i class="icon icon-right-open-outline" aria-hidden="true"></i>
             </button>
             <div class="like">
               <p>
@@ -42,7 +56,14 @@
             </div>
           </div>
           <div class="footer">
-            <div class="cursor" :data-title="likeBtnText" @click="likeSite"></div>
+            <button
+              type="button"
+              class="like-btn cursor"
+              :aria-pressed="isLikeSite"
+              @click="likeSite"
+            >
+              <span>{{ likeBtnText }}</span>
+            </button>
           </div>
         </div>
         <div class="long-line">
@@ -51,8 +72,23 @@
         </div>
       </div>
     </div>
-    <div v-if="!!zoomSrc" class="zoom" @click="setZoomSrc()">
-      <img class="cursor" :src="zoomSrc" alt />
+    <div
+      v-if="!!zoomSrc"
+      class="zoom"
+      role="dialog"
+      aria-modal="true"
+      aria-label="二维码放大预览"
+      @click="setZoomSrc()"
+    >
+      <button
+        type="button"
+        class="zoom-close cursor"
+        aria-label="关闭放大预览"
+        @click.stop="setZoomSrc()"
+      >
+        <i class="icon icon-cancel-outline" aria-hidden="true"></i>
+      </button>
+      <img class="cursor" :src="zoomSrc" alt="放大二维码" @click.stop="setZoomSrc()" />
     </div>
   </div>
 </template>
@@ -63,7 +99,7 @@
  * Vue2 Options API → Vue3 <script setup>，模板结构与 DOM 嵌套原样保留
  * 点赞、面板翻页与二维码保留；背景统一由 Layout 在完整打开时选择，面板不再改写全局背景。
  */
-import { ref, computed } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import Theme from './Theme.vue'
 import Qrcode from './Qrcode.vue'
 import { store, setShowPanel } from '../store'
@@ -71,11 +107,12 @@ import { localRead, localSave } from '../utils'
 import './Panel.css'
 
 const likeTimes = ref(0)
-const isLikeSite = ref(localRead('isLikeSite', false))
+const isLikeSite = ref(Boolean(localRead('isLikeSite', false)))
 const currentInx = ref(1)
 const lockSwiper = ref(false)
 const zoomSrc = ref('')
 const swiper = ref(null)
+let savedBodyOverflow = ''
 
 const showPanel = computed(() => store.showPanel)
 const panelTitle = computed(() => {
@@ -90,6 +127,38 @@ const likeBtnText = computed(() => (isLikeSite.value ? "谢谢点赞 (●'◡'�
 const savedLike = Number(localRead('likeTimes', 0))
 likeTimes.value = savedLike || 1
 
+// 面板打开期间接管 Escape 键：放大预览存在时先关闭预览，否则关闭整个面板。
+function handleKeydown(event) {
+  if (event.key !== 'Escape') return
+  if (zoomSrc.value) {
+    setZoomSrc('')
+    return
+  }
+  hidePanel()
+}
+
+// 面板展开阶段锁定底层页面滚动，避免手机在遮罩或内容区滑动时穿透滚动正文；关闭/卸载后恢复原值。
+function setScrollLock(locked) {
+  if (typeof document === 'undefined') return
+  if (locked) {
+    savedBodyOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKeydown)
+  } else {
+    document.body.style.overflow = savedBodyOverflow
+    window.removeEventListener('keydown', handleKeydown)
+  }
+}
+
+watch(showPanel, (open) => {
+  setScrollLock(open)
+  if (!open) zoomSrc.value = ''
+})
+
+onBeforeUnmount(() => {
+  if (showPanel.value) setScrollLock(false)
+})
+
 // 点赞
 const likeSite = () => {
   if (isLikeSite.value) return
@@ -101,6 +170,7 @@ const likeSite = () => {
 
 // 关闭面板
 const hidePanel = () => {
+  zoomSrc.value = ''
   setShowPanel(false)
   setTimeout(() => {
     currentInx.value = 1

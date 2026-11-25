@@ -24,14 +24,14 @@
 #category .category-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
 #category .category-label small, #category .category-summary { color: var(--text-muted); font-size: var(--font-size-small); }
 #category .category-summary { display: block; margin-top: 4px; }
-#category .clean { padding-block: 4px; color: var(--text-muted); }
-#category .clean-btn { margin-left: 12px; padding: 6px 10px; border-radius: 4px; background: var(--accent-soft); color: var(--link-color); font: inherit; }
-/* 仅在分类结果中把共用 ArchiveCard 压成文字行，标签页继续使用原样式。 */
+#category .clean { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 4px; color: var(--text-muted); }
+#category .clean-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 6px 12px; max-width: 100%; overflow-wrap: anywhere; border-radius: 4px; background: var(--accent-soft); color: var(--link-color); font: inherit; }
+/* 仅在分类结果中把共用 ArchiveCard 压成文字行，并清除移动端继承的最小高度，标签页继续使用原样式。 */
 #category .archive ul { display: block; padding: 8px 0 0; }
 #category .archive .content > li { margin: 0; border: 0; border-bottom: 1px solid var(--surface-border); border-radius: 0; background: transparent; box-shadow: none; transform: none; transition: background-color 140ms ease-out; }
 #category .archive ul li > a { display: block; padding: 12px; }
 #category .archive ul li h3 { padding: 0; margin-bottom: 6px; }
-#category .archive ul li .post-meta { padding: 0; border: 0; }
+#category .archive ul li .post-meta { padding: 0; border: 0; height: auto; min-height: 0; max-width: 100%; overflow: visible; }
 #category .archive ul li:focus-within { background: var(--bg-white); }
 @media (hover: hover) and (pointer: fine) {
   #category .filter-option:hover, #category .archive ul li:hover { background: var(--bg-white); box-shadow: none; transform: none; }
@@ -54,7 +54,9 @@
     display: flex;
     gap: 8px;
     max-height: none;
+    padding-bottom: 4px;
     overflow: auto hidden;
+    -webkit-overflow-scrolling: touch;
   }
   #category .category-options li {
     flex: 0 0 auto;
@@ -62,7 +64,8 @@
     border: 1px solid var(--surface-border);
     border-radius: 6px;
   }
-  #category .filter-option { padding: 6px 10px; border-radius: inherit; }
+  #category .filter-option { padding: 8px 12px; border-radius: inherit; }
+  #category .clean-btn { min-height: 44px; padding: 8px 14px; }
   #category .category-label { gap: 4px 8px; }
   #category .category-summary { display: none; }
 }

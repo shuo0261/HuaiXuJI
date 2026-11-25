@@ -1,9 +1,9 @@
 <template>
   <div id="tag">
     <Transition name="fade-transform" mode="out-in">
-      <div class="page" v-if="tag.length">
+      <div class="page">
         <Quote :quote="config.tagOpts.qoute" />
-        <Transition name="fade-transform" mode="out-in">
+        <Transition v-if="tag.length" name="fade-transform" mode="out-in">
           <div v-if="posts.length">
             <div class="clean">
               <span>Tag:</span>
@@ -20,7 +20,17 @@
               @handlePage="filterPosts"
             />
           </div>
-          <Loading v-else-if="label" />
+          <Loading v-else-if="label && loading" />
+          <div v-else-if="label">
+            <div class="clean">
+              <span>Tag:</span>
+              <button type="button" class="clean-btn cursor" aria-label="清除标签筛选" @click="reset">
+                {{ label.name }}
+                <i class="icon icon-cancel-outline"></i>
+              </button>
+            </div>
+            <p class="empty-state">该标签下暂无文章。</p>
+          </div>
           <ul v-else class="content">
             <li v-for="item in visibleTags" :key="item.id">
               <!-- 标签列表直接用原生按钮调用既有筛选逻辑，键盘与鼠标共用 click，不另写按键事件。 -->
@@ -28,8 +38,9 @@
             </li>
           </ul>
         </Transition>
+        <!-- 本地标签为同步读取；无标签数据时展示空状态，不永久显示 Loading。 -->
+        <p v-else class="empty-state">暂无标签。</p>
       </div>
-      <Loading v-else />
     </Transition>
   </div>
 </template>

@@ -1,28 +1,30 @@
 /* Panel 样式，移植自 aurora-master/src/components/Panel/index.scss（SCSS → CSS） */
+/* 面板使用 100dvh 适配移动端动态地址栏，并在矮屏/横屏下支持纵向滚动，避免标题与点赞键被裁切。 */
 #panel {
   position: fixed;
-  top: 0px;
-  left: 0px;
+  inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   z-index: var(--zindex-4);
-  overflow: hidden;
-}
-
-#panel .mask,
-#panel .container {
-  position: absolute;
-  top: 0px;
-  left: 0px;
-  width: 100vw;
-  height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 #panel .mask {
-  background-color: var(--bg-white);
+  position: fixed;
+  inset: 0;
+  /* 适度加深半透明暖暗遮罩，在浅纸纹底或随机风景背景上清晰区分模态层级。 */
+  background-color: rgba(45, 38, 34, 0.36);
+  backdrop-filter: blur(2px);
 }
 
 #panel .container {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
   pointer-events: none;
   perspective: 600px;
   transform: translateY(-100%);
@@ -35,8 +37,14 @@
 }
 
 #panel .wrapper {
-  width: 100vw;
-  height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 0 44px;
   will-change: transform;
   animation: 3s ease-out 0s 1 normal forwards running dropWave;
 }
@@ -91,16 +99,14 @@
 
 #panel .main {
   pointer-events: all;
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  position: relative;
   width: 600px;
   text-align: center;
   border-radius: 12px;
   box-shadow: var(--bg-dark-dim) 0px 0px 20px;
-  transform: translate(-50%, -50%);
 }
 #panel .main .header {
+  position: relative;
   width: 100%;
   height: 50px;
   box-sizing: border-box;
@@ -110,7 +116,7 @@
 }
 #panel .main .header .inner {
   margin: 0px auto;
-  width: 85%;
+  width: calc(100% - 96px);
   font-size: 20px;
   line-height: 50px;
   color: var(--panel-color);
@@ -118,6 +124,24 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
+}
+#panel .main .header .close-btn {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--panel-color);
+  font-size: 20px;
+  transform: translateY(-50%);
+  transition: background-color 0.2s ease-out;
+}
+#panel .main .header .close-btn:hover {
+  background-color: var(--accent-soft);
 }
 
 #panel .main .body {
@@ -223,16 +247,16 @@
   border-top: 1px solid var(--panel-color);
   background-color: var(--panel-bg-color);
 }
-#panel .main .footer div {
+#panel .main .footer .like-btn {
   position: absolute;
   bottom: 0px;
   left: 50%;
   width: 200px;
   height: 50px;
   font-size: var(--font-size-large);
-  color: var(--whitesmoke);
+  color: white;
   line-height: 48px;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
   overflow: hidden;
   border-style: none;
   border-radius: 30px;
@@ -241,14 +265,17 @@
   transform: translate(-50%, 50%);
   transition: all 0.5s cubic-bezier(0.86, -0.02, 0.08, 1.02) 0s;
 }
-#panel .main .footer div:hover {
+#panel .main .footer .like-btn > span {
+  position: relative;
+  z-index: 1;
+}
+#panel .main .footer .like-btn:hover {
   box-shadow: var(--purple) 0px 0px 10px;
 }
-#panel .main .footer div:hover::before {
+#panel .main .footer .like-btn:hover::before {
   transform: translateX(0px);
 }
-#panel .main .footer div::before,
-#panel .main .footer div::after {
+#panel .main .footer .like-btn::before {
   content: '';
   display: block;
   position: absolute;
@@ -257,16 +284,9 @@
   width: 100%;
   height: 100%;
   border-radius: 30px;
-}
-#panel .main .footer div::before {
   background-color: var(--purple-deep);
   transform: translateX(-100%);
   transition: all 0.5s cubic-bezier(0.86, -0.02, 0.08, 1.02) 0s;
-}
-#panel .main .footer div::after {
-  content: attr(data-title);
-  color: white;
-  letter-spacing: 1px;
 }
 
 #panel .zoom {
@@ -274,27 +294,52 @@
   justify-content: center;
   align-items: center;
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100vw;
   height: 100vh;
-  background-color: var(--bg-white-dim);
+  height: 100dvh;
+  z-index: 2;
+  background-color: rgba(45, 38, 34, 0.48);
+  backdrop-filter: blur(2px);
 }
+#panel .zoom .zoom-close {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--surface-border);
+  border-radius: 50%;
+  background: var(--paper-color);
+  color: var(--heading-color);
+  font-size: 20px;
+}
+/* 全局约束放大二维码在视口宽高之内，横屏手机宽度 > 767px 时也不会纵向溢出。 */
 #panel .zoom img {
-  width: 400px;
-  height: 400px;
+  width: min(400px, calc(100vw - 24px), calc(100dvh - 24px));
+  height: auto;
+  max-height: calc(100dvh - 24px);
   border-radius: 3px;
   border: 10px solid var(--bg-white-dim);
   box-shadow: var(--bg-dark-deep) 0px 0px 10px;
   animation: zoomIn 0.3s ease-out 0s forwards;
 }
 
+@media (max-height: 460px) {
+  /* 手机横屏等矮视口隐藏顶部装饰挂绳并靠上排布，配合 #panel 纵向滚动保证上下控件都可触达。 */
+  #panel :is(.short-line, .long-line) { display: none; }
+  #panel .wrapper { align-items: flex-start; padding: 16px 0 40px; }
+}
+
 @media (max-width: 767px) {
-  /* 为两侧翻页按钮保留边距，放大图也限制在手机视口内。 */
+  /* 手机端面板留出边缘缓冲，翻页键保持 44px 触控热区并内收至卡片边界，防止贴近屏边误触返回或关闭。 */
   #app #panel .main,
-  #panel :is(.short-line, .long-line) { width: calc(100% - 40px); }
+  #panel :is(.short-line, .long-line) { width: calc(100% - 32px); }
   #panel .main .body .btn,
-  #panel .main .body .btn::before { width: 36px; height: 36px; }
-  #panel .main .body .btn i { font-size: 20px; }
-  #panel .zoom img { width: min(400px, calc(100vw - 24px), calc(100dvh - 24px)); height: auto; }
+  #panel .main .body .btn::before { width: 44px; height: 44px; }
+  #panel .main .body .btn i { font-size: 22px; }
+  #panel .main .body .left-btn { left: -6px; transform: translateY(-50%); }
+  #panel .main .body .right-btn { right: -6px; transform: translateY(-50%); }
 }

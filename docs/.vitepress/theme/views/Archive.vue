@@ -1,8 +1,8 @@
 <template>
   <div id="archive">
-    <div class="page" v-if="years.length">
+    <div class="page">
       <Quote :quote="config.archiveOpts.qoute" />
-      <div class="archive-tree">
+      <div class="archive-tree" v-if="years.length">
         <section v-for="year in years" :key="year.year" :aria-label="year.year + '年归档'">
           <h2>{{ year.year }} 年 <span>共 {{ year.count }} 篇</span></h2>
           <!-- 原生折叠支持 Enter/Space；SSR 即展开最新月份，无挂载后重新收起造成的位移。 -->
@@ -17,13 +17,13 @@
           </details>
         </section>
       </div>
+      <!-- 归档数据源为本地同步读取；无文章时展示明确空状态，不误显 Loading。 -->
+      <p v-else class="empty-state">暂无归档文章。</p>
     </div>
-    <Loading v-else />
   </div>
 </template>
 
 <script setup>
-import Loading from '../components/Loading.vue'
 import Quote from '../components/Quote.vue'
 import RouterLink from '../components/RouterLink.vue'
 import config from '../config'

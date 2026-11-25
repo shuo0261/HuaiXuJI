@@ -83,16 +83,18 @@ const handlePage = (type) => {
 }
 @media screen and (min-width: 768px) {
   .archive ul {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media screen and (max-width: 767px) {
+  /* 窄屏单列网格使用 minmax(0, 1fr) 配合 li min-width: 0，防止长标题或长标签撑破卡片。 */
   .archive ul {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .archive ul li {
   list-style: none;
+  min-width: 0;
   margin: 0 auto 16px;
   width: 100%;
   border-top-width: 2px;
@@ -120,12 +122,6 @@ const handlePage = (type) => {
   height: 50px;
   border-top: 1px solid var(--bg-dark);
   word-break: keep-all;
-}
-@media screen and (max-width: 767px) {
-  .archive ul li .post-meta {
-    max-width: 94vw;
-    overflow: auto;
-  }
 }
 .archive ul li .post-meta > span {
   display: flex;
