@@ -177,11 +177,13 @@
 /* ============================================================
  * 3. Fontello 图标字体（assets/font/fontello.scss）
  * ============================================================ */
+/* 仅在文章标题与关于页等少量装饰场景触发 Fontello；补充 font-display: swap 避免弱网空白闪烁。 */
 @font-face {
   font-family: 'Fontello';
   src: url('./assets/fontello.woff2') format('woff2');
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
 
 [class^='icon-']:before,

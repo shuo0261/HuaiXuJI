@@ -3,7 +3,7 @@
     <!-- 返回按钮的轨道与正文、评论共用文章页容器，吸附范围延续到评论结束。 -->
     <div v-if="post" class="post-back-track">
       <button type="button" class="post-back cursor" aria-label="返回上一页" @click="goBack">
-        <i class="icon icon-left-open-outline" aria-hidden="true"></i>
+        <UiIcon name="left-open-outline" class="icon" />
       </button>
     </div>
     <Transition name="fade-transform" mode="out-in">
@@ -18,7 +18,7 @@
             </div>
             <div class="post-meta">
               <span>
-                <i class="icon icon-calendar"></i>
+                <UiIcon name="calendar" class="icon" />
                 {{ post.created_at }}
               </span>
               <!-- 详情页只展示显式、有效的更新时间；不从文件修改时间推测，也不替换发布日期。 -->
@@ -26,14 +26,14 @@
                 最后更新：<time :datetime="post.updated_at">{{ post.updated_at }}</time>
               </span>
               <span>
-                <i class="icon icon-bookmark-empty"></i>
+                <UiIcon name="bookmark-empty" class="icon" />
                 {{ post.milestone ? post.milestone.title : '未分类' }}
               </span>
               <span>
-                <i class="icon icon-tag"></i>
+                <UiIcon name="tag" class="icon" />
                 <span v-for="label in post.labels" :key="label.id">{{ label.name }}</span>
               </span>
-              <span v-if="articleViewsEnabled" class="post-views"><i class="icon icon-fire" aria-hidden="true"></i>热度 {{ views ?? '—' }}</span>
+              <span v-if="articleViewsEnabled" class="post-views"><UiIcon name="fire" class="icon icon-fire" />热度 {{ views ?? '—' }}</span>
             </div>
           </div>
         </div>
@@ -71,14 +71,17 @@
  */
 import { ref, computed, inject, defineAsyncComponent } from 'vue'
 import config from '../config.js'
+// 评论与 Canvas 分享卡片均非首屏关键路径，随文章页按需异步加载。
 const ArtalkComment = defineAsyncComponent(() => import('../components/ArtalkComment.vue'))
+const PostShare = defineAsyncComponent(() => import('../components/PostShare.vue'))
 import { useRoute, useRouter, withBase } from 'vitepress'
+import postBodies from 'virtual:post-bodies'
 import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Cover from '../components/Cover.vue'
 import ArticleToc from '../components/ArticleToc.vue'
-import PostShare from '../components/PostShare.vue'
 import RouterLink from '../components/RouterLink.vue'
+import UiIcon from '../components/UiIcon.vue'
 import { articleHeadings } from '../article-headings.js'
 import { articlePageKey, articleViewsEnabled, useArticleView } from '../article-views.js'
 import { queryPost, queryPosts, queryArchivesCount } from '../posts'
@@ -131,10 +134,10 @@ const adjacentPosts = computed(() => {
   return { previous: posts[index + 1] || null, next: posts[index - 1] || null }
 })
 
-// 获取文章详情（原 created）
+// 获取文章详情：索引来自轻量 virtual:posts-index，正文仅在文章视图按需取自 virtual:post-bodies。
 progressStart()
 const found = queryPost(postNumber.value)
-post.value = found || ''
+post.value = found ? { ...found, body: postBodies[found.number] || '' } : ''
 progressFinish()
 </script>
 

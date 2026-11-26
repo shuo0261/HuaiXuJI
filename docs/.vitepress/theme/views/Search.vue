@@ -55,15 +55,15 @@
                 <p v-if="post.description" class="result-desc">{{ post.description }}</p>
                 <div class="result-meta">
                   <span>
-                    <i class="icon icon-calendar" aria-hidden="true"></i>
+                    <UiIcon name="calendar" class="icon" />
                     <time :datetime="post.created_at">{{ post.created_at }}</time>
                   </span>
                   <span v-if="post.milestone">
-                    <i class="icon icon-bookmark-empty" aria-hidden="true"></i>
+                    <UiIcon name="bookmark-empty" class="icon" />
                     {{ post.milestone.title }}
                   </span>
                   <span v-if="post.labels.length" class="result-tags">
-                    <i class="icon icon-tag" aria-hidden="true"></i>
+                    <UiIcon name="tag" class="icon" />
                     <span>{{ post.labels.map((item) => item.name).join(' / ') }}</span>
                   </span>
                 </div>
@@ -89,6 +89,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import Quote from '../components/Quote.vue'
 import RouterLink from '../components/RouterLink.vue'
+import UiIcon from '../components/UiIcon.vue'
 import { queryArchivesCount, queryCategory, queryPosts, queryTag } from '../posts'
 import { searchPosts } from '../post-search.js'
 import './Search.css'

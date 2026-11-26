@@ -26,16 +26,17 @@
               <RouterLink :to="{ name: 'post', params: { number: post.number } }">{{ post.title }}</RouterLink>
             </h2>
             <div class="post-body">
-              <MarkDown :content="post.description" />
+              <!-- 摘要由构建期 posts-plugin 预渲染，首页无需加载客户端 markdown-it。 -->
+              <div class="markdown" v-html="post.descriptionHtml"></div>
             </div>
-            <!-- 首页元信息保持“日期 · 分类 · 标签”清爽三段式，不在列表堆砌热度计数干扰阅读节奏。 -->
+            <!-- 首页元信息保持“日期 · 分类 · 标签”清爽三段式，内联 SVG 图标避免首屏额外请求 Fontello 字体。 -->
             <div class="post-meta">
               <span>
-                <i class="icon icon-calendar" aria-hidden="true"></i>
+                <UiIcon name="calendar" class="icon" />
                 <time :datetime="post.created_at">{{ post.created_at }}</time>
               </span>
               <span>
-                <i class="icon icon-bookmark-empty" aria-hidden="true"></i>
+                <UiIcon name="bookmark-empty" class="icon" />
                 <RouterLink
                   v-if="post.milestone"
                   :to="`/category.html?category=${encodeURIComponent(post.milestone.title)}`"
@@ -43,7 +44,7 @@
                 <template v-else>未分类</template>
               </span>
               <span v-if="post.labels.length">
-                <i class="icon icon-tag" aria-hidden="true"></i>
+                <UiIcon name="tag" class="icon" />
                 <RouterLink
                   v-for="label in post.labels.slice(0, 2)"
                   :key="label.id"
@@ -73,10 +74,10 @@
  * 分页、日期倒序及分类/标签直达筛选均复用现有 posts.js 索引与 RouterLink 能力。
  */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import MarkDown from '../components/MarkDown.vue'
 import Loading from '../components/Loading.vue'
 import Pagination from '../components/Pagination.vue'
 import RouterLink from '../components/RouterLink.vue'
+import UiIcon from '../components/UiIcon.vue'
 import { store, setTotalCount } from '../store'
 import { queryPosts, queryArchivesCount } from '../posts'
 import './Home.css'

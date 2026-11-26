@@ -33,23 +33,7 @@
         :aria-current="isActiveMenu(menu.path) ? 'page' : undefined"
         @click="closeMenu(true)"
       >
-        <svg
-          v-if="menu.icon === 'search'"
-          class="nav-svg-icon"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <i v-else :class="['icon', `icon-${menu.icon}`]" aria-hidden="true" />
+        <UiIcon :name="menu.icon" class="icon nav-svg-icon" />
         {{ menu.title }}
       </RouterLink>
     </nav>
@@ -113,6 +97,7 @@ import { useRoute, withBase } from 'vitepress'
 import config from '../config'
 import { store, setShowPanel } from '../store'
 import RouterLink from './RouterLink.vue'
+import UiIcon from './UiIcon.vue'
 import './Header.css'
 
 const route = useRoute()

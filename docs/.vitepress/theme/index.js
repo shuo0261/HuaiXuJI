@@ -1,9 +1,8 @@
 /**
  * VitePress 主题入口（对应 aurora-master/src/main.js 的组装职责）
- * 全局样式、字体、布局、进度条均在此装配
+ * 文章解析已前移至构建期虚拟模块，客户端不再挂载 Buffer 垫片（node-shims）。
  */
 import Layout from './Layout.vue'
-import './node-shims.js'
 import './custom.css'
 
 export default {

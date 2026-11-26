@@ -6,16 +6,16 @@
           <h3>{{ post.title }}</h3>
           <div class="post-meta">
             <span>
-              <i class="icon icon-calendar"></i>
+              <UiIcon name="calendar" class="icon" />
               {{ post.created_at }}
             </span>
-            <span v-if="articleViewsEnabled" class="post-views"><i class="icon icon-fire" aria-hidden="true"></i>热度 {{ viewCounts[articlePageKey(post)] ?? '—' }}</span>
+            <span v-if="articleViewsEnabled" class="post-views"><UiIcon name="fire" class="icon icon-fire" />热度 {{ viewCounts[articlePageKey(post)] ?? '—' }}</span>
             <span>
-              <i class="icon icon-bookmark-empty"></i>
+              <UiIcon name="bookmark-empty" class="icon" />
               {{ post.milestone ? post.milestone.title : '未分类' }}
             </span>
             <span>
-              <i class="icon icon-tag"></i>
+              <UiIcon name="tag" class="icon" />
               <span v-for="label in post.labels.slice(0, 2)" :key="label.id">{{ label.name }}</span>
             </span>
           </div>
@@ -41,6 +41,7 @@
 import { ref } from 'vue'
 import Pagination from './Pagination.vue'
 import RouterLink from './RouterLink.vue'
+import UiIcon from './UiIcon.vue'
 import config from '../config'
 import { shuffle } from '../utils'
 import { articlePageKey, articleViewsEnabled, useArticleViewCounts } from '../article-views.js'
