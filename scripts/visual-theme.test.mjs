@@ -37,13 +37,13 @@ test('背景层在暖米纸纹之上支持小/中/大屏三档水印适配，并
   )
   assert.match(
     allCss,
-    /@media\s*\(min-width:\s*1200px\)\{[^@]*#bg\.has-art\.is-portrait:before\{[^}]*--bg-portrait-wide-inset:\s*clamp\(0px,\s*calc\(\(100vw - 1492px\)\s*\*\s*0?\.36\)\s*,\s*360px\)[^}]*right:calc\(var\(--bg-portrait-right,[^}]*\+ var\(--bg-portrait-wide-inset\)\)[^}]*opacity:0?\.21[^}]*\}[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.21\}/
+    /@media\s*\(min-width:\s*1200px\)\{[^@]*#bg\.has-art\.is-portrait:before\{[^}]*--bg-portrait-wide-inset:\s*clamp\(0px,\s*calc\(\(100vw - 1440px\)\s*\*\s*0?\.44\)\s*,\s*460px\)[^}]*right:calc\(var\(--bg-portrait-right,[^}]*\+ var\(--bg-portrait-wide-inset\)\)[^}]*opacity:0?\.21[^}]*mask-image:linear-gradient\(to left,rgba\(0,0,0,\.86\) 0%,rgba\(0,0,0,\.98\) 6%,rgba\(0,0,0,\.98\) 60%[^}]*\}[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.21\}/
   )
   // 1600px 以上文章页沿用 --bg-portrait-wide-inset 内收站位、原体量与 0.21 透明度，避免被通用 .is-post-view 压小或贴边空旷，
   // 仅以温和上限（44vw/700px、84vh）和提前左侧柔边克制避让右侧目录。
   assert.match(
     allCss,
-    /@media\s*\(min-width:\s*1600px\)\{[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{[^}]*width:var\(--bg-portrait-width,\s*min\(44vw,\s*680px\)\)[^}]*right:calc\(var\(--bg-portrait-right,[^}]*\+ var\(--bg-portrait-wide-inset\)\)[^}]*bottom:var\(--bg-portrait-bottom,[^}]*max-width:min\(44vw,\s*700px\)[^}]*max-height:min\(84vh,\s*calc\(100vh - 48px\)\)[^}]*opacity:0?\.21[^}]*mask-image:linear-gradient\(to left,rgba\(0,0,0,\.88\) 0%,rgba\(0,0,0,\.96\) 5%,rgba\(0,0,0,\.96\) 54%/
+    /@media\s*\(min-width:\s*1600px\)\{[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{[^}]*width:var\(--bg-portrait-width,\s*min\(44vw,\s*680px\)\)[^}]*right:calc\(var\(--bg-portrait-right,[^}]*\+ var\(--bg-portrait-wide-inset\)\)[^}]*bottom:var\(--bg-portrait-bottom,[^}]*max-width:min\(44vw,\s*700px\)[^}]*max-height:min\(84vh,\s*calc\(100vh - 48px\)\)[^}]*opacity:0?\.21[^}]*mask-image:linear-gradient\(to left,rgba\(0,0,0,\.86\) 0%,rgba\(0,0,0,\.96\) 6%,rgba\(0,0,0,\.96\) 50%/
   )
   assert.match(allCss, /#bg:after\{[^}]*repeating-linear-gradient/)
 })

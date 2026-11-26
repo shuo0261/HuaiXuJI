@@ -521,22 +521,22 @@ button {
   }
 }
 @media (min-width: 1200px) {
-  /* 大屏（>=1200px）桌面档：以 ~1492px 协调构图为基准，超宽屏按 (100vw - 1492px) 平滑内收右侧边距，
-     避免立绘死贴最右边缘导致中间留白空旷；同时右侧微柔边保证内收后不显硬边接缝。 */
+  /* 大屏（>=1200px）桌面档：从 1440px 起按 (100vw - 1440px) * 0.44 平滑向左内收，
+     让立绘紧贴居中版心与目录外缘，消除宽屏中间空旷感；微柔左右边缘确保贴近内容时不遮字且无硬边接缝。 */
   #bg.has-art::before {
     width: min(50vw, 720px);
     opacity: 0.13;
   }
   #bg.has-art.is-portrait::before {
-    --bg-portrait-wide-inset: clamp(0px, calc((100vw - 1492px) * 0.36), 360px);
-    right: calc(var(--bg-portrait-right, clamp(20px, 3.4vw, 64px)) + var(--bg-portrait-wide-inset));
+    --bg-portrait-wide-inset: clamp(0px, calc((100vw - 1440px) * 0.44), 460px);
+    right: calc(var(--bg-portrait-right, clamp(28px, 4.4vw, 84px)) + var(--bg-portrait-wide-inset));
     max-width: none;
     max-height: calc(100vh - 48px);
     opacity: 0.21;
-    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.98) 5%, rgba(0, 0, 0, 0.98) 64%, rgba(0, 0, 0, 0.56) 86%, transparent 100%),
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 60%, rgba(0, 0, 0, 0.5) 84%, transparent 100%),
       linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.98) 5%, rgba(0, 0, 0, 0.98) 64%, rgba(0, 0, 0, 0.56) 86%, transparent 100%),
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 60%, rgba(0, 0, 0, 0.5) 84%, transparent 100%),
       linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     mask-composite: intersect;
   }
@@ -551,22 +551,22 @@ button {
 @media (min-width: 1600px) {
   /* 1600px 以上文章页右侧展示 ArticleToc 桌面目录：
      普通场景画卷收窄并收轻；立绘沿用同一 --bg-portrait-wide-inset 内收站位、体量与 0.21 透明度，
-     避免被上方通用 .is-post-view 窄宽规则压小，仅对极宽横图温和限幅并稍提前柔化左侧边缘避让目录。 */
+     避免被上方通用 .is-post-view 窄宽规则压小，仅对极宽横图温和限幅并柔化左侧边缘避让目录。 */
   #bg.has-art.is-post-view::before {
     width: min(34vw, 480px);
     opacity: 0.04;
   }
   #bg.has-art.is-portrait.is-post-view::before {
     width: var(--bg-portrait-width, min(44vw, 680px));
-    right: calc(var(--bg-portrait-right, clamp(20px, 3.4vw, 64px)) + var(--bg-portrait-wide-inset));
+    right: calc(var(--bg-portrait-right, clamp(28px, 4.4vw, 84px)) + var(--bg-portrait-wide-inset));
     bottom: var(--bg-portrait-bottom, clamp(14px, 2.8vh, 34px));
     max-width: min(44vw, 700px);
     max-height: min(84vh, calc(100vh - 48px));
     opacity: 0.21;
-    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.96) 5%, rgba(0, 0, 0, 0.96) 54%, rgba(0, 0, 0, 0.48) 78%, transparent 100%),
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.96) 6%, rgba(0, 0, 0, 0.96) 50%, rgba(0, 0, 0, 0.44) 76%, transparent 100%),
       linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.96) 5%, rgba(0, 0, 0, 0.96) 54%, rgba(0, 0, 0, 0.48) 78%, transparent 100%),
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.96) 6%, rgba(0, 0, 0, 0.96) 50%, rgba(0, 0, 0, 0.44) 76%, transparent 100%),
       linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     mask-composite: intersect;
   }
