@@ -18,7 +18,7 @@ import {
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const fontDir = path.join(root, 'docs/public/fonts/maple-mono-nf-cn')
 const mapleCssPath = path.join(root, 'docs/.vitepress/theme/assets/maple-mono-nf-cn.css')
-const mapleExtCssPath = path.join(root, 'docs/.vitepress/theme/assets/maple-mono-nf-cn-extended.css')
+const mapleExtCssPath = path.join(fontDir, 'maple-mono-nf-cn-extended.css')
 
 function countRangeCodepoints(rangeText) {
   const set = new Set()
@@ -139,16 +139,47 @@ test('扩展汉字与 Nerd Font 声明已剥离至延迟样式文件，支持幂
     assert.ok(fs.existsSync(path.join(fontDir, fileMatch[1])), `扩展字体文件缺失：${fileMatch[1]}`)
   }
 
-  // 验证生产构建：首屏 style.css 不再携带扩展字体声明，且独立延迟 CSS 已输出到 dist/assets/。
-  const assetsDir = path.join(root, 'docs/.vitepress/dist/assets')
-  const assetFiles = fs.readdirSync(assetsDir)
-  const mainStyleFile = assetFiles.find((f) => f.startsWith('style.') && f.endsWith('.css'))
-  const extStyleFile = assetFiles.find((f) => f.startsWith('maple-mono-nf-cn-extended.') && f.endsWith('.css'))
-  assert.ok(mainStyleFile, '应产出首屏 style.css')
-  assert.ok(extStyleFile, '应独立产出延迟加载的 maple-mono-nf-cn-extended.*.css')
+  // 验证生产构建：
+  // 1) dist/assets/ 中仅存在一份主样式 style.*.css（避免 VitePress 1.6.x 误选第二份 CSS 导致整站漏引主样式）；
+  // 2) 独立延迟扩展样式原样输出在 dist/fonts/maple-mono-nf-cn/maple-mono-nf-cn-extended.css；
+  // 3) dist/ 下所有 HTML 均正确引用该 style.*.css，且首屏 HTML 不预加载扩展字体样式。
+  const distDir = path.join(root, 'docs/.vitepress/dist')
+  const assetsDir = path.join(distDir, 'assets')
+  const assetCssFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.css'))
+  assert.equal(assetCssFiles.length, 1, `dist/assets/ 应只包含 1 份主样式 CSS，实际：${assetCssFiles.join(', ')}`)
+  const mainStyleFile = assetCssFiles[0]
+  assert.match(mainStyleFile, /^style\..+\.css$/, `唯一主样式应为 style.*.css，实际：${mainStyleFile}`)
+
+  const distExtCssPath = path.join(distDir, 'fonts/maple-mono-nf-cn/maple-mono-nf-cn-extended.css')
+  assert.ok(fs.existsSync(distExtCssPath), '应将延迟扩展字体样式输出到 dist/fonts/maple-mono-nf-cn/maple-mono-nf-cn-extended.css')
+
   const builtMainCss = fs.readFileSync(path.join(assetsDir, mainStyleFile), 'utf8')
   assert.doesNotMatch(builtMainCss, /-(?:nerd-symbols|cjk-extended-)/)
   assert.ok(builtMainCss.length < 180_000, `剥离后首屏 style.css 应小于 180 KB，当前 ${(builtMainCss.length / 1024).toFixed(1)} KB`)
+
+  const htmlFiles = []
+  function collectHtml(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name)
+      if (entry.isDirectory()) collectHtml(full)
+      else if (entry.name.endsWith('.html')) htmlFiles.push(full)
+    }
+  }
+  collectHtml(distDir)
+  assert.ok(htmlFiles.length > 0, 'dist/ 下应生成 HTML 页面')
+  for (const htmlFile of htmlFiles) {
+    const html = fs.readFileSync(htmlFile, 'utf8')
+    const rel = path.relative(distDir, htmlFile)
+    assert.ok(
+      html.includes(`href="/assets/${mainStyleFile}"`),
+      `${rel} 应引用主样式 /assets/${mainStyleFile}`
+    )
+    assert.equal(
+      html.includes('maple-mono-nf-cn-extended'),
+      false,
+      `${rel} 首屏 HTML 不应预加载扩展字体样式`
+    )
+  }
 
   // 验证幂等注入与 SSR 安全：无 DOM 时返回 null；重复调用仅向 head 追加一次 link。
   resetExtendedFontsState()

@@ -33,8 +33,10 @@
 import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import backgroundImages, { portraitImages, portraitMeta, backgroundMeta } from 'virtual:background-images'
-// Vite ?url 将扩展汉字与 Nerd Font 的 @font-face 拆成独立静态 CSS，不并入首屏阻塞 style.css。
-import extendedFontsUrl from './assets/maple-mono-nf-cn-extended.css?url'
+// 扩展汉字与 Nerd Font 样式放在 docs/public/fonts/ 下静态分发，而非 Vite `?url` 导入：
+// VitePress 1.6.x 渲染 HTML 时仅取 Rollup output 中第一个 `.css` 资产作为主样式；
+// 若用 `?url` 把扩展 CSS 打进 dist/assets/，会抢占主样式位导致整站 HTML 漏引 style.*.css（裸页）。
+const EXTENDED_FONTS_HREF = '/fonts/maple-mono-nf-cn/maple-mono-nf-cn-extended.css'
 import { scheduleExtendedFontsLoad } from './extended-fonts.js'
 import { computePortraitStyleVars, selectBackgroundForViewport } from './portrait-layout.js'
 import Header from './components/Header.vue'
@@ -139,7 +141,7 @@ onMounted(() => {
   updateMobileState()
   progressFinish()
   // 首屏完成挂载后再在浏览器空闲期非阻塞注入扩展汉字与 Nerd Font 字体声明，确保 SSR/水合一致且不重复加载。
-  cancelExtendedFonts = scheduleExtendedFontsLoad(extendedFontsUrl)
+  cancelExtendedFonts = scheduleExtendedFontsLoad(withBase(EXTENDED_FONTS_HREF))
   window.addEventListener('resize', handleResize)
 })
 

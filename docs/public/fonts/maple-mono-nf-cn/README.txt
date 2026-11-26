@@ -44,8 +44,8 @@ cjk-extended-han（单包范围）  294156–419176 301720–428944
 cjk-extended-nerd（单包范围）  91908–108116 91772–108064
 
 主题样式分为两份 CSS 管理：
-- assets/maple-mono-nf-cn.css（随首屏样式加载）：仅含 latin-symbols 与 cjk-common-core/02..05（12 段 @font-face），覆盖拉丁、标点与全部 6763 个 GB2312 常用汉字；
-- assets/maple-mono-nf-cn-extended.css（非阻塞延迟加载）：含 nerd-symbols、cjk-extended-script、cjk-extended-han-01..12 与 cjk-extended-nerd-01..04（36 段 @font-face），由 extended-fonts.js 在客户端空闲期通过独立 <link rel="stylesheet"> 注入，压缩首屏阻塞 CSS 体积的同时保持完整 33091 字库按需可用。
+- docs/.vitepress/theme/assets/maple-mono-nf-cn.css（随首屏样式加载）：仅含 latin-symbols 与 cjk-common-core/02..05（12 段 @font-face），覆盖拉丁、标点与全部 6763 个 GB2312 常用汉字；
+- docs/public/fonts/maple-mono-nf-cn/maple-mono-nf-cn-extended.css（静态目录非阻塞延迟加载）：含 nerd-symbols、cjk-extended-script、cjk-extended-han-01..12 与 cjk-extended-nerd-01..04（36 段 @font-face），由 extended-fonts.js 在客户端空闲期通过独立 <link rel="stylesheet"> 注入。放在 public/ 而非经 Vite `?url` 打包，避免 VitePress 1.6.x 误将第二个 Rollup CSS 资产当作主样式而漏引 style.*.css。
 分包不依赖当前文章内容，未来新增文章仍能使用原字库中的全部字符。
 字体文件由本站静态目录提供，未使用 local() 或运行时 CDN。
 常用的「。」「、」「「」「」」放在基础符号包，避免普通文章因标点触发约 4 MB 的扩展包。
