@@ -5,6 +5,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { buildPostsArtifacts } from '../docs/.vitepress/posts-plugin.js'
 import {
+  ensureExtendedFontsLoaded,
+  resetExtendedFontsState,
+} from '../docs/.vitepress/theme/extended-fonts.js'
+import {
   clearViewCountCache,
   PV_CACHE_TTL_MS,
   readCachedViewCounts,
@@ -14,6 +18,7 @@ import {
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const fontDir = path.join(root, 'docs/public/fonts/maple-mono-nf-cn')
 const mapleCssPath = path.join(root, 'docs/.vitepress/theme/assets/maple-mono-nf-cn.css')
+const mapleExtCssPath = path.join(root, 'docs/.vitepress/theme/assets/maple-mono-nf-cn-extended.css')
 
 function countRangeCodepoints(rangeText) {
   const set = new Set()
@@ -116,4 +121,66 @@ test('生产构建产物已完成首屏 JS 瘦身、关闭 prefetchLinks、内�
   assert.ok(themeJs.length < 150_000, `theme chunk 应显著瘦身，当前 ${(themeJs.length / 1024).toFixed(1)} KB`)
   assert.ok(chunkFiles.some((f) => f.startsWith('Post.') && f.endsWith('.js')), 'Post 视图应已独立拆包')
   assert.ok(chunkFiles.some((f) => f.startsWith('Panel.') && f.endsWith('.js')), 'Panel 弹窗应已独立拆包')
+})
+
+test('扩展汉字与 Nerd Font 声明已剥离至延迟样式文件，支持幂等注入且不进入首屏阻塞 CSS', () => {
+  const primaryCss = fs.readFileSync(mapleCssPath, 'utf8')
+  const extCss = fs.readFileSync(mapleExtCssPath, 'utf8')
+
+  // 首屏字体样式不含扩展汉字与 Nerd Font；独立扩展样式完整保留 36 段按需 @font-face 且全部声明 font-display: swap。
+  assert.doesNotMatch(primaryCss, /-(?:nerd-symbols|cjk-extended-)/)
+  const extFaces = extCss.match(/@font-face\s*\{[^}]*\}/g) || []
+  assert.equal(extFaces.length, 36, `扩展字体样式应包含 36 段 @font-face，实际 ${extFaces.length}`)
+  for (const face of extFaces) {
+    assert.match(face, /font-display:\s*swap/)
+    assert.match(face, /unicode-range:/)
+    const fileMatch = face.match(/\/fonts\/maple-mono-nf-cn\/([^?']+\.woff2)/)
+    assert.ok(fileMatch, '扩展字体声明应指向本地 woff2 分包')
+    assert.ok(fs.existsSync(path.join(fontDir, fileMatch[1])), `扩展字体文件缺失：${fileMatch[1]}`)
+  }
+
+  // 验证生产构建：首屏 style.css 不再携带扩展字体声明，且独立延迟 CSS 已输出到 dist/assets/。
+  const assetsDir = path.join(root, 'docs/.vitepress/dist/assets')
+  const assetFiles = fs.readdirSync(assetsDir)
+  const mainStyleFile = assetFiles.find((f) => f.startsWith('style.') && f.endsWith('.css'))
+  const extStyleFile = assetFiles.find((f) => f.startsWith('maple-mono-nf-cn-extended.') && f.endsWith('.css'))
+  assert.ok(mainStyleFile, '应产出首屏 style.css')
+  assert.ok(extStyleFile, '应独立产出延迟加载的 maple-mono-nf-cn-extended.*.css')
+  const builtMainCss = fs.readFileSync(path.join(assetsDir, mainStyleFile), 'utf8')
+  assert.doesNotMatch(builtMainCss, /-(?:nerd-symbols|cjk-extended-)/)
+  assert.ok(builtMainCss.length < 180_000, `剥离后首屏 style.css 应小于 180 KB，当前 ${(builtMainCss.length / 1024).toFixed(1)} KB`)
+
+  // 验证幂等注入与 SSR 安全：无 DOM 时返回 null；重复调用仅向 head 追加一次 link。
+  resetExtendedFontsState()
+  assert.equal(ensureExtendedFontsLoaded('/assets/ext.css', null), null)
+  const links = []
+  const mockDoc = {
+    createElement(tag) {
+      const attrs = new Map()
+      return {
+        tag,
+        rel: '',
+        href: '',
+        setAttribute(k, v) { attrs.set(k, v) },
+        getAttribute(k) { return k === 'href' ? this.href : attrs.get(k) },
+        hasAttribute(k) { return attrs.has(k) },
+      }
+    },
+    head: {
+      querySelector() {
+        return links.find((el) => el.hasAttribute('data-maple-extended-fonts')) || null
+      },
+      appendChild(el) {
+        links.push(el)
+        return el
+      },
+    },
+  }
+  const first = ensureExtendedFontsLoaded('/assets/ext.css', mockDoc)
+  const second = ensureExtendedFontsLoaded('/assets/ext.css', mockDoc)
+  assert.equal(links.length, 1)
+  assert.equal(first, second)
+  assert.equal(first.rel, 'stylesheet')
+  assert.equal(first.href, '/assets/ext.css')
+  resetExtendedFontsState()
 })

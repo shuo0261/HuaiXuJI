@@ -32,6 +32,9 @@
 import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import backgroundImages, { portraitImages } from 'virtual:background-images'
+// Vite ?url 将扩展汉字与 Nerd Font 的 @font-face 拆成独立静态 CSS，不并入首屏阻塞 style.css。
+import extendedFontsUrl from './assets/maple-mono-nf-cn-extended.css?url'
+import { scheduleExtendedFontsLoad } from './extended-fonts.js'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import ScrollTop from './components/ScrollTop.vue'
@@ -69,6 +72,7 @@ const hasBackgroundArt = ref(false)
 const isPortraitArt = ref(false)
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
+let cancelExtendedFonts = null
 
 // 视图分发（对应原 router.js 路由表）
 const currentView = computed(() => {
@@ -123,10 +127,13 @@ onMounted(() => {
   }
   updateMobileState()
   progressFinish()
+  // 首屏完成挂载后再在浏览器空闲期非阻塞注入扩展汉字与 Nerd Font 字体声明，确保 SSR/水合一致且不重复加载。
+  cancelExtendedFonts = scheduleExtendedFontsLoad(extendedFontsUrl)
   window.addEventListener('resize', handleResize)
 })
 
 onBeforeUnmount(() => {
+  cancelExtendedFonts?.()
   window.removeEventListener('resize', handleResize)
 })
 
