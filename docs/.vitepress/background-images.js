@@ -8,7 +8,8 @@ const supportedExtension = /\.(jpe?g|png|webp|avif)$/i
 
 /**
  * VitePress 配置在启动开发服务和生产构建时调用；只扫描图片池顶层的普通文件。
- * 清单只保存访问路径，超大图片只提示并跳过，绝不改写或压缩用户原图。
+ * 产出的虚拟模块供 Layout.vue 在桌面宽屏下渲染右侧淡雅半透明氛围层（#bg::before），
+ * 移动端与窄屏保持纯净纸纹不加载图片；清单只保存访问路径，超大图片只提示并跳过，绝不改写或压缩用户原图。
  */
 export function collectBackgroundPaths(directory = imagesDirectory, warn = console.warn) {
   if (!fs.existsSync(directory)) return []

@@ -27,6 +27,7 @@
   --purple-dim: #8f3e38;
   --purple-deep: #a8453d;
   --heading-color: #35404e;
+  --text-body-soft: #525861;
   --text-muted: #646b76;
   --card-radius: 8px;
   --surface-border: rgba(93, 83, 72, 0.15);
@@ -35,6 +36,8 @@
   --paper-grain: rgba(93, 83, 72, 0.012);
   --surface-reading: rgba(255, 253, 248, 0.94);
   --accent-soft: rgba(176, 76, 66, 0.08);
+  /* 首页文章流滑动指示块的温润暖灰底色，呼应纸面层次而不刺眼。 */
+  --post-hover-bg: rgba(93, 83, 72, 0.065);
   --brown: #795548;
 
   /* Text & Link */
@@ -419,17 +422,55 @@ button {
   left: 0;
   right: 0;
   bottom: 0;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
   background-color: var(--paper-color);
-  /* 保持纯米白纸纹底面：不透出全屏彩色插画干扰阅读，且避免首屏额外背景图请求。 */
-  background-image: none !important;
   /* 原 Aurora 中 #bg 位于 #app 之前的 body 直属节点；
      VitePress 下作为 #app 首子节点渲染，需压回内容层之下 */
   z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
 }
-/* 纸纹仅为两层低对比度 CSS 细线，不生成额外资源；所有尺寸在 SSR 首帧直接呈现。 */
+/* 桌面宽屏右侧淡雅背景氛围层：复用 Layout 注入的 --bg-art-image，以低不透明度与柔边遮罩融入暖米纸面；
+   窄屏与移动端默认隐藏伪元素，避免消耗流量或干扰正文可读性。 */
+#bg::before {
+  content: '';
+  display: none;
+}
+@media (min-width: 1200px) {
+  #bg.has-art::before {
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(54vw, 780px);
+    background-image: var(--bg-art-image);
+    background-position: right bottom;
+    background-repeat: no-repeat;
+    background-size: cover;
+    opacity: 0.16;
+    filter: saturate(0.72) contrast(0.94);
+    /* 左侧与顶部大范围柔边渐隐，使插画自然溶进暖米纸底而不割裂正文阅读区。 */
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 22%, rgba(0, 0, 0, 0.45) 62%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.95) 68%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 22%, rgba(0, 0, 0, 0.45) 62%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.95) 68%, transparent 100%);
+    mask-composite: intersect;
+    transition: opacity 260ms ease-out;
+  }
+  /* 文章详情页进一步收轻右侧画卷存在感，优先保证长文阅读专注度。 */
+  #bg.has-art.is-post-view::before {
+    opacity: 0.08;
+  }
+}
+@media (min-width: 1600px) {
+  /* 1600px 以上文章页右侧展示 ArticleToc 桌面目录：画卷主动退让到底部微弱衬托，避免与目录文字重叠干扰。 */
+  #bg.has-art.is-post-view::before {
+    width: min(36vw, 520px);
+    opacity: 0.05;
+  }
+}
+/* 纸纹覆于氛围插画之上，形成“画在纸背、字在纸面”的宣纸一体质感；不生成额外资源，SSR 首帧直接呈现。 */
 #bg::after {
   content: '';
   position: absolute;
@@ -1569,8 +1610,8 @@ main.vp-page {
 /* v2 只替换展示表面：纸纹底已足够提供层次，不再对大块正文和评论做实时模糊。
    不改变文章列表/导航 DOM、评论生命周期，也不改代码高亮配色。 */
 #app #home .content { background: transparent; }
-#app .site-header nav a.active,
-#app .site-header nav a:hover { background: var(--accent-soft); }
+#app .site-header nav a.active { background: rgba(176, 76, 66, 0.06); }
+#app .site-header nav a:hover { background: var(--post-hover-bg); }
 #app .vue-progress-bar-track { background-color: var(--link-color); }
 #app #post article .post-head {
   background-color: var(--surface-reading);

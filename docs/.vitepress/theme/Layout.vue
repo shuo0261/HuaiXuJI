@@ -1,6 +1,12 @@
 <template>
   <!-- 原 Aurora App.vue 的根 <div id="app"> 由 VitePress 挂载根节点承担，此处不再嵌套重复 id -->
-  <div id="bg" :style="backgroundStyle" aria-hidden="true"></div>
+  <!-- #bg 在桌面宽屏右侧叠加淡雅半透明氛围画卷；文章页打上 is-post-view 便于避让右侧目录。 -->
+  <div
+    id="bg"
+    :class="{ 'has-art': hasBackgroundArt, 'is-post-view': isPostView }"
+    :style="backgroundStyle"
+    aria-hidden="true"
+  ></div>
   <VueProgress />
   <div class="site-shell">
     <!-- 品牌导航在所有路由保持同一实例；文章页和 404 也保留返回入口。 -->
@@ -48,6 +54,7 @@ const hasNavigated = ref(false)
 provide('hasInternalHistory', hasNavigated)
 
 const backgroundStyle = ref({})
+const hasBackgroundArt = ref(false)
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
 
@@ -69,6 +76,8 @@ const currentView = computed(() => {
     return Home
   }
 })
+// 供全局背景氛围层识别文章详情页：宽屏阅读时主动降低存在感并避让右侧 ArticleToc 目录。
+const isPostView = computed(() => currentView.value === Post)
 
 // 路由监听：站内切入文章页时随新视图即时复位到顶部（无 hash 才复位），
 // 不再使用 500ms 延迟定时器，避免用户进页后刚开始向下阅读又被强行拉回顶部。
@@ -90,10 +99,11 @@ progressStart()
 
 onMounted(() => {
   // 全局 Layout 只在本次完整打开时选一次；路由只替换 main 内视图，不重复抽图或启动轮播。
-  // 直接交给 CSS 请求选中的 URL；空池、下载中或失败时，#bg 的现有底色与柔光层自然兜底。
+  // 通过 CSS 变量交给 #bg::before 仅在桌面宽屏右侧呈现；窄屏与移动端隐藏伪元素，不发起背景图请求。
   if (backgroundImages.length) {
     const selected = backgroundImages[Math.floor(Math.random() * backgroundImages.length)]
-    backgroundStyle.value = { backgroundImage: `url("${withBase(selected)}")` }
+    backgroundStyle.value = { '--bg-art-image': `url("${withBase(selected)}")` }
+    hasBackgroundArt.value = true
   }
   updateMobileState()
   progressFinish()
