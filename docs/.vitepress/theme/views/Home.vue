@@ -28,6 +28,7 @@
             <div class="post-body">
               <MarkDown :content="post.description" />
             </div>
+            <!-- 首页元信息保持“日期 · 分类 · 标签”清爽三段式，不在列表堆砌热度计数干扰阅读节奏。 -->
             <div class="post-meta">
               <span>
                 <i class="icon icon-calendar" aria-hidden="true"></i>
@@ -41,16 +42,13 @@
                 >{{ post.milestone.title }}</RouterLink>
                 <template v-else>未分类</template>
               </span>
-              <span>
+              <span v-if="post.labels.length">
                 <i class="icon icon-tag" aria-hidden="true"></i>
                 <RouterLink
                   v-for="label in post.labels.slice(0, 2)"
                   :key="label.id"
                   :to="`/tag.html?tag=${encodeURIComponent(label.name)}`"
                 >{{ label.name }}</RouterLink>
-              </span>
-              <span v-if="articleViewsEnabled" class="post-views">
-                <i class="icon icon-fire" aria-hidden="true"></i>热度 {{ viewCounts[articlePageKey(post)] ?? '—' }}
               </span>
             </div>
           </article>
@@ -81,14 +79,12 @@ import Pagination from '../components/Pagination.vue'
 import RouterLink from '../components/RouterLink.vue'
 import { store, setTotalCount } from '../store'
 import { queryPosts, queryArchivesCount } from '../posts'
-import { articlePageKey, articleViewsEnabled, useArticleViewCounts } from '../article-views.js'
 import './Home.css'
 
 const loading = ref(false)
 const page = ref(0)
 const pageSize = 10
 const posts = ref([])
-const viewCounts = useArticleViewCounts(() => posts.value)
 const list = ref([])
 
 const postList = ref(null)

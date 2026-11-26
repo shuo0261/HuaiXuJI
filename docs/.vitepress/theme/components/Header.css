@@ -1,60 +1,126 @@
 /* Layout 共用品牌导航：桌面侧栏与手机流内菜单复用 DOM，品牌印记来自本站静态资源。 */
 .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; color: var(--text-color); }
 .site-header .brand { min-width: 0; position: relative; }
-/* 品牌沿用全站统一的常规字重与本地字体，收紧字距并让副标题退居次层，侧栏继续透出纸纹底。 */
-.site-header .title { display: inline-flex; align-items: center; gap: 10px; color: var(--heading-color); font-size: 32px; font-weight: var(--font-weight-normal); line-height: 1.4; letter-spacing: 4px; }
+/* 品牌沿用全站统一的常规字重与本地字体，拉开主副标字阶与字距，侧栏继续透出纸纹底。 */
+.site-header .title { display: inline-flex; align-items: center; gap: 10px; color: var(--heading-color); font-size: 36px; font-weight: var(--font-weight-normal); line-height: 1.35; letter-spacing: 5px; transition: color 180ms ease-out; }
+.site-header .title:hover { color: var(--link-color); }
 .site-header .brand-mark { display: none; }
-.site-header .subtitle { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.7; letter-spacing: 1.5px; margin-top: 6px; }
-.site-header nav { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin: 16px 0 0; }
-.site-header nav a { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 8px; border-left: 3px solid transparent; min-height: 44px; color: var(--text-muted); transition: color 140ms ease-out, background-color 140ms ease-out, opacity 100ms ease-out; }
-.site-header nav a.active { color: var(--link-color); border-left-color: var(--link-color); background: var(--bg-white); }
-.site-header nav a:hover { color: var(--link-color); background: var(--bg-white); }
+.site-header .subtitle { display: block; color: var(--text-muted); font-size: 13px; line-height: 1.75; letter-spacing: 1.8px; margin-top: 8px; }
+/* 桌面侧栏手账诗笺与底部图标栏默认隐藏，仅在 >= 1024px 侧栏模式下展开，避免移动端顶栏臃肿。 */
+.site-header .brand-poem { display: none; }
+.site-header .sidebar-dock { display: none; }
+.site-header nav { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; margin: 22px 0 0; }
+.site-header nav a { display: flex; align-items: center; gap: 13px; padding: 8px 12px; border-radius: 6px; border-left: 2px solid transparent; min-height: 40px; color: var(--text-muted); letter-spacing: 0.8px; transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out, opacity 100ms ease-out; }
+.site-header nav a.active { color: var(--link-color); border-left-color: var(--link-color); background: rgba(176, 76, 66, 0.06); }
+.site-header nav a:hover { color: var(--link-color); background: var(--post-hover-bg); }
 .site-header nav a:active { opacity: 0.72; }
-.site-header nav .icon { font-size: 18px; }
+.site-header nav .icon { font-size: 17px; }
 .site-header nav .nav-svg-icon { flex: none; }
 .site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
 .site-header .nav-toggle { display: none; color: var(--heading-color); background: transparent; border: 1px solid var(--surface-border); border-radius: 8px; width: 44px; height: 44px; font: inherit; font-size: 28px; cursor: pointer; }
 @media (min-width: 1024px) {
-  /* 侧栏上下保留同等空间，矮屏在侧栏内部滚动，最后一个链接仍可访问。 */
-  .site-header { position: sticky; top: 32px; align-self: start; grid-template-columns: minmax(0, 1fr); padding: 8px 0; max-height: calc(100dvh - 64px); overflow: auto; z-index: 4; }
+  /* 桌面侧栏采用手账式纵向留白：品牌与导航舒展落在视口中上部，底部轻量图标锚点自然沉底；矮屏内部可滚。 */
+  .site-header {
+    position: sticky;
+    top: 40px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    min-height: calc(100dvh - 88px);
+    max-height: calc(100dvh - 80px);
+    padding: clamp(16px, 8vh, 84px) 0 12px;
+    overflow: auto;
+    z-index: 4;
+  }
+  .site-header .brand-poem {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 18px;
+    padding-left: 10px;
+    border-left: 1px solid var(--surface-border);
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.85;
+    letter-spacing: 0.8px;
+    opacity: 0.9;
+  }
+  .site-header .poem-line { display: block; }
+  .site-header .poem-caret {
+    display: inline-block;
+    width: 1px;
+    height: 11px;
+    margin-left: 4px;
+    vertical-align: -1px;
+    background: var(--link-color);
+    opacity: 0.65;
+  }
+  .site-header .sidebar-dock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 28px;
+  }
+  .site-header .sidebar-dock :is(a, button) {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    opacity: 0.78;
+    transition: color 160ms ease-out, background-color 160ms ease-out, opacity 160ms ease-out;
+  }
+  .site-header .sidebar-dock :is(a, button):hover {
+    color: var(--link-color);
+    background: var(--post-hover-bg);
+    opacity: 1;
+  }
 }
 @media (max-width: 1023px) {
   .site-header { padding: 18px 24px; border-bottom: 1px solid var(--surface-border); background: var(--bg-white-deep); }
-  .site-header .title { font-size: 28px; }
+  .site-header .title { font-size: 28px; letter-spacing: 4px; }
   .site-header .brand-mark { display: block; flex: none; width: 28px; height: 28px; background: var(--brand-mark) center / contain no-repeat; }
   .site-header .subtitle { font-size: 12px; margin-top: 2px; }
   .site-header .nav-toggle { display: block; }
-  .site-header nav { display: none; margin-top: 4px; }
+  .site-header nav { display: none; margin-top: 4px; gap: 6px; }
+  .site-header nav a { min-height: 44px; padding: 10px 14px; }
   .site-header nav.is-open { display: flex; }
 }
 @media (max-width: 767px) { .site-header { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .site-header nav a { transition: none; } }
 
-/* 品牌右侧留白内裁切花瓣，和标题、副标及菜单按钮隔开；每轮只动画位移与透明度。 */
+/* 品牌右侧与上方留白内轻柔飘落花瓣，和标题文字与移动端按钮错开；每轮只动画位移与透明度。 */
 .brand-petals { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .site-header .subtitle > span { animation: slogan-appear 360ms ease-out calc(var(--slogan-index) * 80ms) both; }
   @keyframes slogan-appear { from { opacity: 0; } to { opacity: 1; } }
-  .brand-petals { display: block; position: absolute; inset: 0 0 0 178px; max-width: 38px; overflow: hidden; pointer-events: none; }
+  .site-header .poem-caret { animation: caret-breathe 1.6s ease-in-out infinite; }
+  @keyframes caret-breathe { 0%, 100% { opacity: 0.72; } 50% { opacity: 0.14; } }
+  .brand-petals { display: block; position: absolute; inset: -16px -6px -12px 124px; max-width: 96px; overflow: hidden; pointer-events: none; }
   .brand-petals i {
     position: absolute;
-    top: -8px;
+    top: -10px;
     left: var(--petal-start);
-    width: 7px;
-    height: 10px;
-    border-radius: 70% 30% 60% 40%;
-    background: color-mix(in srgb, var(--paper-color) 72%, var(--link-color));
+    width: 8px;
+    height: 11px;
+    border-radius: 72% 28% 62% 38%;
+    background: color-mix(in srgb, var(--paper-color) 52%, var(--link-color));
     opacity: 0;
     animation: huai-fall var(--petal-duration) ease-in-out var(--petal-delay);
   }
   @keyframes huai-fall {
     0% { opacity: 0; transform: translate(0, 0) rotate(-20deg); }
-    30% { opacity: 0.72; }
-    75% { opacity: 0.55; }
-    100% { opacity: 0; transform: translate(var(--petal-drift), 76px) rotate(var(--petal-turn)); }
+    25% { opacity: 0.78; }
+    78% { opacity: 0.56; }
+    100% { opacity: 0; transform: translate(var(--petal-drift), 112px) rotate(var(--petal-turn)); }
   }
   @media (max-width: 1023px) {
-    .brand-petals { inset-inline-start: 168px; }
+    .brand-petals { inset: 0 0 0 168px; max-width: 38px; }
     .brand-petals i:nth-child(n + 3) { display: none; }
   }
   @media (max-width: 767px) { .brand-petals i:nth-child(2) { display: none; } }

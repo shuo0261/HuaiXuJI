@@ -14,22 +14,36 @@ test('全站保持统一的本地 Maple Mono NF CN 字体体系与轻薄卡片�
   assert.match(allCss, /--card-radius:\s*8px/)
 })
 
-test('背景层保持纯米白细纸纹，隐藏彩色背景图且无多余柔光遮罩', () => {
+test('背景层在暖米纸纹之上仅于桌面宽屏呈现右侧淡雅氛围层，并在文章页收敛避让', () => {
   const cssDir = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
   const allCss = fs.readdirSync(cssDir)
     .filter((f) => f.endsWith('.css'))
     .map((f) => fs.readFileSync(new URL(f, cssDir), 'utf8'))
     .join('\n')
 
-  assert.match(allCss, /#bg\{[^}]*background-image:none!important/)
+  assert.doesNotMatch(allCss, /#bg\{[^}]*background-image:none!important/)
+  assert.match(allCss, /#bg:before\{[^}]*display:none/)
+  assert.match(allCss, /#bg\.has-art:before\{[^}]*--bg-art-image/)
+  assert.match(allCss, /#bg\.has-art\.is-post-view:before\{/)
   assert.match(allCss, /#bg:after\{[^}]*repeating-linear-gradient/)
-  assert.doesNotMatch(allCss, /#bg:before\{/)
 })
 
-test('首页保持无框极简文字流与共享指示条，不渲染缩略封面卡片并保留分类/标签直达', () => {
+test('首页保持去横线无框极简文字流、手账侧栏细节与温润指示条，不渲染缩略封面卡片与热度噪音', () => {
   const indexHtml = fs.readFileSync(new URL('../docs/.vitepress/dist/index.html', import.meta.url), 'utf8')
+  const cssDir = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
+  const allCss = fs.readdirSync(cssDir)
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(new URL(f, cssDir), 'utf8'))
+    .join('\n')
+
   assert.ok(indexHtml.includes('class="post-indicator"'))
+  assert.ok(indexHtml.includes('class="brand-poem"'))
+  assert.ok(indexHtml.includes('class="sidebar-dock"'))
+  assert.ok(indexHtml.includes('href="/feed.xml"'))
   assert.equal(indexHtml.includes('class="post-thumb"'), false)
+  assert.equal(indexHtml.includes('class="post-views"'), false)
   assert.match(indexHtml, /\/category\.html\?category=/)
   assert.match(indexHtml, /\/tag\.html\?tag=/)
+  assert.doesNotMatch(allCss, /#home \.content \.post-summary\{[^}]*border-bottom:1px solid/)
+  assert.match(allCss, /--post-hover-bg:/)
 })

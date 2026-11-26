@@ -7,6 +7,12 @@
       </RouterLink>
       <span class="subtitle"><span v-for="(character, index) in slogan" :key="index"
         :style="{ '--slogan-index': index }">{{ character }}</span></span>
+      <!-- 桌面侧栏手账诗笺：展示两行简短寄语与轻呼吸光标，窄屏/移动端由 CSS 隐藏以保持顶栏克制。 -->
+      <p v-if="poemLines.length" class="brand-poem" aria-label="站点寄语">
+        <span v-for="(line, index) in poemLines" :key="index" class="poem-line">
+          {{ line }}<span v-if="index === poemLines.length - 1" class="poem-caret" aria-hidden="true"></span>
+        </span>
+      </p>
       <!-- Layout 的共用品牌跨路由保留，只有播完的单枚花瓣会换成下一轮。 -->
       <span class="brand-petals" aria-hidden="true">
         <i v-for="(petal, index) in petals" :key="`${index}-${petal.round}`"
@@ -47,6 +53,53 @@
         {{ menu.title }}
       </RouterLink>
     </nav>
+    <!-- 桌面侧栏底部轻量图标入口：收纳 GitHub、RSS、站内搜索与风景面板，呼应手账个人站左下角视觉锚点。 -->
+    <div class="sidebar-dock" aria-label="站点快捷入口">
+      <a
+        v-if="config.rebuiltRepository"
+        :href="config.rebuiltRepository"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="GitHub 仓库"
+        aria-label="GitHub 仓库"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 19c-4.5 1.5-4.5-2.5-6-3m12 6v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V22" />
+        </svg>
+      </a>
+      <a
+        :href="rssUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="RSS 订阅"
+        aria-label="RSS 订阅"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 11a9 9 0 0 1 9 9" />
+          <path d="M4 4a16 16 0 0 1 16 16" />
+          <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+        </svg>
+      </a>
+      <RouterLink to="/search.html" title="站内搜索" aria-label="站内搜索">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+      </RouterLink>
+      <button
+        type="button"
+        title="风景与点赞面板"
+        aria-label="打开风景与点赞面板"
+        :aria-expanded="store.showPanel"
+        aria-controls="panel"
+        @click="openPanel"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="2.2" />
+          <path d="M12 3.5c2 2.2 2 5 0 6.3-2-1.3-2-4.1 0-6.3Zm0 17c-2-2.2-2-5 0-6.3 2 1.3 2 4.1 0 6.3ZM3.5 12c2.2-2 5-2 6.3 0-1.3 2-4.1 2-6.3 0Zm17 0c-2.2 2-5 2-6.3 0 1.3-2 4.1-2 6.3 0Z" />
+        </svg>
+      </button>
+    </div>
   </header>
 </template>
 
@@ -58,14 +111,24 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, withBase } from 'vitepress'
 import config from '../config'
+import { store, setShowPanel } from '../store'
 import RouterLink from './RouterLink.vue'
 import './Header.css'
 
 const route = useRoute()
 const brandIcon = withBase('/assets/huai-mark.svg')
+// 与 rss.js buildEnd 产出的 /feed.xml 保持一致，避免侧栏快捷入口出现死链。
+const rssUrl = withBase('/feed.xml')
 // 共用 Header 跨站内路由保留，字符一开始就在文档流中，CSS 只淡入一次。
 const slogan = '槐序初霁，花落满径。'
+// 从站点配置读取桌面侧栏短诗，过滤空行避免渲染多余占位。
+const poemLines = computed(() =>
+  Array.isArray(config.sidebarOpts?.poem)
+    ? config.sidebarOpts.poem.map((line) => String(line || '').trim()).filter(Boolean)
+    : []
+)
 const petals = ref([])
+const openPanel = () => setShowPanel(true)
 
 // 品牌挂载后生成轨迹，SSR 与首次水合保持一致。CSS 完成一轮才更新这一枚，Vue 随节点清理监听。
 function renewPetal(index) {
@@ -74,16 +137,16 @@ function renewPetal(index) {
   petals.value[index] = {
     round: previous ? previous.round + 1 : 0,
     style: {
-      '--petal-start': `${random(8, 20)}px`,
-      '--petal-drift': `${random(-7, 10)}px`,
-      '--petal-turn': `${random(-110, 120)}deg`,
-      '--petal-delay': `${random(0.15, previous ? 1.4 : 3)}s`,
-      '--petal-duration': `${random(5.2, 6.2)}s`,
+      '--petal-start': `${random(6, 72)}px`,
+      '--petal-drift': `${random(-14, 16)}px`,
+      '--petal-turn': `${random(-125, 135)}deg`,
+      '--petal-delay': `${random(0.15, previous ? 1.5 : 3.2)}s`,
+      '--petal-duration': `${random(5.4, 6.8)}s`,
     },
   }
 }
 onMounted(() => {
-  for (let index = 0; index < 3; index++) renewPetal(index)
+  for (let index = 0; index < 4; index++) renewPetal(index)
 })
 
 const headerEl = ref(null)
