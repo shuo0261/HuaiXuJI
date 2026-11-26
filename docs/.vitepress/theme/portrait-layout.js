@@ -121,7 +121,7 @@ export function computePortraitStyleVars(meta) {
     return {
       '--bg-portrait-width': 'min(44vw, 680px)',
       '--bg-portrait-height': '82vh',
-      '--bg-portrait-right': 'clamp(20px, 3.4vw, 64px)',
+      '--bg-portrait-right': 'clamp(28px, 4.4vw, 84px)',
       '--bg-portrait-bottom': 'clamp(14px, 2.8vh, 34px)',
       '--bg-portrait-mobile-width': 'min(68vw, 300px)',
       '--bg-portrait-mobile-height': 'min(54dvh, 440px)',
@@ -137,15 +137,15 @@ export function computePortraitStyleVars(meta) {
   const maxVw = ratio >= 1.15 ? 48 : ratio >= 0.85 ? 44 : 42
   const maxPx = ratio >= 1.15 ? 760 : ratio >= 0.85 ? 700 : 660
 
-  // 基准右侧留白以约 1492px 协调比例为准：瘦长竖图适度左移重心、横图保持自然呼吸感；
-  // 视口宽于 1492px 时由 custom.css 叠加 --bg-portrait-wide-inset 平滑内收，避免超宽屏死贴最右缘显得中间空旷。
-  let rightOffset = 'clamp(20px, 3.4vw, 64px)'
+  // 基准右侧留白适度加大向左内收，使立绘重心更紧凑贴近内容区而非靠近右缘；
+  // 视口宽于 1440px 时由 custom.css 叠加 --bg-portrait-wide-inset 继续平滑左移，保持各宽屏构图紧凑协调。
+  let rightOffset = 'clamp(28px, 4.4vw, 84px)'
   if (ratio < 0.56) {
-    rightOffset = 'clamp(32px, 5vw, 96px)'
+    rightOffset = 'clamp(40px, 6vw, 116px)'
   } else if (ratio < 0.68) {
-    rightOffset = 'clamp(26px, 4.2vw, 80px)'
+    rightOffset = 'clamp(34px, 5.2vw, 100px)'
   } else if (ratio >= 1.15) {
-    rightOffset = 'clamp(16px, 2.6vw, 44px)'
+    rightOffset = 'clamp(24px, 3.6vw, 64px)'
   }
 
   const bottomOffset = ratio >= 1.15 ? 'clamp(24px, 5vh, 56px)' : 'clamp(14px, 2.8vh, 34px)'
