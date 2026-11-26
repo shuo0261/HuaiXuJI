@@ -1,9 +1,9 @@
 <template>
   <!-- 原 Aurora App.vue 的根 <div id="app"> 由 VitePress 挂载根节点承担，此处不再嵌套重复 id -->
-  <!-- #bg 在桌面宽屏右侧叠加淡雅半透明氛围画卷；文章页打上 is-post-view 便于避让右侧目录。 -->
+  <!-- #bg 在桌面宽屏右侧叠加淡雅半透明氛围画卷；立绘池非空时自动启用 is-portrait 完整人物水印，文章页打上 is-post-view 避让右侧目录。 -->
   <div
     id="bg"
-    :class="{ 'has-art': hasBackgroundArt, 'is-post-view': isPostView }"
+    :class="{ 'has-art': hasBackgroundArt, 'is-portrait': isPortraitArt, 'is-post-view': isPostView }"
     :style="backgroundStyle"
     aria-hidden="true"
   ></div>
@@ -30,7 +30,7 @@
  */
 import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
-import backgroundImages from 'virtual:background-images'
+import backgroundImages, { portraitImages } from 'virtual:background-images'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import Panel from './components/Panel.vue'
@@ -55,6 +55,7 @@ provide('hasInternalHistory', hasNavigated)
 
 const backgroundStyle = ref({})
 const hasBackgroundArt = ref(false)
+const isPortraitArt = ref(false)
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
 
@@ -99,10 +100,14 @@ progressStart()
 
 onMounted(() => {
   // 全局 Layout 只在本次完整打开时选一次；路由只替换 main 内视图，不重复抽图或启动轮播。
-  // 通过 CSS 变量交给 #bg::before 仅在桌面宽屏右侧呈现；窄屏与移动端隐藏伪元素，不发起背景图请求。
-  if (backgroundImages.length) {
-    const selected = backgroundImages[Math.floor(Math.random() * backgroundImages.length)]
+  // 优先从角色立绘池（docs/public/img/portraits/ 或命名含 portrait/stand/立绘）抽图并启用立绘水印模式；
+  // 尚未放入立绘时，自动回退到顶层普通背景池；窄屏与移动端隐藏 #bg::before，不发起图片请求。
+  const usePortraitPool = Array.isArray(portraitImages) && portraitImages.length > 0
+  const pool = usePortraitPool ? portraitImages : backgroundImages
+  if (pool.length) {
+    const selected = pool[Math.floor(Math.random() * pool.length)]
     backgroundStyle.value = { '--bg-art-image': `url("${withBase(selected)}")` }
+    isPortraitArt.value = usePortraitPool
     hasBackgroundArt.value = true
   }
   updateMobileState()
