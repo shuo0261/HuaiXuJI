@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { backgroundImagesPlugin } from './background-images.js'
+import { postsPlugin } from './posts-plugin.js'
 import site, { getSiteUrl } from './site.js'
 import { transformPageData, writeRobots } from './seo.js'
 import { writeRss } from './rss.js'
@@ -47,16 +48,18 @@ export default defineConfig({
     writeRss(siteConfig)
   },
 
+  // 关闭 VitePress 默认链接预取：本站正文不依赖空壳 post_*.lean.js，避免首页弱网下并发预取排队。
+  router: {
+    prefetchLinks: false,
+  },
+
   markdown: {
     // Aurora 自带代码高亮配色，由主题 custom.css 提供
     theme: 'github-dark'
   },
 
   vite: {
-    plugins: [backgroundImagesPlugin()],
-    //gray-matter 在浏览器端构建时依赖 js-yaml / sections 等子模块，预打包以提升 dev 体验
-    optimizeDeps: {
-      include: ['gray-matter']
-    }
+    // 文章索引与正文已迁移至构建期虚拟模块，客户端不再需要预打包 gray-matter。
+    plugins: [backgroundImagesPlugin(), postsPlugin()],
   }
 })

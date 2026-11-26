@@ -20,8 +20,19 @@ export async function generateOg() {
   const characters = [...new Set(Array.from(`槐序霁${slogan}${posts.map(p => p.title + p.description + p.category + p.date).join('')}`))].join('')
   const fonts = []
   const missing = new Set(Array.from(characters).filter(char => !/\s/u.test(char)))
-  // 读取已有合法分包并在内存转为 Satori 支持的 SFNT；不会往 public 写字体或增加浏览器请求。
-  for (const part of ['latin-symbols', 'cjk-common', 'cjk-extended']) {
+  // 按命中率优先读取现行分包并在内存转为 Satori 支持的 SFNT；全部字符找齐后立即提前结束，避免无谓解包。
+  const fontParts = [
+    'latin-symbols',
+    'cjk-common-core',
+    'cjk-common-02',
+    'cjk-common-03',
+    'cjk-common-04',
+    'cjk-common-05',
+    'cjk-extended-script',
+    ...Array.from({ length: 12 }, (_, idx) => `cjk-extended-han-${String(idx + 1).padStart(2, '0')}`),
+  ]
+  for (const part of fontParts) {
+    if (!missing.size) break
     const source = await fs.readFile(`${publicDir}/fonts/maple-mono-nf-cn/MapleMono-NF-CN-Regular-${part}.woff2`)
     const data = await subsetFont(source, characters, { targetFormat: 'sfnt' })
     let parsed

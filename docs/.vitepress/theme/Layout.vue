@@ -17,7 +17,8 @@
   </main>
   <Footer />
   </div>
-  <Panel />
+  <!-- Panel 默认隐藏，仅在用户首次点击底部彩蛋按钮触发 showPanel 时才按需加载其组件与二维码/主题子块。 -->
+  <Panel v-if="panelActivated" />
   <ScrollTop />
 </template>
 
@@ -26,30 +27,40 @@
  * Layout，移植自 aurora-master/src/App.vue + router.js
  * Vue2 Options API → Vue3 <script setup>，DOM 结构原样保留
  * vue-router 路由表（/ /post/:number /archive /category /tag /friend /about）
- * 改为基于 VitePress route.path 的视图分发；Inspiration/Book 页面未列入需求范围
+ * 改为基于 VitePress route.path 的视图分发；Home 同步加载，其余视图与 Panel 按需拆包减轻首屏 JS。
  */
-import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import backgroundImages, { portraitImages } from 'virtual:background-images'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
-import Panel from './components/Panel.vue'
 import ScrollTop from './components/ScrollTop.vue'
 import VueProgress from './components/VueProgress.vue'
 import Home from './views/Home.vue'
-import Post from './views/Post.vue'
-import Archive from './views/Archive.vue'
-import Category from './views/Category.vue'
-import Tag from './views/Tag.vue'
-import Friend from './views/Friend.vue'
-import About from './views/About.vue'
-import Search from './views/Search.vue'
-import NotFound from './views/NotFound.vue'
-import { updateMobileState, progressStart, progressFinish } from './store'
+import { store, updateMobileState, progressStart, progressFinish } from './store'
+
+// 非首屏视图与弹层统一按需拆包：SSR 阶段由 VitePress 自动解析完整 HTML，浏览器首屏仅下载当前视图所需脚本。
+const Panel = defineAsyncComponent(() => import('./components/Panel.vue'))
+const Post = defineAsyncComponent(() => import('./views/Post.vue'))
+const Archive = defineAsyncComponent(() => import('./views/Archive.vue'))
+const Category = defineAsyncComponent(() => import('./views/Category.vue'))
+const Tag = defineAsyncComponent(() => import('./views/Tag.vue'))
+const Friend = defineAsyncComponent(() => import('./views/Friend.vue'))
+const About = defineAsyncComponent(() => import('./views/About.vue'))
+const Search = defineAsyncComponent(() => import('./views/Search.vue'))
+const NotFound = defineAsyncComponent(() => import('./views/NotFound.vue'))
 
 const route = useRoute()
 const { page } = useData()
 const hasNavigated = ref(false)
+const panelActivated = ref(false)
+watch(
+  () => store.showPanel,
+  (open) => {
+    if (open) panelActivated.value = true
+  },
+  { immediate: true }
+)
 // 向下提供站内路由跳转标记，供 Post 返回按钮在不支持 Navigation API 的浏览器中判断是否存在站内历史。
 provide('hasInternalHistory', hasNavigated)
 

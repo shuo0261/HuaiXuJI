@@ -1,0 +1,119 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { buildPostsArtifacts } from '../docs/.vitepress/posts-plugin.js'
+import {
+  clearViewCountCache,
+  PV_CACHE_TTL_MS,
+  readCachedViewCounts,
+  writeCachedViewCounts,
+} from '../docs/.vitepress/theme/article-views.js'
+
+const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
+const fontDir = path.join(root, 'docs/public/fonts/maple-mono-nf-cn')
+const mapleCssPath = path.join(root, 'docs/.vitepress/theme/assets/maple-mono-nf-cn.css')
+
+function countRangeCodepoints(rangeText) {
+  const set = new Set()
+  for (const part of rangeText.split(',')) {
+    const token = part.trim()
+    if (!token) continue
+    const match = token.match(/^U\+([0-9A-Fa-f]+)(?:-([0-9A-Fa-f]+))?$/)
+    assert.ok(match, `非法 unicode-range 片段：${token}`)
+    const start = parseInt(match[1], 16)
+    const end = match[2] ? parseInt(match[2], 16) : start
+    for (let cp = start; cp <= end; cp++) set.add(cp)
+  }
+  return set
+}
+
+test('cjk-common 拆分为高频 core 与 02..05 五包，完整覆盖 6763 字且旧冗余整包已清理', () => {
+  const css = fs.readFileSync(mapleCssPath, 'utf8')
+  assert.doesNotMatch(css, /-cjk-common\.woff2/)
+  assert.doesNotMatch(css, /-cjk-extended\.woff2/)
+
+  for (const stale of [
+    'MapleMono-NF-CN-Regular-cjk-common.woff2',
+    'MapleMono-NF-CN-Bold-cjk-common.woff2',
+    'MapleMono-NF-CN-Regular-cjk-extended.woff2',
+    'MapleMono-NF-CN-Bold-cjk-extended.woff2',
+  ]) {
+    assert.equal(fs.existsSync(path.join(fontDir, stale)), false, `旧整包应已清理：${stale}`)
+  }
+
+  for (const style of ['Regular', 'Bold']) {
+    const union = new Set()
+    let total = 0
+    for (const part of ['core', '02', '03', '04', '05']) {
+      const file = `MapleMono-NF-CN-${style}-cjk-common-${part}.woff2`
+      assert.ok(fs.existsSync(path.join(fontDir, file)), `缺少分包文件：${file}`)
+      const re = new RegExp(`@font-face\\s*\\{[^}]*${file.replace(/\./g, '\\.')}[^}]*unicode-range:\\s*([^;]+);`)
+      const match = css.match(re)
+      assert.ok(match, `CSS 缺少分包声明：${file}`)
+      const cps = countRangeCodepoints(match[1])
+      total += cps.size
+      for (const cp of cps) union.add(cp)
+    }
+    assert.equal(total, 6763, `${style} 分包不应存在重复码点`)
+    assert.equal(union.size, 6763, `${style} 分包应完整覆盖 6763 个常用字`)
+    const coreBytes = fs.statSync(path.join(fontDir, `MapleMono-NF-CN-${style}-cjk-common-core.woff2`)).size
+    assert.ok(coreBytes < 400_000, `${style} 高频核心包应显著小于 400 KB，实际 ${coreBytes}`)
+  }
+})
+
+test('构建期文章拆分：索引仅含摘要 HTML 与元数据不含正文，正文独立映射且按日期倒序', () => {
+  const { index, bodies } = buildPostsArtifacts()
+  assert.ok(index.length >= 6)
+  for (let i = 1; i < index.length; i++) {
+    assert.ok(index[i - 1].createdRaw >= index[i].createdRaw, '文章索引应保持发布日期倒序')
+  }
+  for (const item of index) {
+    assert.equal('body' in item, false, `索引项不应携带正文全文：${item.number}`)
+    assert.ok(item.descriptionHtml.includes('<p>'), `索引项应包含构建期预渲染摘要：${item.number}`)
+    assert.ok(typeof bodies[item.number] === 'string' && bodies[item.number].length > 50)
+  }
+})
+
+test('PV 短时缓存正确命中、拆分缺失键并在 TTL 过期后自动失效', () => {
+  clearViewCountCache()
+  const t0 = 1_700_000_000_000
+  writeCachedViewCounts({ '/post/a.html': 12, '/post/b.html': 34 }, t0)
+
+  const hit = readCachedViewCounts(['/post/a.html', '/post/c.html'], t0 + 10_000)
+  assert.deepEqual(hit.hits, { '/post/a.html': 12 })
+  assert.deepEqual(hit.missing, ['/post/c.html'])
+
+  const expired = readCachedViewCounts(['/post/a.html'], t0 + PV_CACHE_TTL_MS + 1)
+  assert.deepEqual(expired.hits, {})
+  assert.deepEqual(expired.missing, ['/post/a.html'])
+  clearViewCountCache()
+})
+
+test('生产构建产物已完成首屏 JS 瘦身、关闭 prefetchLinks、内联首页图标与 Fontello swap 兜底', () => {
+  const distDir = path.join(root, 'docs/.vitepress/dist')
+  const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')
+  const chunksDir = path.join(distDir, 'assets/chunks')
+  const chunkFiles = fs.readdirSync(chunksDir)
+  const themeFile = chunkFiles.find((f) => f.startsWith('theme.') && f.endsWith('.js'))
+  assert.ok(themeFile, '应存在 theme chunk')
+  const themeJs = fs.readFileSync(path.join(chunksDir, themeFile), 'utf8')
+
+  // 关闭 VitePress 默认链接预取，避免首页弱网批量排队拉取空壳 post_*.lean.js。
+  assert.ok(indexHtml.includes('\\"prefetchLinks\\":false') || indexHtml.includes('"prefetchLinks":false'))
+
+  // 首页仅用内联 SVG 图标，不触发 Fontello 字体下载；同时 Fontello CSS 具备 font-display:swap 兜底。
+  assert.ok(indexHtml.includes('class="ui-icon'))
+  assert.equal(/\bicon-(shop|inbox|bookmark-empty|tag|heart|universal-access|calendar)\b/.test(indexHtml), false)
+  const cssFile = fs.readdirSync(path.join(distDir, 'assets')).find((f) => f.startsWith('style.') && f.endsWith('.css'))
+  const allCss = fs.readFileSync(path.join(distDir, 'assets', cssFile), 'utf8')
+  assert.match(allCss, /font-family:Fontello;[^}]*font-display:swap/)
+
+  // 客户端首屏 theme chunk 不再打包 gray-matter/js-yaml、Buffer 垫片或整篇正文原文，且非首屏视图已拆包。
+  assert.equal(themeJs.includes('YAMLException'), false)
+  assert.equal(themeJs.includes('Buffer.from'), false)
+  assert.ok(themeJs.length < 150_000, `theme chunk 应显著瘦身，当前 ${(themeJs.length / 1024).toFixed(1)} KB`)
+  assert.ok(chunkFiles.some((f) => f.startsWith('Post.') && f.endsWith('.js')), 'Post 视图应已独立拆包')
+  assert.ok(chunkFiles.some((f) => f.startsWith('Panel.') && f.endsWith('.js')), 'Panel 弹窗应已独立拆包')
+})
