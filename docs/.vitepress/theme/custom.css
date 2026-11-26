@@ -431,13 +431,13 @@ button {
   overflow: hidden;
   pointer-events: none;
 }
-/* 桌面宽屏右侧淡雅背景氛围层：复用 Layout 注入的 --bg-art-image，以低不透明度与柔边遮罩融入暖米纸面；
-   窄屏与移动端默认隐藏伪元素，避免消耗流量或干扰正文可读性。 */
+/* 桌面与宽平板右侧淡雅背景氛围层：复用 Layout 注入的 --bg-art-image，以低不透明度与柔边遮罩融入暖米纸面；
+   断点放宽至 960px 避免窗口略缩时立绘突然消失，960px 以下窄屏/移动端继续隐藏且不发起背景图请求。 */
 #bg::before {
   content: '';
   display: none;
 }
-@media (min-width: 1200px) {
+@media (min-width: 960px) {
   #bg.has-art::before {
     display: block;
     position: absolute;
@@ -449,9 +449,9 @@ button {
     background-position: right bottom;
     background-repeat: no-repeat;
     background-size: cover;
-    opacity: 0.14;
+    opacity: 0.13;
     mix-blend-mode: multiply;
-    filter: saturate(0.68) contrast(0.92) brightness(1.06);
+    filter: saturate(0.66) contrast(0.88) brightness(1.08) sepia(0.06);
     /* 左侧与顶部大范围柔边渐隐，使普通横幅画卷自然溶进暖米纸底而不割裂正文阅读区。 */
     -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 20%, rgba(0, 0, 0, 0.42) 60%, transparent 100%),
       linear-gradient(to top, rgba(0, 0, 0, 0.94) 66%, transparent 100%);
@@ -461,26 +461,26 @@ button {
     mask-composite: intersect;
     transition: opacity 260ms ease-out;
   }
-  /* 原神角色立绘专用水印模式：由 portrait-layout.js 按每张图真实宽高比注入尺寸与右侧重心变量，
-     使瘦长竖图、标准立绘与蹲姿横图在右侧呈现统一的呼吸感与视觉存在感；
-     contain 保留完整轮廓，multiply 自然融入暖米纸面，仅在靠近正文的左侧交界与极底缘做温和淡出。 */
+  /* 原神角色立绘专用水印模式：由 portrait-layout.js 按每张图真实宽高比注入尺寸与右侧重心变量；
+     通过低对比度（contrast 0.84）+ 微提亮（brightness 1.08）+ 轻暖调（sepia 0.08）平衡深色与浅色角色明暗反差，
+     使不同立绘在暖米纸面上呈现一致的淡彩水墨水印观感。 */
   #bg.has-art.is-portrait::before {
     top: auto;
-    right: var(--bg-portrait-right, clamp(18px, 3.2vw, 60px));
-    bottom: var(--bg-portrait-bottom, clamp(12px, 2.5vh, 32px));
+    right: var(--bg-portrait-right, clamp(16px, 3vw, 56px));
+    bottom: var(--bg-portrait-bottom, clamp(14px, 2.8vh, 34px));
     width: var(--bg-portrait-width, min(48vw, 720px));
-    height: var(--bg-portrait-height, 84vh);
+    height: var(--bg-portrait-height, 82vh);
     max-height: calc(100vh - 48px);
     background-position: right bottom;
     background-size: contain;
-    opacity: 0.2;
+    opacity: 0.21;
     mix-blend-mode: multiply;
-    filter: saturate(0.75) contrast(0.95) brightness(1.03);
-    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 74%, rgba(0, 0, 0, 0.65) 90%, transparent 100%),
-      linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
+    filter: saturate(0.68) contrast(0.84) brightness(1.08) sepia(0.08);
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 68%, rgba(0, 0, 0, 0.62) 88%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 74%, rgba(0, 0, 0, 0.65) 90%, transparent 100%),
-      linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 68%, rgba(0, 0, 0, 0.62) 88%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     mask-composite: intersect;
   }
   /* 文章详情页进一步收轻右侧画卷与立绘存在感，优先保证长文阅读专注度。 */
@@ -489,6 +489,21 @@ button {
   }
   #bg.has-art.is-portrait.is-post-view::before {
     opacity: 0.1;
+  }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  /* 中等窗口缓冲档：收窄立绘展幅并略降不透明度，确保窗口略缩时平滑过渡而非突然消失，同时不抢正文对比度。 */
+  #bg.has-art::before {
+    opacity: 0.09;
+  }
+  #bg.has-art.is-portrait::before {
+    right: clamp(8px, 1.8vw, 24px);
+    max-width: min(40vw, 460px);
+    max-height: 76vh;
+    opacity: 0.14;
+  }
+  #bg.has-art.is-portrait.is-post-view::before {
+    opacity: 0.07;
   }
 }
 @media (min-width: 1600px) {
