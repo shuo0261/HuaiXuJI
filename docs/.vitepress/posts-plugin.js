@@ -7,6 +7,26 @@ const dateFmt = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-di
 const summaryMd = new MarkdownIt({ html: true, linkify: false })
 
 /**
+ * 构建期统计文章正文可读字数（仅输出数值到轻量索引，供归档年度总览汇总，不将正文带入首屏客户端）。
+ * 规则：CJK 表意字符按单字计，拉丁/数字连续词段按词计，去除常见 Markdown 标记符号避免虚高。
+ */
+export function countPostWords(markdown) {
+  const plain = String(markdown || '')
+    .replace(/```[^\n]*\n?|\n?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[#>*`_~|]/g, ' ')
+  const cjk = (plain.match(/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length
+  const latin = (
+    plain
+      .replace(/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/g, ' ')
+      .match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || []
+  ).length
+  return cjk + latin
+}
+
+/**
  * 构建期把本地 Markdown 文章拆为“轻量索引 + 正文映射”两份静态数据。
  * 由 Vite 虚拟模块插件和单元测试共同调用：
  * - index 仅保留标题、摘要 HTML、封面、分类、标签等元数据，供首页/归档/搜索秒级同步读取；
@@ -45,6 +65,7 @@ export function buildPostsArtifacts(sources = readPostSources()) {
       created_at: dateFmt.format(date),
       updated_at: formatUpdatedDate(data.updated, source.matter),
       createdRaw: parseTime(date, '{y}-{m}-{d}'),
+      wordCount: countPostWords(body),
       labels: (data.tags || []).map((name, idx) => ({ id: `${number}-${idx}`, name })),
       milestone: data.category ? { title: data.category } : null,
     })
