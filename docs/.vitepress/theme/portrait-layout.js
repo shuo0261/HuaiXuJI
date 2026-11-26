@@ -8,7 +8,7 @@
  * 平滑推算每张立绘的目标宽高、右侧重心偏移与底部留白，无需为单张角色硬编码规则。
  */
 const BASE_RATIO = 0.81
-const BASE_HEIGHT_VH = 84
+const BASE_HEIGHT_VH = 82
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))
@@ -23,32 +23,33 @@ export function computePortraitStyleVars(meta) {
   if (!Number.isFinite(ratio) || ratio <= 0) {
     return {
       '--bg-portrait-width': 'min(48vw, 720px)',
-      '--bg-portrait-height': '84vh',
-      '--bg-portrait-right': 'clamp(16px, 3.2vw, 58px)',
-      '--bg-portrait-bottom': 'clamp(12px, 2.5vh, 32px)',
+      '--bg-portrait-height': '82vh',
+      '--bg-portrait-right': 'clamp(16px, 3vw, 56px)',
+      '--bg-portrait-bottom': 'clamp(14px, 2.8vh, 34px)',
     }
   }
 
-  // 等视觉面积缩放：宽图略降高度换取更大宽度上限，瘦长图给足高度并将右侧重心略微内收以防贴边偏挤。
-  const heightVh = Math.round(clamp(BASE_HEIGHT_VH * Math.sqrt(BASE_RATIO / ratio), 62, 88))
+  // 收敛不同构图的高度波动区间（68vh–84vh）：保证瘦长全身立绘不顶天花板、蹲姿横图不显矮，
+  // 连续刷新切换角色时人物视觉高度与占地体量更接近第一张标准立绘。
+  const heightVh = Math.round(clamp(BASE_HEIGHT_VH * Math.sqrt(BASE_RATIO / ratio), 68, 84))
   const widthVh = Math.round(heightVh * ratio)
 
-  // 横构图/蹲姿允许更宽的横向展幅（最高 54vw / 820px），避免被过窄的容器压矮缩角。
-  const maxVw = ratio >= 1.15 ? 54 : ratio >= 0.88 ? 50 : 46
-  const maxPx = ratio >= 1.15 ? 820 : ratio >= 0.88 ? 760 : 700
+  // 横构图/微方图放宽横向展幅上限，避免被容器宽度压扁；瘦长图保持克制上限防入侵正文区。
+  const maxVw = ratio >= 1.15 ? 52 : ratio >= 0.85 ? 48 : 44
+  const maxPx = ratio >= 1.15 ? 820 : ratio >= 0.85 ? 740 : 680
 
-  // 瘦长竖图（ratio < 0.7）适当左移重心进入右侧空白区，避免细细一条贴死视口最右缘；
-  // 横构图（ratio >= 1.15）略微贴右并抬高一点底边距，避免蹲姿手脚沉底且不侵占左侧正文。
-  let rightOffset = 'clamp(18px, 3.2vw, 60px)'
+  // 瘦长竖图（ratio < 0.7）温和左移重心至右侧留白中段，既不贴死屏边也不撞正文；
+  // 蹲姿横图略贴右并温和抬高底边距，视觉重心与站姿角色保持统一。
+  let rightOffset = 'clamp(16px, 3vw, 56px)'
   if (ratio < 0.56) {
-    rightOffset = 'clamp(36px, 6.2vw, 120px)'
+    rightOffset = 'clamp(28px, 4.8vw, 88px)'
   } else if (ratio < 0.68) {
-    rightOffset = 'clamp(28px, 4.8vw, 92px)'
+    rightOffset = 'clamp(22px, 3.8vw, 72px)'
   } else if (ratio >= 1.15) {
-    rightOffset = 'clamp(10px, 2vw, 36px)'
+    rightOffset = 'clamp(10px, 2vw, 34px)'
   }
 
-  const bottomOffset = ratio >= 1.15 ? 'clamp(28px, 5.5vh, 64px)' : 'clamp(12px, 2.5vh, 32px)'
+  const bottomOffset = ratio >= 1.15 ? 'clamp(24px, 5vh, 56px)' : 'clamp(14px, 2.8vh, 34px)'
 
   return {
     '--bg-portrait-width': `min(${widthVh}vh, ${maxVw}vw, ${maxPx}px)`,
