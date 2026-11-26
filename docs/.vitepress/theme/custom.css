@@ -442,32 +442,58 @@ button {
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(54vw, 780px);
+    width: min(50vw, 720px);
     background-image: var(--bg-art-image);
     background-position: right bottom;
     background-repeat: no-repeat;
     background-size: cover;
-    opacity: 0.16;
-    filter: saturate(0.72) contrast(0.94);
-    /* 左侧与顶部大范围柔边渐隐，使插画自然溶进暖米纸底而不割裂正文阅读区。 */
-    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 22%, rgba(0, 0, 0, 0.45) 62%, transparent 100%),
-      linear-gradient(to top, rgba(0, 0, 0, 0.95) 68%, transparent 100%);
+    opacity: 0.14;
+    mix-blend-mode: multiply;
+    filter: saturate(0.68) contrast(0.92) brightness(1.06);
+    /* 左侧与顶部大范围柔边渐隐，使普通横幅画卷自然溶进暖米纸底而不割裂正文阅读区。 */
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 20%, rgba(0, 0, 0, 0.42) 60%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.94) 66%, transparent 100%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 22%, rgba(0, 0, 0, 0.45) 62%, transparent 100%),
-      linear-gradient(to top, rgba(0, 0, 0, 0.95) 68%, transparent 100%);
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 20%, rgba(0, 0, 0, 0.42) 60%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.94) 66%, transparent 100%);
     mask-composite: intersect;
     transition: opacity 260ms ease-out;
   }
-  /* 文章详情页进一步收轻右侧画卷存在感，优先保证长文阅读专注度。 */
+  /* 原神角色立绘专用水印模式：contain 完整保留人物轮廓，multiply 让透明底或浅白底自然溶入宣纸面，
+     右侧偏下轻柔立驻，仅在最左交界与底缘做柔和淡出，呈现温润画卷层次而不抢正文对比度。 */
+  #bg.has-art.is-portrait::before {
+    top: 3vh;
+    right: clamp(12px, 3vw, 56px);
+    width: min(44vw, 620px);
+    background-position: right bottom;
+    background-size: contain;
+    opacity: 0.22;
+    mix-blend-mode: multiply;
+    filter: saturate(0.76) contrast(0.95) brightness(1.02);
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 58%, rgba(0, 0, 0, 0.52) 84%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.98) 14%, rgba(0, 0, 0, 0.98) 92%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 58%, rgba(0, 0, 0, 0.52) 84%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.98) 14%, rgba(0, 0, 0, 0.98) 92%, transparent 100%);
+    mask-composite: intersect;
+  }
+  /* 文章详情页进一步收轻右侧画卷与立绘存在感，优先保证长文阅读专注度。 */
   #bg.has-art.is-post-view::before {
-    opacity: 0.08;
+    opacity: 0.07;
+  }
+  #bg.has-art.is-portrait.is-post-view::before {
+    opacity: 0.1;
   }
 }
 @media (min-width: 1600px) {
-  /* 1600px 以上文章页右侧展示 ArticleToc 桌面目录：画卷主动退让到底部微弱衬托，避免与目录文字重叠干扰。 */
+  /* 1600px 以上文章页右侧展示 ArticleToc 桌面目录：画卷与立绘主动收窄并降为极淡衬托，避免与目录文字重叠干扰。 */
   #bg.has-art.is-post-view::before {
-    width: min(36vw, 520px);
-    opacity: 0.05;
+    width: min(34vw, 480px);
+    opacity: 0.04;
+  }
+  #bg.has-art.is-portrait.is-post-view::before {
+    width: min(30vw, 400px);
+    opacity: 0.07;
   }
 }
 /* 纸纹覆于氛围插画之上，形成“画在纸背、字在纸面”的宣纸一体质感；不生成额外资源，SSR 首帧直接呈现。 */

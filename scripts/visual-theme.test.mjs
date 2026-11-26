@@ -14,7 +14,7 @@ test('全站保持统一的本地 Maple Mono NF CN 字体体系与轻薄卡片�
   assert.match(allCss, /--card-radius:\s*8px/)
 })
 
-test('背景层在暖米纸纹之上仅于桌面宽屏呈现右侧淡雅氛围层，并在文章页收敛避让', () => {
+test('背景层在暖米纸纹之上仅于桌面宽屏呈现右侧淡雅氛围层，支持立绘水印模式并在文章页收敛避让', () => {
   const cssDir = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
   const allCss = fs.readdirSync(cssDir)
     .filter((f) => f.endsWith('.css'))
@@ -24,7 +24,10 @@ test('背景层在暖米纸纹之上仅于桌面宽屏呈现右侧淡雅氛围�
   assert.doesNotMatch(allCss, /#bg\{[^}]*background-image:none!important/)
   assert.match(allCss, /#bg:before\{[^}]*display:none/)
   assert.match(allCss, /#bg\.has-art:before\{[^}]*--bg-art-image/)
+  assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*background-size:contain/)
+  assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*mix-blend-mode:multiply/)
   assert.match(allCss, /#bg\.has-art\.is-post-view:before\{/)
+  assert.match(allCss, /#bg\.has-art\.is-portrait\.is-post-view:before\{/)
   assert.match(allCss, /#bg:after\{[^}]*repeating-linear-gradient/)
 })
 
