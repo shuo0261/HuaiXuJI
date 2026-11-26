@@ -5,10 +5,13 @@ import os from 'node:os'
 import path from 'node:path'
 import {
   collectBackgroundPaths,
+  collectPortraitMetadata,
   collectPortraitPaths,
   isPortraitBackgroundPath,
   MAX_BACKGROUND_BYTES,
+  readImageDimensions,
 } from '../docs/.vitepress/background-images.js'
+import { computePortraitStyleVars } from '../docs/.vitepress/theme/portrait-layout.js'
 
 // 在独立临时目录验证构建清单，不写入用户图片池，也不要求测试文件拥有有效图片内容。
 test('缺失或空图片目录生成空清单', () => {
@@ -80,4 +83,31 @@ test('立绘池同时识别 portraits 子目录与顶层立绘命名约定，并
   } finally {
     fs.rmSync(directory, { recursive: true, force: true })
   }
+})
+
+test('立绘尺寸解析与视觉归一化覆盖不同长宽比（瘦长/标准/蹲姿横图）及缺省兜底', () => {
+  // 对现有 portraits 目录内已放入的真实立绘验证宽高解析（为空时跳过目录部分，不绑死具体素材文件）。
+  const portraits = collectPortraitPaths()
+  if (portraits.length) {
+    const meta = collectPortraitMetadata(portraits)
+    for (const item of portraits) {
+      assert.ok(meta[item]?.width > 0 && meta[item]?.height > 0, `应正确解析立绘尺寸：${item}`)
+      assert.ok(meta[item]?.ratio > 0)
+    }
+  }
+  assert.equal(readImageDimensions('E:/non-existent-file.webp'), null)
+
+  // 瘦长竖图（芭芭拉 0.51）应保持高挑并适当左移重心；标准立绘（八重神子 0.81）为基准；横图（雷泽 1.40）放宽展幅并抬高底距。
+  const slim = computePortraitStyleVars({ width: 1080, height: 2133, ratio: 0.5063 })
+  const standard = computePortraitStyleVars({ width: 719, height: 891, ratio: 0.807 })
+  const wide = computePortraitStyleVars({ width: 1080, height: 770, ratio: 1.4026 })
+  const fallback = computePortraitStyleVars(null)
+
+  assert.equal(standard['--bg-portrait-height'], '84vh')
+  assert.equal(slim['--bg-portrait-height'], '88vh')
+  assert.match(slim['--bg-portrait-right'], /120px/)
+  assert.equal(wide['--bg-portrait-height'], '64vh')
+  assert.match(wide['--bg-portrait-width'], /820px/)
+  assert.match(wide['--bg-portrait-bottom'], /64px/)
+  assert.equal(fallback['--bg-portrait-height'], '84vh')
 })

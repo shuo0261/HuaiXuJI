@@ -461,22 +461,26 @@ button {
     mask-composite: intersect;
     transition: opacity 260ms ease-out;
   }
-  /* 原神角色立绘专用水印模式：contain 完整保留人物轮廓，multiply 让透明底或浅白底自然溶入宣纸面，
-     右侧偏下轻柔立驻，仅在最左交界与底缘做柔和淡出，呈现温润画卷层次而不抢正文对比度。 */
+  /* 原神角色立绘专用水印模式：由 portrait-layout.js 按每张图真实宽高比注入尺寸与右侧重心变量，
+     使瘦长竖图、标准立绘与蹲姿横图在右侧呈现统一的呼吸感与视觉存在感；
+     contain 保留完整轮廓，multiply 自然融入暖米纸面，仅在靠近正文的左侧交界与极底缘做温和淡出。 */
   #bg.has-art.is-portrait::before {
-    top: 3vh;
-    right: clamp(12px, 3vw, 56px);
-    width: min(44vw, 620px);
+    top: auto;
+    right: var(--bg-portrait-right, clamp(18px, 3.2vw, 60px));
+    bottom: var(--bg-portrait-bottom, clamp(12px, 2.5vh, 32px));
+    width: var(--bg-portrait-width, min(48vw, 720px));
+    height: var(--bg-portrait-height, 84vh);
+    max-height: calc(100vh - 48px);
     background-position: right bottom;
     background-size: contain;
-    opacity: 0.22;
+    opacity: 0.2;
     mix-blend-mode: multiply;
-    filter: saturate(0.76) contrast(0.95) brightness(1.02);
-    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 58%, rgba(0, 0, 0, 0.52) 84%, transparent 100%),
-      linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.98) 14%, rgba(0, 0, 0, 0.98) 92%, transparent 100%);
+    filter: saturate(0.75) contrast(0.95) brightness(1.03);
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 74%, rgba(0, 0, 0, 0.65) 90%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 58%, rgba(0, 0, 0, 0.52) 84%, transparent 100%),
-      linear-gradient(to top, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.98) 14%, rgba(0, 0, 0, 0.98) 92%, transparent 100%);
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 74%, rgba(0, 0, 0, 0.65) 90%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     mask-composite: intersect;
   }
   /* 文章详情页进一步收轻右侧画卷与立绘存在感，优先保证长文阅读专注度。 */
@@ -494,8 +498,10 @@ button {
     opacity: 0.04;
   }
   #bg.has-art.is-portrait.is-post-view::before {
-    width: min(30vw, 400px);
-    opacity: 0.07;
+    right: 16px;
+    max-width: min(30vw, 420px);
+    max-height: 76vh;
+    opacity: 0.065;
   }
 }
 /* 纸纹覆于氛围插画之上，形成“画在纸背、字在纸面”的宣纸一体质感；不生成额外资源，SSR 首帧直接呈现。 */

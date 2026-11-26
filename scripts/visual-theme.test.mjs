@@ -26,6 +26,7 @@ test('背景层在暖米纸纹之上仅于桌面宽屏呈现右侧淡雅氛围�
   assert.match(allCss, /#bg\.has-art:before\{[^}]*--bg-art-image/)
   assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*background-size:contain/)
   assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*mix-blend-mode:multiply/)
+  assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*--bg-portrait-width/)
   assert.match(allCss, /#bg\.has-art\.is-post-view:before\{/)
   assert.match(allCss, /#bg\.has-art\.is-portrait\.is-post-view:before\{/)
   assert.match(allCss, /#bg:after\{[^}]*repeating-linear-gradient/)
