@@ -60,6 +60,8 @@ test('首页保持去横线无框极简文字流、手账侧栏细节与温润�
   assert.ok(indexHtml.includes('class="brand-poem"'))
   assert.ok(indexHtml.includes('class="sidebar-dock"'))
   assert.ok(indexHtml.includes('href="/feed.xml"'))
+  assert.ok(indexHtml.includes('href="mailto:ahildegardzimba1@gmail.com"'))
+  assert.match(indexHtml, /href="mailto:ahildegardzimba1@gmail\.com"[^>]*aria-label="发送邮件：ahildegardzimba1@gmail\.com"/)
   assert.equal(indexHtml.includes('class="post-thumb"'), false)
   assert.equal(indexHtml.includes('class="post-views"'), false)
   assert.match(indexHtml, /\/category\.html\?category=/)

@@ -29,9 +29,10 @@ export default {
   },
   // Footer 在页脚展示阶段读取改版仓库；留空时不生成链接，地址来自已确认的 origin，不替代原作者仓库。
   rebuiltRepository: 'https://github.com/shuo0261/HuaiXuJI',
-  // Header 桌面侧栏手账细节配置：提供简短两行诗句寄语；留空数组时不渲染诗笺块。
+  // Header 桌面侧栏手账细节配置：提供简短两行诗句寄语与底部联系邮箱；留空时不渲染对应入口。
   sidebarOpts: {
     poem: ['劝君莫惜金缕衣，', '劝君惜取少年时。'],
+    email: 'ahildegardzimba1@gmail.com',
   },
   // Layout 使用 Footer 展示本站备案；两项独立开启，未取得真实号码和详情地址时保持关闭。
   footer: {

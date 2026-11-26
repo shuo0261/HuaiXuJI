@@ -37,7 +37,7 @@
         {{ menu.title }}
       </RouterLink>
     </nav>
-    <!-- 桌面侧栏底部轻量图标入口：收纳 GitHub、RSS、站内搜索与风景面板，呼应手账个人站左下角视觉锚点。 -->
+    <!-- 桌面侧栏底部轻量图标入口：收纳 GitHub、联系邮箱、RSS、站内搜索与风景面板，呼应手账个人站左下角视觉锚点。 -->
     <div class="sidebar-dock" aria-label="站点快捷入口">
       <a
         v-if="config.rebuiltRepository"
@@ -49,6 +49,17 @@
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 19c-4.5 1.5-4.5-2.5-6-3m12 6v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V22" />
+        </svg>
+      </a>
+      <a
+        v-if="contactEmailHref"
+        :href="contactEmailHref"
+        :title="contactEmailTitle"
+        :aria-label="contactEmailTitle"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3.5 7 8.5 6 8.5-6" />
         </svg>
       </a>
       <a
@@ -112,6 +123,16 @@ const poemLines = computed(() =>
     ? config.sidebarOpts.poem.map((line) => String(line || '').trim()).filter(Boolean)
     : []
 )
+// 侧栏底部联系邮箱：兼容直接填写邮箱或 mailto: 链接，留空时隐藏入口，不加 target="_blank" 避免唤起空白标签页。
+const contactEmail = computed(() => String(config.sidebarOpts?.email || '').trim())
+const contactEmailHref = computed(() => {
+  if (!contactEmail.value) return ''
+  return /^mailto:/i.test(contactEmail.value) ? contactEmail.value : `mailto:${contactEmail.value}`
+})
+const contactEmailTitle = computed(() => {
+  const addr = contactEmail.value.replace(/^mailto:/i, '')
+  return addr ? `发送邮件：${addr}` : '联系邮箱'
+})
 const petals = ref([])
 const openPanel = () => setShowPanel(true)
 
