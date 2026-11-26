@@ -65,10 +65,101 @@ export function collectPortraitPaths(
   return [...new Set([...fromSubdir, ...fromTop])]
 }
 
+/**
+ * 轻量读取本地图片文件头的像素尺寸（仅读二进制头部，不引入重型图像解码库）。
+ * 支持 WebP（VP8X / VP8L / VP8）、PNG 与 JPEG；无法识别时返回 null，前端自动使用 CSS 默认尺寸兜底。
+ */
+export function readImageDimensions(filePath) {
+  try {
+    const fd = fs.openSync(filePath, 'r')
+    try {
+      const head = Buffer.alloc(64)
+      const bytesRead = fs.readSync(fd, head, 0, head.length, 0)
+      if (bytesRead < 24) return null
+
+      // PNG：IHDR 固定位于偏移 16..23
+      if (head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47) {
+        const width = head.readUInt32BE(16)
+        const height = head.readUInt32BE(20)
+        return width > 0 && height > 0 ? { width, height, ratio: Number((width / height).toFixed(4)) } : null
+      }
+
+      // WebP：RIFF....WEBP 后的 VP8X / VP8L / VP8 块
+      if (head.toString('ascii', 0, 4) === 'RIFF' && head.toString('ascii', 8, 12) === 'WEBP') {
+        const chunk = head.toString('ascii', 12, 16)
+        let width = 0
+        let height = 0
+        if (chunk === 'VP8X' && bytesRead >= 30) {
+          width = 1 + (head[24] | (head[25] << 8) | (head[26] << 16))
+          height = 1 + (head[27] | (head[28] << 8) | (head[29] << 16))
+        } else if (chunk === 'VP8L' && bytesRead >= 25) {
+          const bits = head.readUInt32LE(21)
+          width = (bits & 0x3fff) + 1
+          height = ((bits >> 14) & 0x3fff) + 1
+        } else if (chunk === 'VP8 ' && bytesRead >= 30) {
+          width = head.readUInt16LE(26) & 0x3fff
+          height = head.readUInt16LE(28) & 0x3fff
+        }
+        return width > 0 && height > 0 ? { width, height, ratio: Number((width / height).toFixed(4)) } : null
+      }
+
+      // JPEG：顺次扫描 SOF0/SOF2 帧头
+      if (head[0] === 0xff && head[1] === 0xd8) {
+        const full = fs.readFileSync(filePath)
+        let offset = 2
+        while (offset + 8 < full.length) {
+          if (full[offset] !== 0xff) break
+          const marker = full[offset + 1]
+          if (marker === 0xc0 || marker === 0xc1 || marker === 0xc2) {
+            const height = full.readUInt16BE(offset + 5)
+            const width = full.readUInt16BE(offset + 7)
+            return width > 0 && height > 0 ? { width, height, ratio: Number((width / height).toFixed(4)) } : null
+          }
+          const len = full.readUInt16BE(offset + 2)
+          if (len < 2) break
+          offset += 2 + len
+        }
+      }
+      return null
+    } finally {
+      fs.closeSync(fd)
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 构建期收集所有立绘的宽高比元数据，供 Layout 在选中立绘后自动统一不同构图（瘦长/标准/蹲姿横图）的视觉大小与站位。
+ */
+export function collectPortraitMetadata(
+  portraitPaths = collectPortraitPaths(),
+  topDirectory = imagesDirectory,
+  subDirectory = portraitsDirectory
+) {
+  const meta = {}
+  for (const urlPath of portraitPaths) {
+    let decoded = urlPath
+    try {
+      decoded = decodeURIComponent(urlPath)
+    } catch {
+      decoded = urlPath
+    }
+    const isSubdir = decoded.startsWith('/img/portraits/')
+    const fileName = decoded.replace(/^\/img\/(?:portraits\/)?/, '')
+    if (!fileName || fileName.includes('/') || fileName.includes('\\')) continue
+    const diskPath = path.join(isSubdir ? subDirectory : topDirectory, fileName)
+    const dims = readImageDimensions(diskPath)
+    if (dims) meta[urlPath] = dims
+  }
+  return meta
+}
+
 /** 将构建清单作为一个极小的虚拟模块交给 Layout，不额外请求清单或预加载整个图片池。 */
 export function backgroundImagesPlugin() {
   const paths = collectBackgroundPaths()
   const portraitPaths = collectPortraitPaths()
+  const portraitMeta = collectPortraitMetadata(portraitPaths)
   const moduleId = 'virtual:background-images'
   const resolvedId = `\0${moduleId}`
   return {
@@ -78,7 +169,11 @@ export function backgroundImagesPlugin() {
     },
     load(id) {
       if (id === resolvedId) {
-        return `export const portraitImages = ${JSON.stringify(portraitPaths)}\nexport default ${JSON.stringify(paths)}`
+        return [
+          `export const portraitImages = ${JSON.stringify(portraitPaths)}`,
+          `export const portraitMeta = ${JSON.stringify(portraitMeta)}`,
+          `export default ${JSON.stringify(paths)}`,
+        ].join('\n')
       }
     },
   }

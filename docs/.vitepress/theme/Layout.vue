@@ -31,10 +31,11 @@
  */
 import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
-import backgroundImages, { portraitImages } from 'virtual:background-images'
+import backgroundImages, { portraitImages, portraitMeta } from 'virtual:background-images'
 // Vite ?url 将扩展汉字与 Nerd Font 的 @font-face 拆成独立静态 CSS，不并入首屏阻塞 style.css。
 import extendedFontsUrl from './assets/maple-mono-nf-cn-extended.css?url'
 import { scheduleExtendedFontsLoad } from './extended-fonts.js'
+import { computePortraitStyleVars } from './portrait-layout.js'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import ScrollTop from './components/ScrollTop.vue'
@@ -121,7 +122,12 @@ onMounted(() => {
   const pool = usePortraitPool ? portraitImages : backgroundImages
   if (pool.length) {
     const selected = pool[Math.floor(Math.random() * pool.length)]
-    backgroundStyle.value = { '--bg-art-image': `url("${withBase(selected)}")` }
+    // 选中立绘时注入按宽高比归一化后的尺寸与站位变量，使不同构图立绘在右侧呈现接近统一的视觉体量。
+    const portraitVars = usePortraitPool ? computePortraitStyleVars(portraitMeta?.[selected]) : {}
+    backgroundStyle.value = {
+      '--bg-art-image': `url("${withBase(selected)}")`,
+      ...portraitVars,
+    }
     isPortraitArt.value = usePortraitPool
     hasBackgroundArt.value = true
   }
