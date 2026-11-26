@@ -11,45 +11,26 @@
   }
 }
 
-#tag .content {
+/* 标签云容器：仅作用于 .page 直属 ul.content（不影响筛选后的 ArchiveCard 网格）；
+   使用 flex-start + 统一 gap 自然紧凑流式排列，避免因 Tag.css 晚于 custom.css 打包而由 space-between
+   或平板定列网格把尾行标签（如仅剩 2–3 项）过度拉开。 */
+#tag .page > ul.content {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  padding: 16px;
-}
-#tag .content li {
-  list-style: none;
-}
-/* 只收紧标签入口的行距，文章筛选结果仍沿用原卡片布局。 */
-#tag .page > ul.content {
-  row-gap: 8px;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px 12px;
   margin: 0;
-  padding-block: 8px 12px;
+  padding: 12px 24px 16px;
 }
 #tag .page > ul.content > li {
-  margin-block: 0;
+  list-style: none;
+  margin: 0;
+  max-width: 100%;
 }
 /* 筛选和清除入口改用原生按钮后继承正文排版，保留原标签尺寸与文字风格。 */
 #tag button {
   font: inherit;
-}
-@media screen and (min-width: 768px) {
-  #tag .content li {
-    margin: 10px 12px;
-  }
-}
-@media screen and (min-width: 768px) and (max-width: 1023px) {
-  /* 平板标签入口按容器宽度定列，字体替换时保持行数，筛选结果仍沿用原布局。 */
-  #tag .page > ul.content {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-    justify-items: start;
-  }
-  #tag .page > ul.content > li {
-    min-width: 0;
-    max-width: calc(100% - 24px);
-    overflow-wrap: anywhere;
-  }
 }
 #tag .content li button {
   max-width: 100%;
