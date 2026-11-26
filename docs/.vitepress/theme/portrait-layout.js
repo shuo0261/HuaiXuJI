@@ -119,9 +119,9 @@ export function computePortraitStyleVars(meta) {
   const ratio = Number(meta?.ratio)
   if (!Number.isFinite(ratio) || ratio <= 0) {
     return {
-      '--bg-portrait-width': 'min(48vw, 720px)',
+      '--bg-portrait-width': 'min(44vw, 680px)',
       '--bg-portrait-height': '82vh',
-      '--bg-portrait-right': 'clamp(16px, 3vw, 56px)',
+      '--bg-portrait-right': 'clamp(20px, 3.4vw, 64px)',
       '--bg-portrait-bottom': 'clamp(14px, 2.8vh, 34px)',
       '--bg-portrait-mobile-width': 'min(68vw, 300px)',
       '--bg-portrait-mobile-height': 'min(54dvh, 440px)',
@@ -133,19 +133,19 @@ export function computePortraitStyleVars(meta) {
   const heightVh = Math.round(clamp(BASE_HEIGHT_VH * Math.sqrt(BASE_RATIO / ratio), 68, 84))
   const widthVh = Math.round(heightVh * ratio)
 
-  // 横构图/微方图放宽横向展幅上限，避免被容器宽度压扁；瘦长图保持克制上限防入侵正文区。
-  const maxVw = ratio >= 1.15 ? 52 : ratio >= 0.85 ? 48 : 44
-  const maxPx = ratio >= 1.15 ? 820 : ratio >= 0.85 ? 740 : 680
+  // 中大屏展幅上限保持克制且均衡：配合超宽屏右侧内收（--bg-portrait-wide-inset）时既饱满又不易侵入正文区。
+  const maxVw = ratio >= 1.15 ? 48 : ratio >= 0.85 ? 44 : 42
+  const maxPx = ratio >= 1.15 ? 760 : ratio >= 0.85 ? 700 : 660
 
-  // 瘦长竖图（ratio < 0.7）温和左移重心至右侧留白中段，既不贴死屏边也不撞正文；
-  // 蹲姿横图略贴右并温和抬高底边距，视觉重心与站姿角色保持统一。
-  let rightOffset = 'clamp(16px, 3vw, 56px)'
+  // 基准右侧留白以约 1492px 协调比例为准：瘦长竖图适度左移重心、横图保持自然呼吸感；
+  // 视口宽于 1492px 时由 custom.css 叠加 --bg-portrait-wide-inset 平滑内收，避免超宽屏死贴最右缘显得中间空旷。
+  let rightOffset = 'clamp(20px, 3.4vw, 64px)'
   if (ratio < 0.56) {
-    rightOffset = 'clamp(28px, 4.8vw, 88px)'
+    rightOffset = 'clamp(32px, 5vw, 96px)'
   } else if (ratio < 0.68) {
-    rightOffset = 'clamp(22px, 3.8vw, 72px)'
+    rightOffset = 'clamp(26px, 4.2vw, 80px)'
   } else if (ratio >= 1.15) {
-    rightOffset = 'clamp(10px, 2vw, 34px)'
+    rightOffset = 'clamp(16px, 2.6vw, 44px)'
   }
 
   const bottomOffset = ratio >= 1.15 ? 'clamp(24px, 5vh, 56px)' : 'clamp(14px, 2.8vh, 34px)'
