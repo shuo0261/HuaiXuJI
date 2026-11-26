@@ -1,6 +1,7 @@
 /* 首屏字体样式：仅保留拉丁/常用标点与 GB2312 常用汉字分包（core + 02..05），压缩首屏阻塞 CSS。
  * 扩展汉字（cjk-extended-*）与 Nerd Font 私用区（nerd-symbols / cjk-extended-nerd-*）
- * 已拆至 maple-mono-nf-cn-extended.css，由 Layout 挂载后在浏览器空闲期非阻塞加载。
+ * 已拆至 public/fonts/maple-mono-nf-cn/maple-mono-nf-cn-extended.css（不经 Rollup 产出额外 .css），
+ * 由 Layout 挂载后在浏览器空闲期非阻塞加载。
  * 来源、许可与分包规则见 public/fonts/maple-mono-nf-cn/README.txt。 */
 @font-face {
   font-family: 'Maple Mono NF CN';
