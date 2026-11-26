@@ -30,7 +30,20 @@ test('背景层在暖米纸纹之上支持小/中/大屏三档水印适配，并
   assert.match(allCss, /@media\s*\(min-width:\s*1200px\)\{#bg\.has-art:before\{[^}]*\}#bg\.has-art\.is-portrait:before\{/)
   assert.match(allCss, /@media\s*\(min-width:\s*1024px\)\s*and\s*\(max-height:\s*760px\)/)
   assert.match(allCss, /#bg\.has-art\.is-post-view:before\{/)
-  assert.match(allCss, /#bg\.has-art\.is-portrait\.is-post-view:before\{/)
+  assert.match(allCss, /#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.12\}/)
+  assert.match(
+    allCss,
+    /@media\s*\(min-width:\s*768px\)\{[^@]*#bg\.has-art\.is-portrait:before\{[^}]*opacity:0?\.16[^}]*\}[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.16\}/
+  )
+  assert.match(
+    allCss,
+    /@media\s*\(min-width:\s*1200px\)\{[^@]*#bg\.has-art\.is-portrait:before\{[^}]*opacity:0?\.21[^}]*\}[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.21\}/
+  )
+  // 1600px 以上文章页通过定位/尺寸避让右侧目录，同时保持立绘 0.21 透明度与外部一致，避免切页忽明忽暗。
+  assert.match(
+    allCss,
+    /@media\s*\(min-width:\s*1600px\)\{[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{[^}]*right:12px[^}]*max-width:min\(26vw,380px\)[^}]*max-height:68vh[^}]*opacity:0?\.21/
+  )
   assert.match(allCss, /#bg:after\{[^}]*repeating-linear-gradient/)
 })
 

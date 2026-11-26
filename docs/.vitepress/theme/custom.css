@@ -473,12 +473,13 @@ button {
     linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.96) 8%, rgba(0, 0, 0, 0.88) 76%, transparent 100%);
   mask-composite: intersect;
 }
-/* 手机端文章详情页进一步收轻水印，确保小屏长文阅读零干扰。 */
+/* 手机端文章详情页：普通场景图继续收轻；立绘本身已有 0.12 低透明度且正文区由 --surface-reading 托底，
+   文章页立绘与外部保持同一透明度（0.12），避免进出文章页出现忽明忽暗的突兀反差。 */
 #bg.has-art.is-post-view::before {
   opacity: 0.045;
 }
 #bg.has-art.is-portrait.is-post-view::before {
-  opacity: 0.065;
+  opacity: 0.12;
 }
 @media (min-width: 768px) {
   /* 中屏（768–1199px）平板与窄桌面档：立绘移至右侧舒展站位，克制透明度与展幅兼顾氛围和正文清晰度。 */
@@ -511,11 +512,12 @@ button {
       linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 94%, transparent 100%);
     mask-composite: intersect;
   }
+  /* 中屏文章页：普通场景图收轻；立绘保持与外部一致的 0.16 透明度，覆盖通用 .is-post-view 降透明规则。 */
   #bg.has-art.is-post-view::before {
     opacity: 0.06;
   }
   #bg.has-art.is-portrait.is-post-view::before {
-    opacity: 0.08;
+    opacity: 0.16;
   }
 }
 @media (min-width: 1200px) {
@@ -535,24 +537,28 @@ button {
       linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     mask-composite: intersect;
   }
+  /* 大屏文章页：普通场景图收轻；立绘保持与外部一致的 0.21 透明度，依靠正文浅米白底保障阅读清晰。 */
   #bg.has-art.is-post-view::before {
     opacity: 0.07;
   }
   #bg.has-art.is-portrait.is-post-view::before {
-    opacity: 0.1;
+    opacity: 0.21;
   }
 }
 @media (min-width: 1600px) {
-  /* 1600px 以上文章页右侧展示 ArticleToc 桌面目录：画卷与立绘主动收窄并降为极淡衬托，避免与目录文字重叠干扰。 */
+  /* 1600px 以上文章页右侧展示 ArticleToc 桌面目录：
+     普通场景画卷收窄并收轻；立绘保持与外部一致的 0.21 透明度，改为通过靠右下角定位与收紧宽高避让目录，
+     在保障目录和正文可读性的同时消除进入文章页时立绘突然变暗的反差。 */
   #bg.has-art.is-post-view::before {
     width: min(34vw, 480px);
     opacity: 0.04;
   }
   #bg.has-art.is-portrait.is-post-view::before {
-    right: 16px;
-    max-width: min(30vw, 420px);
-    max-height: 76vh;
-    opacity: 0.065;
+    right: 12px;
+    bottom: clamp(10px, 2vh, 24px);
+    max-width: min(26vw, 380px);
+    max-height: 68vh;
+    opacity: 0.21;
   }
 }
 /* 纸纹覆于氛围插画之上，形成“画在纸背、字在纸面”的宣纸一体质感；不生成额外资源，SSR 首帧直接呈现。 */
