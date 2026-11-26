@@ -108,12 +108,14 @@ test('立绘尺寸解析与视觉归一化覆盖不同长宽比（瘦长/标准/
   const fallback = computePortraitStyleVars(null)
 
   assert.equal(standard['--bg-portrait-height'], '82vh')
+  assert.match(standard['--bg-portrait-right'], /64px/)
   assert.equal(slim['--bg-portrait-height'], '84vh')
-  assert.match(slim['--bg-portrait-right'], /88px/)
+  assert.match(slim['--bg-portrait-right'], /96px/)
   assert.equal(wide['--bg-portrait-height'], '68vh')
-  assert.match(wide['--bg-portrait-width'], /820px/)
+  assert.match(wide['--bg-portrait-width'], /760px/)
   assert.match(wide['--bg-portrait-bottom'], /56px/)
   assert.equal(fallback['--bg-portrait-height'], '82vh')
+  assert.match(fallback['--bg-portrait-width'], /680px/)
   assert.match(standard['--bg-portrait-mobile-width'], /68vw/)
 })
 
