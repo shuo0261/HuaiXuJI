@@ -1,9 +1,10 @@
 <template>
   <!-- 原 Aurora App.vue 的根 <div id="app"> 由 VitePress 挂载根节点承担，此处不再嵌套重复 id -->
-  <!-- #bg 在桌面宽屏右侧叠加淡雅半透明氛围画卷；立绘池非空时自动启用 is-portrait 完整人物水印，文章页打上 is-post-view 避让右侧目录。 -->
+  <!-- #bg 在大屏、中屏与小屏下按屏幕档位呈现淡雅氛围水印；立绘池非空时启用 is-portrait，文章页打上 is-post-view 主动收敛避让。 -->
   <div
     id="bg"
     :class="{ 'has-art': hasBackgroundArt, 'is-portrait': isPortraitArt, 'is-post-view': isPostView }"
+    :data-screen-tier="screenTier"
     :style="backgroundStyle"
     aria-hidden="true"
   ></div>
@@ -31,11 +32,11 @@
  */
 import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
-import backgroundImages, { portraitImages, portraitMeta } from 'virtual:background-images'
+import backgroundImages, { portraitImages, portraitMeta, backgroundMeta } from 'virtual:background-images'
 // Vite ?url 将扩展汉字与 Nerd Font 的 @font-face 拆成独立静态 CSS，不并入首屏阻塞 style.css。
 import extendedFontsUrl from './assets/maple-mono-nf-cn-extended.css?url'
 import { scheduleExtendedFontsLoad } from './extended-fonts.js'
-import { computePortraitStyleVars } from './portrait-layout.js'
+import { computePortraitStyleVars, selectBackgroundForViewport } from './portrait-layout.js'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import ScrollTop from './components/ScrollTop.vue'
@@ -71,6 +72,7 @@ provide('hasInternalHistory', hasNavigated)
 const backgroundStyle = ref({})
 const hasBackgroundArt = ref(false)
 const isPortraitArt = ref(false)
+const screenTier = ref('')
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
 let cancelExtendedFonts = null
@@ -115,20 +117,23 @@ watch(
 progressStart()
 
 onMounted(() => {
-  // 全局 Layout 只在本次完整打开时选一次；路由只替换 main 内视图，不重复抽图或启动轮播。
-  // 优先从角色立绘池（docs/public/img/portraits/ 或命名含 portrait/stand/立绘）抽图并启用立绘水印模式；
-  // 尚未放入立绘时，自动回退到顶层普通背景池；窄屏与移动端隐藏 #bg::before，不发起图片请求。
-  const usePortraitPool = Array.isArray(portraitImages) && portraitImages.length > 0
-  const pool = usePortraitPool ? portraitImages : backgroundImages
-  if (pool.length) {
-    const selected = pool[Math.floor(Math.random() * pool.length)]
-    // 选中立绘时注入按宽高比归一化后的尺寸与站位变量，使不同构图立绘在右侧呈现接近统一的视觉体量。
-    const portraitVars = usePortraitPool ? computePortraitStyleVars(portraitMeta?.[selected]) : {}
+  // 全局 Layout 只在本次完整打开时按当前视口档位（small/medium/large）选图一次；站内切页保持同一背景不闪烁。
+  const picked = selectBackgroundForViewport({
+    portraitImages,
+    backgroundImages,
+    portraitMeta,
+    backgroundMeta,
+    viewportWidth: window.innerWidth,
+  })
+  screenTier.value = picked.tier
+  if (picked.selected) {
+    // 选中立绘时注入按宽高比归一化后的桌面与手机端尺寸变量；普通场景图由 CSS 响应式规则控制。
+    const portraitVars = picked.isPortrait ? computePortraitStyleVars(picked.meta) : {}
     backgroundStyle.value = {
-      '--bg-art-image': `url("${withBase(selected)}")`,
+      '--bg-art-image': `url("${withBase(picked.selected)}")`,
       ...portraitVars,
     }
-    isPortraitArt.value = usePortraitPool
+    isPortraitArt.value = picked.isPortrait
     hasBackgroundArt.value = true
   }
   updateMobileState()

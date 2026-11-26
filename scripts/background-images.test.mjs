@@ -11,7 +11,11 @@ import {
   MAX_BACKGROUND_BYTES,
   readImageDimensions,
 } from '../docs/.vitepress/background-images.js'
-import { computePortraitStyleVars } from '../docs/.vitepress/theme/portrait-layout.js'
+import {
+  computePortraitStyleVars,
+  resolveScreenTier,
+  selectBackgroundForViewport,
+} from '../docs/.vitepress/theme/portrait-layout.js'
 
 // 在独立临时目录验证构建清单，不写入用户图片池，也不要求测试文件拥有有效图片内容。
 test('缺失或空图片目录生成空清单', () => {
@@ -110,4 +114,66 @@ test('立绘尺寸解析与视觉归一化覆盖不同长宽比（瘦长/标准/
   assert.match(wide['--bg-portrait-width'], /820px/)
   assert.match(wide['--bg-portrait-bottom'], /56px/)
   assert.equal(fallback['--bg-portrait-height'], '82vh')
+  assert.match(standard['--bg-portrait-mobile-width'], /68vw/)
+})
+
+test('按视口宽度划分小/中/大屏三档并按尺寸长宽比筛选候选图，空档位自动回退可用图池', () => {
+  assert.equal(resolveScreenTier(390), 'small')
+  assert.equal(resolveScreenTier(768), 'medium')
+  assert.equal(resolveScreenTier(1440), 'large')
+
+  const portraitImages = [
+    '/img/portraits/yae.webp',
+    '/img/portraits/rosaria.webp',
+    '/img/portraits/razor.webp',
+  ]
+  const portraitMeta = {
+    '/img/portraits/yae.webp': { width: 719, height: 891, ratio: 0.807 },
+    '/img/portraits/rosaria.webp': { width: 3240, height: 5220, ratio: 0.6207 },
+    '/img/portraits/razor.webp': { width: 1080, height: 770, ratio: 1.4026 },
+  }
+
+  // 小屏应仅挑选轻快竖构图（避开 5K 超大图与 1.40 横图）。
+  const smallPick = selectBackgroundForViewport({
+    portraitImages,
+    portraitMeta,
+    viewportWidth: 390,
+    random: () => 0,
+  })
+  assert.equal(smallPick.tier, 'small')
+  assert.equal(smallPick.isPortrait, true)
+  assert.deepEqual(smallPick.candidates, ['/img/portraits/yae.webp'])
+  assert.equal(smallPick.selected, '/img/portraits/yae.webp')
+
+  // 大屏允许高分辨率与宽构图一并入选。
+  const largePick = selectBackgroundForViewport({
+    portraitImages,
+    portraitMeta,
+    viewportWidth: 1440,
+    random: () => 0.99,
+  })
+  assert.equal(largePick.tier, 'large')
+  assert.equal(largePick.candidates.length, 3)
+  assert.equal(largePick.selected, '/img/portraits/razor.webp')
+
+  // 当小屏池全为 5K 超大图导致严格档位为空时，应自动回退到可用竖图，绝不空选。
+  const fallbackPick = selectBackgroundForViewport({
+    portraitImages: ['/img/portraits/rosaria.webp', '/img/portraits/razor.webp'],
+    portraitMeta,
+    viewportWidth: 390,
+    random: () => 0,
+  })
+  assert.deepEqual(fallbackPick.candidates, ['/img/portraits/rosaria.webp'])
+  assert.equal(fallbackPick.selected, '/img/portraits/rosaria.webp')
+
+  // 立绘池为空时自动回退普通场景背景池，同样保证小屏可正常出图。
+  const sceneFallback = selectBackgroundForViewport({
+    portraitImages: [],
+    backgroundImages: ['/img/scene.jpg'],
+    backgroundMeta: { '/img/scene.jpg': { width: 1920, height: 1080, ratio: 1.7778 } },
+    viewportWidth: 390,
+    random: () => 0,
+  })
+  assert.equal(sceneFallback.isPortrait, false)
+  assert.equal(sceneFallback.selected, '/img/scene.jpg')
 })

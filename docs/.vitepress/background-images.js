@@ -130,15 +130,16 @@ export function readImageDimensions(filePath) {
 }
 
 /**
- * 构建期收集所有立绘的宽高比元数据，供 Layout 在选中立绘后自动统一不同构图（瘦长/标准/蹲姿横图）的视觉大小与站位。
+ * 构建期收集背景池与立绘池的像素宽高元数据（支持 WebP/PNG/JPEG）。
+ * 供前端按屏幕档位（大屏/中屏/小屏）筛选合适构图与分辨率的候选项，并在选中立绘后归一化视觉体量。
  */
-export function collectPortraitMetadata(
-  portraitPaths = collectPortraitPaths(),
+export function collectImageMetadata(
+  imagePaths,
   topDirectory = imagesDirectory,
   subDirectory = portraitsDirectory
 ) {
   const meta = {}
-  for (const urlPath of portraitPaths) {
+  for (const urlPath of imagePaths) {
     let decoded = urlPath
     try {
       decoded = decodeURIComponent(urlPath)
@@ -155,11 +156,21 @@ export function collectPortraitMetadata(
   return meta
 }
 
+/** 保持既有导出名兼容：默认收集立绘池元数据。 */
+export function collectPortraitMetadata(
+  portraitPaths = collectPortraitPaths(),
+  topDirectory = imagesDirectory,
+  subDirectory = portraitsDirectory
+) {
+  return collectImageMetadata(portraitPaths, topDirectory, subDirectory)
+}
+
 /** 将构建清单作为一个极小的虚拟模块交给 Layout，不额外请求清单或预加载整个图片池。 */
 export function backgroundImagesPlugin() {
   const paths = collectBackgroundPaths()
   const portraitPaths = collectPortraitPaths()
-  const portraitMeta = collectPortraitMetadata(portraitPaths)
+  const portraitMeta = collectImageMetadata(portraitPaths)
+  const backgroundMeta = collectImageMetadata(paths)
   const moduleId = 'virtual:background-images'
   const resolvedId = `\0${moduleId}`
   return {
@@ -172,6 +183,7 @@ export function backgroundImagesPlugin() {
         return [
           `export const portraitImages = ${JSON.stringify(portraitPaths)}`,
           `export const portraitMeta = ${JSON.stringify(portraitMeta)}`,
+          `export const backgroundMeta = ${JSON.stringify(backgroundMeta)}`,
           `export default ${JSON.stringify(paths)}`,
         ].join('\n')
       }
