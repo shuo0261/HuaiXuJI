@@ -39,10 +39,11 @@ test('背景层在暖米纸纹之上支持小/中/大屏三档水印适配，并
     allCss,
     /@media\s*\(min-width:\s*1200px\)\{[^@]*#bg\.has-art\.is-portrait:before\{[^}]*opacity:0?\.21[^}]*\}[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.21\}/
   )
-  // 1600px 以上文章页通过定位/尺寸避让右侧目录，同时保持立绘 0.21 透明度与外部一致，避免切页忽明忽暗。
+  // 1600px 以上文章页显式复用 --bg-portrait-* 尺寸/站位与 0.21 透明度，避免被通用 .is-post-view 压小或挤入右下角，
+  // 仅以温和上限（42vw/660px、82vh）和提前左侧柔边克制避让右侧目录。
   assert.match(
     allCss,
-    /@media\s*\(min-width:\s*1600px\)\{[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{[^}]*right:12px[^}]*max-width:min\(26vw,380px\)[^}]*max-height:68vh[^}]*opacity:0?\.21/
+    /@media\s*\(min-width:\s*1600px\)\{[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{[^}]*width:var\(--bg-portrait-width,\s*min\(48vw,\s*720px\)\)[^}]*right:var\(--bg-portrait-right,[^}]*bottom:var\(--bg-portrait-bottom,[^}]*max-width:min\(42vw,\s*660px\)[^}]*max-height:min\(82vh,\s*calc\(100vh - 48px\)\)[^}]*opacity:0?\.21[^}]*mask-image:linear-gradient\(to left,rgba\(0,0,0,\.96\) 56%/
   )
   assert.match(allCss, /#bg:after\{[^}]*repeating-linear-gradient/)
 })

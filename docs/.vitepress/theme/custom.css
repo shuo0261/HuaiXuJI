@@ -547,18 +547,25 @@ button {
 }
 @media (min-width: 1600px) {
   /* 1600px 以上文章页右侧展示 ArticleToc 桌面目录：
-     普通场景画卷收窄并收轻；立绘保持与外部一致的 0.21 透明度，改为通过靠右下角定位与收紧宽高避让目录，
-     在保障目录和正文可读性的同时消除进入文章页时立绘突然变暗的反差。 */
+     普通场景画卷收窄并收轻；立绘显式沿用 --bg-portrait-* 尺寸与站位并保持 0.21 透明度，
+     避免被上方通用 .is-post-view 的窄宽规则压小或缩进右下角，仅以温和上限与稍提前的左侧柔边避让目录。 */
   #bg.has-art.is-post-view::before {
     width: min(34vw, 480px);
     opacity: 0.04;
   }
   #bg.has-art.is-portrait.is-post-view::before {
-    right: 12px;
-    bottom: clamp(10px, 2vh, 24px);
-    max-width: min(26vw, 380px);
-    max-height: 68vh;
+    width: var(--bg-portrait-width, min(48vw, 720px));
+    right: var(--bg-portrait-right, clamp(16px, 3vw, 56px));
+    bottom: var(--bg-portrait-bottom, clamp(14px, 2.8vh, 34px));
+    max-width: min(42vw, 660px);
+    max-height: min(82vh, calc(100vh - 48px));
     opacity: 0.21;
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 56%, rgba(0, 0, 0, 0.5) 80%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 56%, rgba(0, 0, 0, 0.5) 80%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
+    mask-composite: intersect;
   }
 }
 /* 纸纹覆于氛围插画之上，形成“画在纸背、字在纸面”的宣纸一体质感；不生成额外资源，SSR 首帧直接呈现。 */
