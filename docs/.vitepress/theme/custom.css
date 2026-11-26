@@ -431,51 +431,103 @@ button {
   overflow: hidden;
   pointer-events: none;
 }
-/* 桌面与宽平板右侧淡雅背景氛围层：复用 Layout 注入的 --bg-art-image，以低不透明度与柔边遮罩融入暖米纸面；
-   断点放宽至 960px 避免窗口略缩时立绘突然消失，960px 以下窄屏/移动端继续隐藏且不发起背景图请求。 */
+/* 全尺寸淡雅背景氛围层：复用 Layout 按屏幕档位注入的 --bg-art-image，
+   小屏（<768px）、中屏（768–1199px）、大屏（>=1200px）分别控制定位、尺寸与透明度，
+   在暖米纸纹之上营造轻柔画卷层次，同时保证手机端文字清晰可读且文章页避让右侧目录。 */
 #bg::before {
   content: '';
   display: none;
 }
-@media (min-width: 960px) {
+#bg.has-art::before {
+  display: block;
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 42dvh;
+  background-image: var(--bg-art-image);
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+  filter: saturate(0.62) contrast(0.84) brightness(1.1) sepia(0.08);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.88) 28%, rgba(0, 0, 0, 0.35) 68%, transparent 100%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.88) 28%, rgba(0, 0, 0, 0.35) 68%, transparent 100%);
+  transition: opacity 260ms ease-out;
+}
+/* 手机端/小屏立绘水印：轻柔停驻右下角，低不透明度（0.12）+ 左/顶柔边渐隐，避免正文发糊或被遮挡。 */
+#bg.has-art.is-portrait::before {
+  inset: auto 0 0 auto;
+  right: 4px;
+  bottom: max(4px, env(safe-area-inset-bottom));
+  width: var(--bg-portrait-mobile-width, min(68vw, 300px));
+  height: var(--bg-portrait-mobile-height, min(54dvh, 440px));
+  background-position: right bottom;
+  background-size: contain;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  filter: saturate(0.62) contrast(0.82) brightness(1.1) sepia(0.08);
+  -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 62%, rgba(0, 0, 0, 0.45) 86%, transparent 100%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.96) 8%, rgba(0, 0, 0, 0.88) 76%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 62%, rgba(0, 0, 0, 0.45) 86%, transparent 100%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.96) 8%, rgba(0, 0, 0, 0.88) 76%, transparent 100%);
+  mask-composite: intersect;
+}
+/* 手机端文章详情页进一步收轻水印，确保小屏长文阅读零干扰。 */
+#bg.has-art.is-post-view::before {
+  opacity: 0.045;
+}
+#bg.has-art.is-portrait.is-post-view::before {
+  opacity: 0.065;
+}
+@media (min-width: 768px) {
+  /* 中屏（768–1199px）平板与窄桌面档：立绘移至右侧舒展站位，克制透明度与展幅兼顾氛围和正文清晰度。 */
   #bg.has-art::before {
-    display: block;
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(50vw, 720px);
-    background-image: var(--bg-art-image);
+    inset: 0 0 0 auto;
+    width: min(46vw, 560px);
+    height: auto;
     background-position: right bottom;
-    background-repeat: no-repeat;
-    background-size: cover;
-    opacity: 0.13;
-    mix-blend-mode: multiply;
-    filter: saturate(0.66) contrast(0.88) brightness(1.08) sepia(0.06);
-    /* 左侧与顶部大范围柔边渐隐，使普通横幅画卷自然溶进暖米纸底而不割裂正文阅读区。 */
+    opacity: 0.1;
+    filter: saturate(0.66) contrast(0.86) brightness(1.08) sepia(0.07);
     -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 20%, rgba(0, 0, 0, 0.42) 60%, transparent 100%),
       linear-gradient(to top, rgba(0, 0, 0, 0.94) 66%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.92) 20%, rgba(0, 0, 0, 0.42) 60%, transparent 100%),
       linear-gradient(to top, rgba(0, 0, 0, 0.94) 66%, transparent 100%);
     mask-composite: intersect;
-    transition: opacity 260ms ease-out;
   }
-  /* 原神角色立绘专用水印模式：由 portrait-layout.js 按每张图真实宽高比注入尺寸与右侧重心变量；
-     通过低对比度（contrast 0.84）+ 微提亮（brightness 1.08）+ 轻暖调（sepia 0.08）平衡深色与浅色角色明暗反差，
-     使不同立绘在暖米纸面上呈现一致的淡彩水墨水印观感。 */
   #bg.has-art.is-portrait::before {
-    top: auto;
-    right: var(--bg-portrait-right, clamp(16px, 3vw, 56px));
-    bottom: var(--bg-portrait-bottom, clamp(14px, 2.8vh, 34px));
-    width: var(--bg-portrait-width, min(48vw, 720px));
-    height: var(--bg-portrait-height, 82vh);
-    max-height: calc(100vh - 48px);
-    background-position: right bottom;
-    background-size: contain;
-    opacity: 0.21;
-    mix-blend-mode: multiply;
+    inset: auto var(--bg-portrait-right, clamp(10px, 2vw, 28px)) var(--bg-portrait-bottom, clamp(12px, 2.5vh, 28px)) auto;
+    width: var(--bg-portrait-width, min(44vw, 500px));
+    height: var(--bg-portrait-height, 76vh);
+    max-width: min(44vw, 500px);
+    max-height: 78vh;
+    opacity: 0.16;
     filter: saturate(0.68) contrast(0.84) brightness(1.08) sepia(0.08);
+    -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 66%, rgba(0, 0, 0, 0.58) 88%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 94%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 66%, rgba(0, 0, 0, 0.58) 88%, transparent 100%),
+      linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 94%, transparent 100%);
+    mask-composite: intersect;
+  }
+  #bg.has-art.is-post-view::before {
+    opacity: 0.06;
+  }
+  #bg.has-art.is-portrait.is-post-view::before {
+    opacity: 0.08;
+  }
+}
+@media (min-width: 1200px) {
+  /* 大屏（>=1200px）桌面档：完整释放按长宽比归一化后的右侧立绘尺寸与暖米宣纸融合质感。 */
+  #bg.has-art::before {
+    width: min(50vw, 720px);
+    opacity: 0.13;
+  }
+  #bg.has-art.is-portrait::before {
+    max-width: none;
+    max-height: calc(100vh - 48px);
+    opacity: 0.21;
     -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.98) 68%, rgba(0, 0, 0, 0.62) 88%, transparent 100%),
       linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     -webkit-mask-composite: source-in;
@@ -483,27 +535,11 @@ button {
       linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.98) 6%, rgba(0, 0, 0, 0.98) 95%, transparent 100%);
     mask-composite: intersect;
   }
-  /* 文章详情页进一步收轻右侧画卷与立绘存在感，优先保证长文阅读专注度。 */
   #bg.has-art.is-post-view::before {
     opacity: 0.07;
   }
   #bg.has-art.is-portrait.is-post-view::before {
     opacity: 0.1;
-  }
-}
-@media (min-width: 960px) and (max-width: 1199px) {
-  /* 中等窗口缓冲档：收窄立绘展幅并略降不透明度，确保窗口略缩时平滑过渡而非突然消失，同时不抢正文对比度。 */
-  #bg.has-art::before {
-    opacity: 0.09;
-  }
-  #bg.has-art.is-portrait::before {
-    right: clamp(8px, 1.8vw, 24px);
-    max-width: min(40vw, 460px);
-    max-height: 76vh;
-    opacity: 0.14;
-  }
-  #bg.has-art.is-portrait.is-post-view::before {
-    opacity: 0.07;
   }
 }
 @media (min-width: 1600px) {

@@ -14,7 +14,7 @@ test('全站保持统一的本地 Maple Mono NF CN 字体体系与轻薄卡片�
   assert.match(allCss, /--card-radius:\s*8px/)
 })
 
-test('背景层在暖米纸纹之上仅于桌面宽屏呈现右侧淡雅氛围层，支持立绘水印模式并在文章页收敛避让', () => {
+test('背景层在暖米纸纹之上支持小/中/大屏三档水印适配，并在文章页收敛避让', () => {
   const cssDir = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
   const allCss = fs.readdirSync(cssDir)
     .filter((f) => f.endsWith('.css'))
@@ -22,13 +22,12 @@ test('背景层在暖米纸纹之上仅于桌面宽屏呈现右侧淡雅氛围�
     .join('\n')
 
   assert.doesNotMatch(allCss, /#bg\{[^}]*background-image:none!important/)
-  assert.match(allCss, /#bg:before\{[^}]*display:none/)
-  assert.match(allCss, /@media\s*\(min-width:\s*960px\)\{[^}]*#bg\.has-art:before\{[^}]*--bg-art-image/)
+  assert.match(allCss, /#bg\.has-art:before\{[^}]*--bg-art-image/)
+  assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*--bg-portrait-mobile-width/)
   assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*background-size:contain/)
   assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*mix-blend-mode:multiply/)
-  assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*contrast\(\.?84\)/)
-  assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*--bg-portrait-width/)
-  assert.match(allCss, /@media\s*\(min-width:\s*960px\)\s*and\s*\(max-width:\s*1199px\)/)
+  assert.match(allCss, /@media\s*\(min-width:\s*768px\)\{#bg\.has-art:before\{[^}]*\}#bg\.has-art\.is-portrait:before\{[^}]*--bg-portrait-width/)
+  assert.match(allCss, /@media\s*\(min-width:\s*1200px\)\{#bg\.has-art:before\{[^}]*\}#bg\.has-art\.is-portrait:before\{/)
   assert.match(allCss, /@media\s*\(min-width:\s*1024px\)\s*and\s*\(max-height:\s*760px\)/)
   assert.match(allCss, /#bg\.has-art\.is-post-view:before\{/)
   assert.match(allCss, /#bg\.has-art\.is-portrait\.is-post-view:before\{/)
