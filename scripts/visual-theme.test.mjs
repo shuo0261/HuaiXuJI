@@ -67,3 +67,19 @@ test('首页保持去横线无框极简文字流、手账侧栏细节与温润�
   assert.doesNotMatch(allCss, /#home \.content \.post-summary\{[^}]*border-bottom:1px solid/)
   assert.match(allCss, /--post-hover-bg:/)
 })
+
+test('标签页采用自然紧凑的 flex-start 流式布局与统一 gap，避免尾行标签被 space-between 或定列网格拉开', () => {
+  const cssDir = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
+  const allCss = fs.readdirSync(cssDir)
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => fs.readFileSync(new URL(f, cssDir), 'utf8'))
+    .join('\n')
+
+  assert.doesNotMatch(allCss, /#tag[^{]*\.content\{[^}]*justify-content:space-between/)
+  assert.doesNotMatch(allCss, /#tag \.page>ul\.content\{[^}]*display:grid/)
+  assert.match(
+    allCss,
+    /#tag \.page>ul\.content\{[^}]*display:flex[^}]*flex-wrap:wrap[^}]*justify-content:flex-start[^}]*gap:10px 12px/
+  )
+  assert.match(allCss, /#tag \.page>ul\.content>li\{[^}]*margin:0/)
+})
