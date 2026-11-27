@@ -18,19 +18,6 @@
   </main>
   <Footer />
   </div>
-  <!-- 纸背立绘/画卷轻提示与手动换图入口：仅客户端挂载有图时显示，桌面收于右下花朵旁，手机回流到页脚下方避免遮挡正文与回顶键。 -->
-  <div v-if="hasBackgroundArt && backgroundArtName" class="bg-art-dock" role="region" aria-label="纸背画卷切换">
-    <span class="bg-art-name">{{ isPortraitArt ? '纸背' : '画卷' }} · {{ backgroundArtName }}</span>
-    <button
-      v-if="canSwitchBackground"
-      type="button"
-      class="bg-art-switch cursor"
-      :aria-label="isPortraitArt ? '换一张纸背立绘' : '换一张背景画卷'"
-      @click="switchBackgroundArt"
-    >
-      换一张
-    </button>
-  </div>
   <!-- Panel 默认隐藏，仅在用户首次点击底部彩蛋按钮触发 showPanel 时才按需加载其组件与二维码/主题子块。 -->
   <Panel v-if="panelActivated" />
   <ScrollTop />
@@ -164,11 +151,20 @@ function applyBackgroundSelection(exclude = '') {
   }
 }
 
-/** 访客手动切换纸背立绘/背景画卷：按当前视口档位避开当前图重抽，不刷新页面也不打断阅读位置。 */
+/** 访客在“背景主题”弹窗内手动切换纸背立绘/背景画卷：按当前视口档位避开当前图重抽，不刷新页面也不打断阅读位置。 */
 function switchBackgroundArt() {
   if (typeof window === 'undefined' || !canSwitchBackground.value) return
   applyBackgroundSelection(currentBackgroundPath.value)
 }
+
+// 向下提供当前背景立绘状态与安全换图回调，供 Panel 内的 Theme.vue 展示与触发，页面角落不再悬挂多余浮标。
+provide('backgroundArtControl', {
+  hasArt: hasBackgroundArt,
+  isPortrait: isPortraitArt,
+  name: backgroundArtName,
+  canSwitch: canSwitchBackground,
+  switchArt: switchBackgroundArt,
+})
 
 onMounted(() => {
   // 全局 Layout 只在本次完整打开时按当前视口档位（small/medium/large）自动选图一次；站内切页保持同一背景不闪烁。
@@ -233,11 +229,4 @@ function scrollTopInstant() {
   #app .site-shell { margin-left: max(24px, calc((100vw - 1450px) / 2)); margin-right: 244px; }
 }
 @media (max-width: 767px) { #app .site-shell .main { width: calc(100% - 28px); margin-top: 20px; } }
-/* 纸背立绘轻提示：桌面停靠右下花朵按钮左侧保持低存在感，移动端回流到页脚下居中不遮挡正文与回顶键。 */
-.bg-art-dock { position: fixed; right: 54px; bottom: 10px; z-index: var(--zindex-2); display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--surface-border); border-radius: 999px; background: var(--surface-reading); color: var(--text-muted); font-size: var(--font-size-small); line-height: 1.4; opacity: 0.72; transition: opacity 160ms ease-out; }
-.bg-art-dock:is(:hover, :focus-within) { opacity: 1; }
-.bg-art-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bg-art-switch { padding: 2px 6px; border-left: 1px solid var(--surface-border); background: transparent; color: var(--link-color); font-size: var(--font-size-small); }
-.bg-art-switch:hover { text-decoration: underline; }
-@media (max-width: 767px) { .bg-art-dock { position: static; display: flex; width: fit-content; margin: 10px auto 0; opacity: 0.88; } }
 </style>
