@@ -1,9 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { loadSidebarPoems } from '../docs/.vitepress/sidebar-poems.js'
 import {
   countPoemChars,
+  DEFAULT_SIDEBAR_POEM,
   nextPoemStep,
+  parseSidebarPoemsText,
+  pickRandomPoem,
   POEM_TYPEWRITER_TIMINGS,
   slicePoemLines,
 } from '../docs/.vitepress/theme/poem-typewriter.js'
@@ -153,4 +159,47 @@ test('侧栏诗句循环逐字输入与退格删除按两行顺序流转，且�
   const themeFile = fs.readdirSync(chunksDir).find((f) => f.startsWith('theme.') && f.endsWith('.js'))
   const themeJs = fs.readFileSync(new URL(themeFile, chunksDir), 'utf8')
   assert.ok(themeJs.includes('prefers-reduced-motion: reduce'))
+  assert.ok(themeJs.includes('人间有味是清欢。') && themeJs.includes('行到水穷处，'), '构建首屏应注入独立诗句数据文件条目')
+})
+
+test('侧栏诗句数据文件支持注释、单行与双行拆分、缺失/空内容默认回退，且随机抽句避开连续重复', () => {
+  // 1) 真实维护文件 docs/sidebar-poems.txt 可正确加载且首条为默认诗句。
+  const loaded = loadSidebarPoems()
+  assert.ok(loaded.length >= 2, '独立诗句文件应至少包含多条可轮换诗句')
+  assert.deepEqual(loaded[0], [...DEFAULT_SIDEBAR_POEM])
+  assert.ok(loaded.some((entry) => entry.length === 1), '应包含单行语录示例')
+  assert.ok(loaded.some((entry) => entry.length === 2), '应包含两行诗句示例')
+
+  // 2) 文本解析：跳过注释与空行，支持半角/全角竖线拆分，单行切片同样补齐 2 行固定槽位防跳动。
+  const parsed = parseSidebarPoemsText('\uFEFF# 注释\n\n  人间有味是清欢。 \n行到水穷处，｜坐看云起时。\n第一句|第二句|第三句\n')
+  assert.deepEqual(parsed, [
+    ['人间有味是清欢。'],
+    ['行到水穷处，', '坐看云起时。'],
+    ['第一句', '第二句 第三句'],
+  ])
+  assert.deepEqual(slicePoemLines(['人间有味是清欢。'], 4, 2), {
+    visibleLines: ['人间有味', ''],
+    caretLineIndex: 0,
+  })
+
+  // 3) 文件缺失、空文件或仅含注释时稳妥回退默认诗句。
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'huaixu-poems-'))
+  try {
+    assert.deepEqual(loadSidebarPoems(path.join(dir, 'missing.txt')), [[...DEFAULT_SIDEBAR_POEM]])
+    const emptyFile = path.join(dir, 'empty.txt')
+    fs.writeFileSync(emptyFile, '# 仅注释\n   \n', 'utf8')
+    assert.deepEqual(loadSidebarPoems(emptyFile), [[...DEFAULT_SIDEBAR_POEM]])
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+
+  // 4) 随机抽句在多条时避开上一条，单条或空列表不抛错。
+  const pool = [
+    ['劝君莫惜金缕衣，', '劝君惜取少年时。'],
+    ['人间有味是清欢。'],
+  ]
+  const nextPick = pickRandomPoem(pool, { excludeIndex: 0, random: () => 0 })
+  assert.equal(nextPick.index, 1)
+  assert.deepEqual(nextPick.lines, ['人间有味是清欢。'])
+  assert.deepEqual(pickRandomPoem([], { random: () => 0 }).lines, [...DEFAULT_SIDEBAR_POEM])
 })
