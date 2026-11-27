@@ -350,7 +350,7 @@ test('友链页本站信息名片正确组装、格式化复制文案并支持 C
   assert.equal(await copyTextSafely('无能力环境', null, null), false)
 })
 
-test('构建产物已接入友链本站信息一键复制名片与纸背切换样式，且主样式保持单文件并严守 180 KB 预算', () => {
+test('构建产物已将纸背立绘切换迁入背景主题弹窗、移除角落悬浮胶囊，且友链名片与主样式严守 180 KB 预算', () => {
   const distDir = new URL('../docs/.vitepress/dist/', import.meta.url)
   const friendHtml = fs.readFileSync(new URL('friend.html', distDir), 'utf8')
   assert.match(friendHtml, /class="me site-card"/)
@@ -362,6 +362,19 @@ test('构建产物已接入友链本站信息一键复制名片与纸背切换�
   assert.equal(cssFiles.length, 1, '主样式必须保持唯一一份')
   const builtCss = fs.readFileSync(new URL(cssFiles[0], assetsDir), 'utf8')
   assert.ok(builtCss.length < 180_000, `主样式超出 180 KB 预算：${builtCss.length} B`)
-  assert.match(builtCss, /\.bg-art-dock\{/)
+  assert.equal(builtCss.includes('.bg-art-dock'), false, '角落悬浮纸背胶囊样式应已移除')
+  assert.match(builtCss, /\.theme-switch\[data-v-/)
   assert.match(builtCss, /#friend \.site-card\{/)
+
+  // 确认“背景主题”弹窗按需分包已包含当前立绘提示与“换一张”按钮，且首页 theme chunk 不再输出独立浮标。
+  const chunksDir = new URL('assets/chunks/', distDir)
+  const chunkFiles = fs.readdirSync(chunksDir)
+  const panelChunk = chunkFiles.find((f) => f.startsWith('Panel.') && f.endsWith('.js'))
+  const themeChunk = chunkFiles.find((f) => f.startsWith('theme.') && f.endsWith('.js'))
+  assert.ok(panelChunk, '应存在 Panel 按需分包')
+  assert.ok(themeChunk, '应存在 theme 首屏分包')
+  const panelJs = fs.readFileSync(new URL(panelChunk, chunksDir), 'utf8')
+  const themeJs = fs.readFileSync(new URL(themeChunk, chunksDir), 'utf8')
+  assert.ok(panelJs.includes('backgroundArtControl') && panelJs.includes('换一张') && panelJs.includes('纸背立绘'))
+  assert.equal(themeJs.includes('bg-art-dock'), false, 'Layout 不应再渲染独立角落悬浮胶囊')
 })

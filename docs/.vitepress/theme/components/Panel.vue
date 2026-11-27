@@ -97,7 +97,7 @@
 /**
  * Panel，移植自 aurora-master/src/components/Panel/index.vue
  * Vue2 Options API → Vue3 <script setup>，模板结构与 DOM 嵌套原样保留
- * 点赞、面板翻页与二维码保留；背景统一由 Layout 在完整打开时选择，面板不再改写全局背景。
+ * 点赞、面板翻页与二维码保留；背景由 Layout 按屏幕档位统一管理，“背景主题”分页通过注入读取当前立绘并触发安全换图。
  */
 import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import Theme from './Theme.vue'
