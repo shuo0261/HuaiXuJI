@@ -130,8 +130,8 @@ export function readImageDimensions(filePath) {
 }
 
 /**
- * 构建期收集背景池与立绘池的像素宽高元数据（支持 WebP/PNG/JPEG）。
- * 供前端按屏幕档位（大屏/中屏/小屏）筛选合适构图与分辨率的候选项，并在选中立绘后归一化视觉体量。
+ * 构建期收集背景池与立绘池的像素宽高与文件字节数元数据（支持 WebP/PNG/JPEG）。
+ * 供前端按屏幕档位（大屏/中屏/小屏）综合分辨率、长宽比与体积筛选合适候选项，并在选中立绘后归一化视觉体量。
  */
 export function collectImageMetadata(
   imagePaths,
@@ -151,7 +151,15 @@ export function collectImageMetadata(
     if (!fileName || fileName.includes('/') || fileName.includes('\\')) continue
     const diskPath = path.join(isSubdir ? subDirectory : topDirectory, fileName)
     const dims = readImageDimensions(diskPath)
-    if (dims) meta[urlPath] = dims
+    if (!dims) continue
+    // 记录实际文件字节数，方便小屏档位在同分辨率下继续避开偏重素材（读取异常时省略该字段，保持向后兼容）。
+    let bytes = 0
+    try {
+      bytes = fs.statSync(diskPath).size
+    } catch {
+      bytes = 0
+    }
+    meta[urlPath] = bytes > 0 ? { ...dims, bytes } : dims
   }
   return meta
 }
