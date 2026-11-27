@@ -13,10 +13,16 @@ import {
 } from '../docs/.vitepress/background-images.js'
 import {
   computePortraitStyleVars,
+  formatPortraitDisplayName,
   resolveScreenTier,
   selectBackgroundForViewport,
   SMALL_PORTRAIT_MAX_BYTES,
 } from '../docs/.vitepress/theme/portrait-layout.js'
+import {
+  buildSiteFriendCard,
+  copyTextSafely,
+  formatSiteFriendCopyText,
+} from '../docs/.vitepress/theme/friend-card.js'
 
 // 在独立临时目录验证构建清单，不写入用户图片池，也不要求测试文件拥有有效图片内容。
 test('缺失或空图片目录生成空清单', () => {
@@ -236,4 +242,126 @@ test('按视口宽度划分小/中/大屏三档并综合尺寸、长宽比与体
   })
   assert.equal(sceneFallback.isPortrait, false)
   assert.equal(sceneFallback.selected, '/img/scene.jpg')
+  assert.equal(sceneFallback.canSwitch, false)
+})
+
+test('纸背立绘友好名称格式化隐藏路径与扩展名，手动“换一张”在多候选时避开当前图', () => {
+  assert.equal(formatPortraitDisplayName('/img/portraits/' + encodeURIComponent('迪卢克.webp')), '迪卢克')
+  assert.equal(formatPortraitDisplayName('/img/portraits/' + encodeURIComponent('刻晴1.webp')), '刻晴1')
+  assert.equal(formatPortraitDisplayName('/img/portrait-furina.png'), 'furina')
+  assert.equal(formatPortraitDisplayName('/img/' + encodeURIComponent('甘雨立绘.webp')), '甘雨')
+  assert.equal(formatPortraitDisplayName('/img/' + encodeURIComponent('海灯节.jpg')), '海灯节')
+  assert.equal(formatPortraitDisplayName(''), '')
+  // 输出绝不包含目录斜杠或文件扩展名。
+  assert.equal(formatPortraitDisplayName('/img/portraits/hutao.webp').includes('/'), false)
+  assert.equal(formatPortraitDisplayName('/img/portraits/hutao.webp').includes('.webp'), false)
+
+  const portraitImages = ['/img/portraits/yae.webp', '/img/portraits/hutao.webp']
+  const portraitMeta = {
+    '/img/portraits/yae.webp': { width: 719, height: 891, ratio: 0.807, bytes: 68_424 },
+    '/img/portraits/hutao.webp': { width: 1310, height: 1800, ratio: 0.7278, bytes: 120_000 },
+  }
+  // 当同档有 2 张候选且 exclude 当前第一张时，即使 random() 为 0 也应切到另一张。
+  const switched = selectBackgroundForViewport({
+    portraitImages,
+    portraitMeta,
+    viewportWidth: 390,
+    exclude: '/img/portraits/yae.webp',
+    random: () => 0,
+  })
+  assert.equal(switched.canSwitch, true)
+  assert.equal(switched.selected, '/img/portraits/hutao.webp')
+
+  // 单图池时标记 canSwitch 为 false 且稳妥返回唯一图。
+  const single = selectBackgroundForViewport({
+    portraitImages: ['/img/portraits/yae.webp'],
+    portraitMeta,
+    viewportWidth: 390,
+    exclude: '/img/portraits/yae.webp',
+    random: () => 0,
+  })
+  assert.equal(single.canSwitch, false)
+  assert.equal(single.selected, '/img/portraits/yae.webp')
+})
+
+test('友链页本站信息名片正确组装、格式化复制文案并支持 Clipboard API 与 textarea 回退复制', async () => {
+  // 未配置正式域名且无浏览器 origin（SSR）时，不输出虚假网址，头像保留本地相对路径。
+  const ssrCard = buildSiteFriendCard({
+    title: '槐序霁',
+    subtitle: '槐序初霁 花落满径',
+    siteUrl: '',
+    avatar: '',
+    defaultAvatar: '/assets/apple-touch-icon.png',
+    currentOrigin: '',
+  })
+  assert.equal(ssrCard.url, '')
+  assert.equal(ssrCard.avatar, '/assets/apple-touch-icon.png')
+  assert.equal(ssrCard.fields.some((f) => f.key === 'url'), false)
+  assert.equal(formatSiteFriendCopyText(ssrCard), '名称：槐序霁\n简介：槐序初霁 花落满径\n头像：/assets/apple-touch-icon.png')
+
+  // 配置正式域名或具备浏览器 origin 时，自动补全完整站点与头像链接。
+  const liveCard = buildSiteFriendCard({
+    title: '槐序霁',
+    subtitle: '槐序初霁 花落满径',
+    siteUrl: '',
+    avatar: '',
+    defaultAvatar: '/assets/apple-touch-icon.png',
+    currentOrigin: 'https://xss.pp.ua',
+  })
+  assert.equal(liveCard.url, 'https://xss.pp.ua')
+  assert.equal(liveCard.avatar, 'https://xss.pp.ua/assets/apple-touch-icon.png')
+  assert.equal(
+    formatSiteFriendCopyText(liveCard),
+    '名称：槐序霁\n简介：槐序初霁 花落满径\n链接：https://xss.pp.ua\n头像：https://xss.pp.ua/assets/apple-touch-icon.png'
+  )
+
+  // 1) Clipboard API 可用时优先写入；
+  let copied = ''
+  const okModern = await copyTextSafely('测试名片', {
+    clipboard: { writeText: async (text) => { copied = text } },
+  }, null)
+  assert.equal(okModern, true)
+  assert.equal(copied, '测试名片')
+
+  // 2) Clipboard API 抛错时平滑回退到 textarea + execCommand('copy')；
+  let fallbackSelected = ''
+  let removed = false
+  const mockDoc = {
+    createElement() {
+      return {
+        value: '',
+        style: {},
+        setAttribute() {},
+        select() { fallbackSelected = this.value },
+        remove() { removed = true },
+      }
+    },
+    body: { appendChild() {} },
+    execCommand(cmd) { return cmd === 'copy' },
+  }
+  const okFallback = await copyTextSafely('回退名片', {
+    clipboard: { writeText: async () => { throw new Error('denied') } },
+  }, mockDoc)
+  assert.equal(okFallback, true)
+  assert.equal(fallbackSelected, '回退名片')
+  assert.equal(removed, true)
+
+  // 3) 两者均不可用时返回 false 而不抛异常。
+  assert.equal(await copyTextSafely('无能力环境', null, null), false)
+})
+
+test('构建产物已接入友链本站信息一键复制名片与纸背切换样式，且主样式保持单文件并严守 180 KB 预算', () => {
+  const distDir = new URL('../docs/.vitepress/dist/', import.meta.url)
+  const friendHtml = fs.readFileSync(new URL('friend.html', distDir), 'utf8')
+  assert.match(friendHtml, /class="me site-card"/)
+  assert.match(friendHtml, /class="site-card-copy cursor"/)
+  assert.match(friendHtml, /一键复制本站信息/)
+
+  const assetsDir = new URL('assets/', distDir)
+  const cssFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.css'))
+  assert.equal(cssFiles.length, 1, '主样式必须保持唯一一份')
+  const builtCss = fs.readFileSync(new URL(cssFiles[0], assetsDir), 'utf8')
+  assert.ok(builtCss.length < 180_000, `主样式超出 180 KB 预算：${builtCss.length} B`)
+  assert.match(builtCss, /\.bg-art-dock\{/)
+  assert.match(builtCss, /#friend \.site-card\{/)
 })

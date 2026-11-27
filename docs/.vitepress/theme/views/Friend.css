@@ -83,6 +83,71 @@
   }
 }
 
+/* 本站信息名片：延续暖米宣纸轻描边风格，提供一键复制与紧凑反馈。 */
+#friend .site-card {
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius);
+  background: var(--surface-reading);
+}
+#friend .site-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+#friend .site-card-intro h2 {
+  margin: 0;
+  font-size: var(--font-size-large);
+  font-weight: var(--font-weight-normal);
+  color: var(--heading-color);
+}
+#friend .site-card-intro p {
+  margin: 2px 0 0;
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+}
+#friend .site-card-copy {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius);
+  background: var(--bg-white-dim);
+  color: var(--link-color);
+  font-size: var(--font-size-small);
+  transition: background-color 140ms ease-out;
+}
+#friend .site-card-copy:hover {
+  background: var(--accent-soft);
+}
+#friend .site-card-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+#friend .site-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: var(--font-size-base);
+}
+#friend .site-card-row dt {
+  min-width: 3em;
+  color: var(--text-muted);
+}
+#friend .site-card-row dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#friend .site-card-status {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--link-color);
+}
+
 #friend .content {
   display: grid;
   gap: 16px;

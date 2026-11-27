@@ -3,19 +3,37 @@
     <Transition name="fade-transform" mode="out-in">
       <div class="page">
         <Quote :quote="config.friendOpts.qoute" />
-        <div class="me">
-          <span>欢迎各位大佬交换友链 (づ￣ 3￣)づ</span>
-          <span>★ Bio：{{ config.title }}</span>
-          <span>★ Motto：{{ config.subtitle }}</span>
-          <!-- 友链自述只展示本站已确认的地址和头像，域名/资料留空时不冒用原作者信息。 -->
-          <span v-if="config.siteUrl">★ URL：{{ config.siteUrl }}</span>
-          <span
-            v-if="config.aboutOpts.avatar"
-            >★ Avatar：<a :href="config.aboutOpts.avatar" target="_blank" rel="noopener noreferrer"
-              >点击获取</a
-            ></span
-          >
-        </div>
+        <section class="me site-card" aria-label="本站友链信息">
+          <div class="site-card-head">
+            <div class="site-card-intro">
+              <h2>本站信息</h2>
+              <p>欢迎各位大佬交换友链 (づ￣ 3￣)づ</p>
+            </div>
+            <button
+              type="button"
+              class="site-card-copy cursor"
+              :aria-label="`一键复制${config.title}本站信息`"
+              @click="copySiteInfo"
+            >
+              {{ copyButtonLabel }}
+            </button>
+          </div>
+          <dl class="site-card-list">
+            <div v-for="field in siteCard.fields" :key="field.key" class="site-card-row">
+              <dt>{{ field.label }}</dt>
+              <dd>
+                <a
+                  v-if="field.isLink"
+                  :href="field.value"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >{{ field.value }}</a>
+                <template v-else>{{ field.value }}</template>
+              </dd>
+            </div>
+          </dl>
+          <p v-if="copyStatus" class="site-card-status" role="status" aria-live="polite">{{ copyStatus }}</p>
+        </section>
         <ul v-if="friend.length" class="content">
           <li v-for="item in friend" :key="item.name">
             <a :href="item.link" :title="item.description" rel="noopener noreferrer" target="_blank">
@@ -60,11 +78,12 @@
  * Vue2 Options API → Vue3 <script setup>，模板原样保留
  * 数据源：Vuex + GitHub Friend Issue → 本地配置（config.friends）
  */
-import { ref, defineAsyncComponent } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { withBase } from 'vitepress'
 import Cover from '../components/Cover.vue'
 import Quote from '../components/Quote.vue'
 import config from '../config'
+import { buildSiteFriendCard, copyTextSafely, formatSiteFriendCopyText } from '../friend-card.js'
 import { queryFriends } from '../posts'
 import './Friend.css'
 
@@ -72,8 +91,49 @@ import './Friend.css'
 const ArtalkComment = defineAsyncComponent(() => import('../components/ArtalkComment.vue'))
 
 const friend = ref([])
+const currentOrigin = ref('')
+const copyStatus = ref('')
+const copyButtonLabel = ref('一键复制本站信息')
+let copyResetTimer = 0
 // 外链头像缺失或加载失败时复用仓库内已有本地图标，避免破图，也不额外引入占位资源。
 const fallbackAvatar = withBase(config.defaultShareImage || '/assets/apple-touch-icon.png')
+
+// 组装本站友链名片：SSR 阶段仅使用已确认配置，挂载后补充真实访问 origin 方便线上直接复制完整链接。
+const siteCard = computed(() =>
+  buildSiteFriendCard({
+    title: config.title,
+    subtitle: config.subtitle,
+    siteUrl: config.siteUrl,
+    avatar: config.aboutOpts.avatar,
+    defaultAvatar: config.defaultShareImage || '/assets/apple-touch-icon.png',
+    currentOrigin: currentOrigin.value,
+  })
+)
+
+async function copySiteInfo() {
+  const text = formatSiteFriendCopyText(siteCard.value)
+  const ok = await copyTextSafely(text)
+  clearTimeout(copyResetTimer)
+  if (ok) {
+    copyButtonLabel.value = '已复制'
+    copyStatus.value = '已复制本站信息，欢迎在下方留言交换友链。'
+  } else {
+    copyButtonLabel.value = '复制失败'
+    copyStatus.value = '当前环境无法自动复制，请手动选中上方信息复制。'
+  }
+  copyResetTimer = setTimeout(() => {
+    copyButtonLabel.value = '一键复制本站信息'
+    copyStatus.value = ''
+  }, 2400)
+}
+
+onMounted(() => {
+  if (typeof window !== 'undefined') currentOrigin.value = window.location.origin
+})
+
+onBeforeUnmount(() => {
+  clearTimeout(copyResetTimer)
+})
 
 function avatarSrc(src) {
   if (!src) return fallbackAvatar

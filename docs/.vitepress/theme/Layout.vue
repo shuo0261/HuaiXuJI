@@ -18,6 +18,19 @@
   </main>
   <Footer />
   </div>
+  <!-- 纸背立绘/画卷轻提示与手动换图入口：仅客户端挂载有图时显示，桌面收于右下花朵旁，手机回流到页脚下方避免遮挡正文与回顶键。 -->
+  <div v-if="hasBackgroundArt && backgroundArtName" class="bg-art-dock" role="region" aria-label="纸背画卷切换">
+    <span class="bg-art-name">{{ isPortraitArt ? '纸背' : '画卷' }} · {{ backgroundArtName }}</span>
+    <button
+      v-if="canSwitchBackground"
+      type="button"
+      class="bg-art-switch cursor"
+      :aria-label="isPortraitArt ? '换一张纸背立绘' : '换一张背景画卷'"
+      @click="switchBackgroundArt"
+    >
+      换一张
+    </button>
+  </div>
   <!-- Panel 默认隐藏，仅在用户首次点击底部彩蛋按钮触发 showPanel 时才按需加载其组件与二维码/主题子块。 -->
   <Panel v-if="panelActivated" />
   <ScrollTop />
@@ -38,7 +51,12 @@ import backgroundImages, { portraitImages, portraitMeta, backgroundMeta } from '
 // 若用 `?url` 把扩展 CSS 打进 dist/assets/，会抢占主样式位导致整站 HTML 漏引 style.*.css（裸页）。
 const EXTENDED_FONTS_HREF = '/fonts/maple-mono-nf-cn/maple-mono-nf-cn-extended.css'
 import { scheduleExtendedFontsLoad } from './extended-fonts.js'
-import { computePortraitStyleVars, resolveScreenTier, selectBackgroundForViewport } from './portrait-layout.js'
+import {
+  computePortraitStyleVars,
+  formatPortraitDisplayName,
+  resolveScreenTier,
+  selectBackgroundForViewport,
+} from './portrait-layout.js'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import ScrollTop from './components/ScrollTop.vue'
@@ -75,6 +93,9 @@ const backgroundStyle = ref({})
 const hasBackgroundArt = ref(false)
 const isPortraitArt = ref(false)
 const screenTier = ref('')
+const currentBackgroundPath = ref('')
+const canSwitchBackground = ref(false)
+const backgroundArtName = computed(() => formatPortraitDisplayName(currentBackgroundPath.value))
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
 let cancelExtendedFonts = null
@@ -118,16 +139,18 @@ watch(
 // 对应原 created：注册顶部进度条 + 初始化
 progressStart()
 
-onMounted(() => {
-  // 全局 Layout 只在本次完整打开时按当前视口档位（small/medium/large）选图一次；站内切页保持同一背景不闪烁。
+/** 应用分档选图结果（供首次挂载与手动“换一张”共用，始终遵循当前视口三档筛选与回退规则）。 */
+function applyBackgroundSelection(exclude = '') {
   const picked = selectBackgroundForViewport({
     portraitImages,
     backgroundImages,
     portraitMeta,
     backgroundMeta,
     viewportWidth: window.innerWidth,
+    exclude,
   })
   screenTier.value = picked.tier
+  canSwitchBackground.value = Boolean(picked.canSwitch)
   if (picked.selected) {
     // 选中立绘时注入按宽高比归一化后的桌面与手机端尺寸变量；普通场景图由 CSS 响应式规则控制。
     const portraitVars = picked.isPortrait ? computePortraitStyleVars(picked.meta) : {}
@@ -135,9 +158,21 @@ onMounted(() => {
       '--bg-art-image': `url("${withBase(picked.selected)}")`,
       ...portraitVars,
     }
+    currentBackgroundPath.value = picked.selected
     isPortraitArt.value = picked.isPortrait
     hasBackgroundArt.value = true
   }
+}
+
+/** 访客手动切换纸背立绘/背景画卷：按当前视口档位避开当前图重抽，不刷新页面也不打断阅读位置。 */
+function switchBackgroundArt() {
+  if (typeof window === 'undefined' || !canSwitchBackground.value) return
+  applyBackgroundSelection(currentBackgroundPath.value)
+}
+
+onMounted(() => {
+  // 全局 Layout 只在本次完整打开时按当前视口档位（small/medium/large）自动选图一次；站内切页保持同一背景不闪烁。
+  applyBackgroundSelection()
   updateMobileState()
   progressFinish()
   // 首屏完成挂载后再在浏览器空闲期非阻塞注入扩展汉字与 Nerd Font 字体声明，确保 SSR/水合一致且不重复加载。
@@ -198,4 +233,11 @@ function scrollTopInstant() {
   #app .site-shell { margin-left: max(24px, calc((100vw - 1450px) / 2)); margin-right: 244px; }
 }
 @media (max-width: 767px) { #app .site-shell .main { width: calc(100% - 28px); margin-top: 20px; } }
+/* 纸背立绘轻提示：桌面停靠右下花朵按钮左侧保持低存在感，移动端回流到页脚下居中不遮挡正文与回顶键。 */
+.bg-art-dock { position: fixed; right: 54px; bottom: 10px; z-index: var(--zindex-2); display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border: 1px solid var(--surface-border); border-radius: 999px; background: var(--surface-reading); color: var(--text-muted); font-size: var(--font-size-small); line-height: 1.4; opacity: 0.72; transition: opacity 160ms ease-out; }
+.bg-art-dock:is(:hover, :focus-within) { opacity: 1; }
+.bg-art-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bg-art-switch { padding: 2px 6px; border-left: 1px solid var(--surface-border); background: transparent; color: var(--link-color); font-size: var(--font-size-small); }
+.bg-art-switch:hover { text-decoration: underline; }
+@media (max-width: 767px) { .bg-art-dock { position: static; display: flex; width: fit-content; margin: 10px auto 0; opacity: 0.88; } }
 </style>
