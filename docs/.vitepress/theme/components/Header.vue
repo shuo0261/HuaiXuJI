@@ -105,13 +105,16 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, withBase } from 'vitepress'
+import sidebarPoems from 'virtual:sidebar-poems'
 import config from '../config'
 import { store, setShowPanel } from '../store'
 import RouterLink from './RouterLink.vue'
 import UiIcon from './UiIcon.vue'
 import {
   countPoemChars,
+  DEFAULT_SIDEBAR_POEM,
   nextPoemStep,
+  pickRandomPoem,
   POEM_TYPEWRITER_TIMINGS,
   slicePoemLines,
 } from '../poem-typewriter.js'
@@ -123,18 +126,28 @@ const brandIcon = withBase('/assets/huai-mark.svg')
 const rssUrl = withBase('/feed.xml')
 // 共用 Header 跨站内路由保留，字符一开始就在文档流中，CSS 只淡入一次。
 const slogan = '槐序初霁，花落满径。'
-// 从站点配置读取桌面侧栏短诗，过滤空行避免渲染多余占位。
-const poemLines = computed(() =>
-  Array.isArray(config.sidebarOpts?.poem)
+// 优先读取独立维护文件 docs/sidebar-poems.txt（virtual:sidebar-poems），异常或为空时回退至配置/默认诗句。
+const poemPool = computed(() => {
+  const fromFile = Array.isArray(sidebarPoems)
+    ? sidebarPoems
+        .map((entry) => (Array.isArray(entry) ? entry.map((line) => String(line || '').trim()).filter(Boolean) : []))
+        .filter((entry) => entry.length > 0)
+    : []
+  if (fromFile.length) return fromFile
+  const fromConfig = Array.isArray(config.sidebarOpts?.poem)
     ? config.sidebarOpts.poem.map((line) => String(line || '').trim()).filter(Boolean)
     : []
-)
+  return [fromConfig.length ? fromConfig : [...DEFAULT_SIDEBAR_POEM]]
+})
+// SSR 固定输出首条诗句保持水合一致，客户端挂载与每轮删空后再从诗句池中随机切换下一条。
+const activePoemIndex = ref(0)
+const poemLines = computed(() => poemPool.value[activePoemIndex.value] || poemPool.value[0] || [...DEFAULT_SIDEBAR_POEM])
 const totalPoemChars = computed(() => countPoemChars(poemLines.value))
 const poemAriaLabel = computed(() => (poemLines.value.length ? `站点寄语：${poemLines.value.join('')}` : '站点寄语'))
 // SSR 与减弱动画偏好下默认展示完整诗句；正常桌面访问在挂载后启动循环打字/删除。
 const poemVisibleCount = ref(totalPoemChars.value)
 const poemPhase = ref('typing')
-const displayedPoem = computed(() => slicePoemLines(poemLines.value, poemVisibleCount.value))
+const displayedPoem = computed(() => slicePoemLines(poemLines.value, poemVisibleCount.value, 2))
 let poemTimer = 0
 let reducedMotionQuery = null
 
@@ -145,10 +158,16 @@ function stopPoemLoop() {
   }
 }
 
+function switchToRandomPoem(excludeIndex = activePoemIndex.value) {
+  const picked = pickRandomPoem(poemPool.value, { excludeIndex })
+  activePoemIndex.value = picked.index
+}
+
 function scheduleNextPoemTick(delayMs) {
   stopPoemLoop()
   poemTimer = setTimeout(() => {
     poemTimer = 0
+    const wasDeleting = poemPhase.value === 'deleting'
     const step = nextPoemStep(
       { count: poemVisibleCount.value, phase: poemPhase.value },
       totalPoemChars.value,
@@ -156,19 +175,24 @@ function scheduleNextPoemTick(delayMs) {
     )
     poemVisibleCount.value = step.count
     poemPhase.value = step.phase
+    // 刚完成一轮逆序退格清空（count 归零并切回 typing）时，随机抽取下一条诗句开始新一轮输入。
+    if (wasDeleting && step.count === 0 && step.phase === 'typing' && poemPool.value.length > 1) {
+      switchToRandomPoem(activePoemIndex.value)
+    }
     if (step.delayMs > 0) scheduleNextPoemTick(step.delayMs)
   }, delayMs)
 }
 
-/** 同步减弱动画偏好：开启减弱动画时直接静态完整展示并停掉定时器，否则从头开启循环逐字动画。 */
+/** 同步减弱动画偏好：开启减弱动画时静态完整展示当前诗句并停掉定时器，否则随机抽句后开启循环逐字动画。 */
 function syncPoemMotion() {
   stopPoemLoop()
-  if (!totalPoemChars.value) return
+  if (!poemPool.value.length) return
   if (reducedMotionQuery?.matches) {
     poemVisibleCount.value = totalPoemChars.value
     poemPhase.value = 'typing'
     return
   }
+  switchToRandomPoem(-1)
   poemVisibleCount.value = 0
   poemPhase.value = 'typing'
   scheduleNextPoemTick(260)

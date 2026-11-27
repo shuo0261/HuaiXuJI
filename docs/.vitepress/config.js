@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { backgroundImagesPlugin } from './background-images.js'
 import { postsPlugin } from './posts-plugin.js'
+import { sidebarPoemsPlugin } from './sidebar-poems.js'
 import site, { getSiteUrl } from './site.js'
 import { transformPageData, writeRobots } from './seo.js'
 import { writeRss } from './rss.js'
@@ -59,7 +60,7 @@ export default defineConfig({
   },
 
   vite: {
-    // 文章索引与正文已迁移至构建期虚拟模块，客户端不再需要预打包 gray-matter。
-    plugins: [backgroundImagesPlugin(), postsPlugin()],
+    // 文章索引与正文、背景清单及侧栏诗句清单均通过构建期虚拟模块注入，避免客户端额外请求与解析。
+    plugins: [backgroundImagesPlugin(), postsPlugin(), sidebarPoemsPlugin()],
   }
 })

@@ -1,10 +1,14 @@
 /**
- * 侧栏诗句循环逐字输入与退格删除纯函数模块（由 Header.vue 与单元测试共用）。
+ * 侧栏诗句解析、随机抽选与循环逐字输入/退格删除纯函数模块（由 sidebar-poems.js、Header.vue 与单元测试共用）。
  *
  * 职责：
- * 1. 按 Unicode 字符安全统计多行诗句总字数，并按当前可见字数切片出逐行展示文案及光标所在行；
- * 2. 驱动“逐字输入（第 1 行 → 第 2 行）→ 完整停顿 → 逆序逐字删除（先删第 2 行 → 再删第 1 行）→ 空白停顿 → 循环”状态转移。
+ * 1. 解析站主维护的 docs/sidebar-poems.txt（支持 # 注释、空行忽略、单行与 | 两行拆分）并提供默认诗句兜底；
+ * 2. 从可用诗句池中随机选取条目（多条时尽量避开上一条，避免连续重复）；
+ * 3. 按 Unicode 字符安全切片出逐行展示文案及光标所在行（固定 2 行槽位防布局跳动）；
+ * 4. 驱动“逐字输入 → 完整停顿 → 逆序逐字删除 → 空白停顿 → 换下一句循环”状态转移。
  */
+
+export const DEFAULT_SIDEBAR_POEM = Object.freeze(['劝君莫惜金缕衣，', '劝君惜取少年时。'])
 
 export const POEM_TYPEWRITER_TIMINGS = Object.freeze({
   typeMs: 165,
@@ -12,6 +16,60 @@ export const POEM_TYPEWRITER_TIMINGS = Object.freeze({
   holdFullMs: 2400,
   holdEmptyMs: 650,
 })
+
+/**
+ * 解析纯文本格式的侧栏诗句/语录清单：
+ * - 每行一条；跳过空行与以 # 开头的注释行；
+ * - 使用 |（兼容全角 ｜）拆分为最多两行，单行则输出 1 元素数组；
+ * - 任一拆分片段全为空白时自动丢弃，整行无有效文字则忽略。
+ */
+export function parseSidebarPoemsText(rawText) {
+  if (typeof rawText !== 'string' || !rawText.trim()) return []
+  const entries = []
+  for (const rawLine of rawText.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const trimmed = rawLine.trim()
+    if (!trimmed || trimmed.startsWith('#')) continue
+    const parts = trimmed
+      .split(/[|｜]/)
+      .map((part) => part.trim())
+      .filter(Boolean)
+    if (!parts.length) continue
+    // 最多保留两行槽位（超出部分并入第二行），保证侧栏纵向占位稳定不挤压导航。
+    if (parts.length <= 2) {
+      entries.push(parts)
+    } else {
+      entries.push([parts[0], parts.slice(1).join(' ')])
+    }
+  }
+  return entries
+}
+
+/**
+ * 从诗句列表中随机抽取一条；当可用条数超过 1 且传入 excludeIndex 时，排除上次索引避免连续重复。
+ * 列表为空或非法时回退至默认诗句，保证调用方始终获得有效结果。
+ */
+export function pickRandomPoem(poems, { excludeIndex = -1, random = Math.random } = {}) {
+  const valid = Array.isArray(poems)
+    ? poems
+        .map((entry) => (Array.isArray(entry) ? entry.map((l) => String(l || '').trim()).filter(Boolean) : []))
+        .filter((entry) => entry.length > 0)
+    : []
+  if (!valid.length) {
+    return { index: 0, lines: [...DEFAULT_SIDEBAR_POEM] }
+  }
+  if (valid.length === 1) {
+    return { index: 0, lines: valid[0] }
+  }
+  const indices = []
+  for (let i = 0; i < valid.length; i++) {
+    if (i !== excludeIndex) indices.push(i)
+  }
+  const pool = indices.length ? indices : valid.map((_, i) => i)
+  const raw = Math.floor(Number(random()) * pool.length)
+  const pickedOffset = Math.min(pool.length - 1, Math.max(0, Number.isFinite(raw) ? raw : 0))
+  const index = pool[pickedOffset]
+  return { index, lines: valid[index] }
+}
 
 /** 将多行诗句规范化为字符数组列表，确保 CJK/全角标点按单字推进不截断代理对。 */
 export function normalizePoemChars(lines) {
@@ -29,9 +87,10 @@ export function countPoemChars(lines) {
 /**
  * 按当前可见字符数切分各行展示文本，并计算呼吸光标所在行索引：
  * - 第一行未输完或刚删至第一行末尾时，光标停留在第一行；
- * - 开始输入第二行后，光标随第二行逐字移动与回退。
+ * - 开始输入第二行后，光标随第二行逐字移动与回退；
+ * - 通过 minSlots（默认 2）保留固定双行占位，使单行与两行语录轮换时侧栏高度零跳动。
  */
-export function slicePoemLines(lines, visibleCount) {
+export function slicePoemLines(lines, visibleCount, minSlots = 2) {
   const lineChars = normalizePoemChars(lines)
   if (!lineChars.length) return { visibleLines: [], caretLineIndex: -1 }
 
@@ -47,6 +106,10 @@ export function slicePoemLines(lines, visibleCount) {
     visibleLines.push(chars.slice(0, taken).join(''))
     if (taken > 0) caretLineIndex = i
     remaining -= taken
+  }
+  const slots = Math.max(visibleLines.length, Math.max(0, Math.floor(Number(minSlots) || 0)))
+  while (visibleLines.length < slots) {
+    visibleLines.push('')
   }
   return { visibleLines, caretLineIndex }
 }
