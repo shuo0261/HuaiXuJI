@@ -51,6 +51,8 @@ export function buildSiteFriendCard({
   if (description) fields.push({ key: 'description', label: '简介', value: description })
   if (origin) fields.push({ key: 'url', label: '链接', value: origin, isLink: true })
   if (avatarUrl) fields.push({ key: 'avatar', label: '头像', value: avatarUrl, isLink: /^https?:\/\//i.test(avatarUrl) })
+  // 页面名片仅保留简洁展示项（名称与简介），链接与头像不在界面单独罗列，由一键复制一并带入剪贴板。
+  const displayFields = fields.filter((item) => item.key !== 'url' && item.key !== 'avatar')
 
   return {
     name,
@@ -58,6 +60,7 @@ export function buildSiteFriendCard({
     url: origin,
     avatar: avatarUrl,
     fields,
+    displayFields,
   }
 }
 

@@ -18,18 +18,11 @@
               {{ copyButtonLabel }}
             </button>
           </div>
+          <!-- 界面仅展示简洁名称与简介，点击上方按钮复制时再将链接与头像一并写入剪贴板。 -->
           <dl class="site-card-list">
-            <div v-for="field in siteCard.fields" :key="field.key" class="site-card-row">
+            <div v-for="field in siteCard.displayFields" :key="field.key" class="site-card-row">
               <dt>{{ field.label }}</dt>
-              <dd>
-                <a
-                  v-if="field.isLink"
-                  :href="field.value"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >{{ field.value }}</a>
-                <template v-else>{{ field.value }}</template>
-              </dd>
+              <dd>{{ field.value }}</dd>
             </div>
           </dl>
           <p v-if="copyStatus" class="site-card-status" role="status" aria-live="polite">{{ copyStatus }}</p>

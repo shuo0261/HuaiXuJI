@@ -297,9 +297,10 @@ test('友链页本站信息名片正确组装、格式化复制文案并支持 C
   assert.equal(ssrCard.url, '')
   assert.equal(ssrCard.avatar, '/assets/apple-touch-icon.png')
   assert.equal(ssrCard.fields.some((f) => f.key === 'url'), false)
+  assert.deepEqual(ssrCard.displayFields.map((f) => f.key), ['name', 'description'])
   assert.equal(formatSiteFriendCopyText(ssrCard), '名称：槐序霁\n简介：槐序初霁 花落满径\n头像：/assets/apple-touch-icon.png')
 
-  // 配置正式域名或具备浏览器 origin 时，自动补全完整站点与头像链接。
+  // 配置正式域名或具备浏览器 origin 时，页面展示仍隐藏链接与头像，但一键复制文本自动带入完整链接与头像。
   const liveCard = buildSiteFriendCard({
     title: '槐序霁',
     subtitle: '槐序初霁 花落满径',
@@ -310,6 +311,7 @@ test('友链页本站信息名片正确组装、格式化复制文案并支持 C
   })
   assert.equal(liveCard.url, 'https://xss.pp.ua')
   assert.equal(liveCard.avatar, 'https://xss.pp.ua/assets/apple-touch-icon.png')
+  assert.deepEqual(liveCard.displayFields.map((f) => f.key), ['name', 'description'])
   assert.equal(
     formatSiteFriendCopyText(liveCard),
     '名称：槐序霁\n简介：槐序初霁 花落满径\n链接：https://xss.pp.ua\n头像：https://xss.pp.ua/assets/apple-touch-icon.png'
@@ -356,6 +358,11 @@ test('构建产物已将纸背立绘切换迁入背景主题弹窗、移除角�
   assert.match(friendHtml, /class="me site-card"/)
   assert.match(friendHtml, /class="site-card-copy cursor"/)
   assert.match(friendHtml, /一键复制本站信息/)
+  // 友链名片界面不单独展示“链接”与“头像”标签，仅在复制文本中携带。
+  const cardMatch = friendHtml.match(/<section class="me site-card"[\s\S]*?<\/section>/)
+  assert.ok(cardMatch, '友链页应包含本站信息名片区块')
+  assert.equal(cardMatch[0].includes('<dt>链接</dt>'), false, '友链名片不应单独展示链接行')
+  assert.equal(cardMatch[0].includes('<dt>头像</dt>'), false, '友链名片不应单独展示头像行')
 
   const assetsDir = new URL('assets/', distDir)
   const cssFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.css'))
@@ -365,6 +372,9 @@ test('构建产物已将纸背立绘切换迁入背景主题弹窗、移除角�
   assert.equal(builtCss.includes('.bg-art-dock'), false, '角落悬浮纸背胶囊样式应已移除')
   assert.match(builtCss, /\.theme-switch\[data-v-/)
   assert.match(builtCss, /#friend \.site-card\{/)
+  // 桌面双栏侧栏应跨越主栏与页脚两行，防止短内容页把页脚挤出首屏。
+  assert.match(builtCss, /#app \.site-shell>\.site-header\{[^}]*grid-row:1\s*\/\s*span 2/)
+  assert.match(builtCss, /#app \.site-shell>footer\{[^}]*grid-row:2/)
 
   // 确认“背景主题”弹窗按需分包已包含当前立绘提示与“换一张”按钮，且首页 theme chunk 不再输出独立浮标。
   const chunksDir = new URL('assets/chunks/', distDir)

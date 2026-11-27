@@ -220,9 +220,17 @@ function scrollTopInstant() {
   }
 }
 @media (min-width: 1024px) {
-  #app .site-shell { display: grid; grid-template-columns: 220px minmax(0, 876px); column-gap: 32px; align-items: start; max-width: 1176px; padding: 40px 24px 0; margin: 0 auto; }
+  /* 侧栏跨越主栏与页脚两行，避免短内容页被侧栏 min-height 撑高首行而把页脚挤出视口底边；
+     顶部 40px + 侧栏 calc(100dvh - 64px) + 底部 24px 刚好贴合整屏高度，消除无内容时的多余滚动条。 */
+  #app { padding-bottom: 24px; }
+  #app .site-shell { display: grid; grid-template-columns: 220px minmax(0, 876px); grid-template-rows: auto 1fr; column-gap: 32px; align-items: start; max-width: 1176px; padding: 40px 24px 0; margin: 0 auto; }
+  #app .site-shell > .site-header { grid-column: 1; grid-row: 1 / span 2; }
   #app .site-shell .main { grid-column: 2; grid-row: 1; width: 100%; max-width: none; margin: 0; }
-  #app .site-shell > footer { grid-column: 2; }
+  #app .site-shell > footer { grid-column: 2; grid-row: 2; }
+}
+@media (min-width: 1024px) and (max-height: 760px) {
+  /* 矮桌面视口配合侧栏 min-height: calc(100dvh - 40px) 收紧顶距，使页脚在短页同样自然落入首屏。 */
+  #app .site-shell { padding-top: 16px; }
 }
 @media (min-width: 1600px) {
   /* 宽屏右侧额外留出 244px 给 ArticleToc 桌面目录，显隐断点统一由 ArticleToc.vue 在 1600px 处维护。 */
