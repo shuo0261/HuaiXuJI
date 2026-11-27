@@ -9,6 +9,8 @@
  */
 const BASE_RATIO = 0.81
 const BASE_HEIGHT_VH = 82
+// 小屏立绘体积上限（150 KiB）：结合当前立绘池压缩后分布（45–196 KB），优先将轻快素材分配给移动端以省流量。
+export const SMALL_PORTRAIT_MAX_BYTES = 150 * 1024
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value))
@@ -24,10 +26,13 @@ export function resolveScreenTier(viewportWidth) {
 }
 
 /**
- * 判断单张立绘是否匹配目标屏幕档位：
- * - small（手机竖屏）：优先竖构图（ratio <= 0.98）且分辨率轻巧（长边 <= 2200px），省流量且契合竖屏；
- * - medium（平板/窄桌面）：优先竖/微方构图（ratio <= 1.1）且分辨率适中（长边 <= 2600px），避免超宽横图挤压正文；
- * - large（标准与宽屏桌面）：优先较高清或宽展构图（长边 >= 850px 或 ratio >= 1.05），充分展现大屏纵深感。
+ * 判断单张立绘是否匹配目标屏幕档位（由 filterCandidatesForTier 在首屏选图阶段调用）：
+ * - small（<768px 手机竖屏）：限定竖构图（ratio <= 0.95）、中等及以下分辨率（长边 <= 1800px），
+ *   并在构建元数据包含 bytes 时限制体积 <= 150 KiB，避免小屏加载偏重或偏宽素材；
+ * - medium（768–1199px 平板/窄桌面）：允许竖构图与近方图（ratio <= 1.05）且长边 <= 2400px，
+ *   避免横宽立绘挤压窄屏正文区或加载过高分辨率素材；
+ * - large（>=1200px 标准与宽屏桌面）：优先清晰度更高的竖/方立绘（长边 >= 1000px）或宽展横构图（ratio >= 1.05 且长边 >= 900px），
+ *   将 800–900px 级轻量图留给中小屏原生呈现，避免大屏放大发虚。
  */
 export function matchesPortraitTier(meta, tier) {
   const width = Number(meta?.width)
@@ -37,9 +42,13 @@ export function matchesPortraitTier(meta, tier) {
     return false
   }
   const maxSide = Math.max(width, height)
-  if (tier === 'small') return ratio <= 0.98 && maxSide <= 2200
-  if (tier === 'medium') return ratio <= 1.1 && maxSide <= 2600
-  return maxSide >= 850 || ratio >= 1.05
+  const bytes = Number(meta?.bytes)
+  if (tier === 'small') {
+    const withinBytes = !Number.isFinite(bytes) || bytes <= 0 || bytes <= SMALL_PORTRAIT_MAX_BYTES
+    return ratio <= 0.95 && maxSide <= 1800 && withinBytes
+  }
+  if (tier === 'medium') return ratio <= 1.05 && maxSide <= 2400
+  return maxSide >= 1000 || (ratio >= 1.05 && maxSide >= 900)
 }
 
 /**
@@ -134,21 +143,24 @@ export function computePortraitStyleVars(meta) {
   const widthVh = Math.round(heightVh * ratio)
 
   // 中大屏展幅上限保持克制且均衡：配合超宽屏右侧内收（--bg-portrait-wide-inset）时既饱满又不易侵入正文区。
-  const maxVw = ratio >= 1.15 ? 48 : ratio >= 0.85 ? 44 : 42
-  const maxPx = ratio >= 1.15 ? 760 : ratio >= 0.85 ? 700 : 660
+  // 宽构图阈值设为 1.10，覆盖蹲姿/广展构图（如 1.14 与 1.40），避免宽图误按窄竖图偏移。
+  const maxVw = ratio >= 1.1 ? 48 : ratio >= 0.85 ? 44 : 42
+  const maxPx = ratio >= 1.1 ? 760 : ratio >= 0.85 ? 700 : 660
 
-  // 基准右侧留白适度加大向左内收，使立绘重心更紧凑贴近内容区而非靠近右缘；
+  // 基准右侧留白按构图瘦窄程度分级内收：极瘦全身立绘（<0.48）略多内收防漂浮在右缘，
   // 视口宽于 1440px 时由 custom.css 叠加 --bg-portrait-wide-inset 继续平滑左移，保持各宽屏构图紧凑协调。
   let rightOffset = 'clamp(28px, 4.4vw, 84px)'
-  if (ratio < 0.56) {
+  if (ratio < 0.48) {
+    rightOffset = 'clamp(46px, 6.6vw, 128px)'
+  } else if (ratio < 0.56) {
     rightOffset = 'clamp(40px, 6vw, 116px)'
   } else if (ratio < 0.68) {
     rightOffset = 'clamp(34px, 5.2vw, 100px)'
-  } else if (ratio >= 1.15) {
+  } else if (ratio >= 1.1) {
     rightOffset = 'clamp(24px, 3.6vw, 64px)'
   }
 
-  const bottomOffset = ratio >= 1.15 ? 'clamp(24px, 5vh, 56px)' : 'clamp(14px, 2.8vh, 34px)'
+  const bottomOffset = ratio >= 1.1 ? 'clamp(24px, 5vh, 56px)' : 'clamp(14px, 2.8vh, 34px)'
 
   // 手机竖屏同样按长宽比微调右下角水印体量，瘦长竖图略增高度、宽/方图略收高度防遮挡文字。
   const mobileHeightVh = Math.round(clamp(54 * Math.sqrt(BASE_RATIO / ratio), 40, 60))

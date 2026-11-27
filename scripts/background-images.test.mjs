@@ -15,6 +15,7 @@ import {
   computePortraitStyleVars,
   resolveScreenTier,
   selectBackgroundForViewport,
+  SMALL_PORTRAIT_MAX_BYTES,
 } from '../docs/.vitepress/theme/portrait-layout.js'
 
 // 在独立临时目录验证构建清单，不写入用户图片池，也不要求测试文件拥有有效图片内容。
@@ -89,28 +90,47 @@ test('立绘池同时识别 portraits 子目录与顶层立绘命名约定，并
   }
 })
 
-test('立绘尺寸解析与视觉归一化覆盖不同长宽比（瘦长/标准/蹲姿横图）及缺省兜底', () => {
-  // 对现有 portraits 目录内已放入的真实立绘验证宽高解析（为空时跳过目录部分，不绑死具体素材文件）。
+test('立绘尺寸解析与视觉归一化覆盖不同长宽比（极瘦/瘦长/标准/宽构图）及缺省兜底', () => {
+  // 对现有 portraits 目录内已放入的真实立绘验证宽高与字节数解析，并确认三档屏幕均有可用候选（目录为空时跳过）。
   const portraits = collectPortraitPaths()
   if (portraits.length) {
     const meta = collectPortraitMetadata(portraits)
     for (const item of portraits) {
       assert.ok(meta[item]?.width > 0 && meta[item]?.height > 0, `应正确解析立绘尺寸：${item}`)
       assert.ok(meta[item]?.ratio > 0)
+      assert.ok(meta[item]?.bytes > 0 && meta[item]?.bytes <= MAX_BACKGROUND_BYTES, `应记录合法文件字节数：${item}`)
+    }
+    for (const [tier, width] of [['small', 390], ['medium', 1024], ['large', 1440]]) {
+      const picked = selectBackgroundForViewport({
+        portraitImages: portraits,
+        portraitMeta: meta,
+        viewportWidth: width,
+        random: () => 0,
+      })
+      assert.equal(picked.tier, tier)
+      assert.ok(picked.candidates.length > 0, `${tier} 档位应有可用立绘候选`)
+      assert.ok(picked.selected, `${tier} 档位应选中立绘`)
     }
   }
   assert.equal(readImageDimensions('E:/non-existent-file.webp'), null)
 
-  // 瘦长竖图（芭芭拉 0.51）应保持高挑并适当左移重心；标准立绘（八重神子 0.81）为基准；横图（雷泽 1.40）放宽展幅并抬高底距。
+  // 极瘦竖图（琳妮特 0.395）加大内收；瘦长竖图（芭芭拉 0.51）高挑内收；标准立绘（八重神子 0.81）基准；宽构图（坎蒂斯 1.14 / 雷泽 1.40）放宽展幅并抬高底距。
+  const ultraSlim = computePortraitStyleVars({ width: 600, height: 1519, ratio: 0.395 })
   const slim = computePortraitStyleVars({ width: 1080, height: 2133, ratio: 0.5063 })
   const standard = computePortraitStyleVars({ width: 719, height: 891, ratio: 0.807 })
+  const mediumWide = computePortraitStyleVars({ width: 1080, height: 950, ratio: 1.1368 })
   const wide = computePortraitStyleVars({ width: 1080, height: 770, ratio: 1.4026 })
   const fallback = computePortraitStyleVars(null)
 
+  assert.equal(ultraSlim['--bg-portrait-height'], '84vh')
+  assert.match(ultraSlim['--bg-portrait-right'], /128px/)
   assert.equal(standard['--bg-portrait-height'], '82vh')
   assert.match(standard['--bg-portrait-right'], /84px/)
   assert.equal(slim['--bg-portrait-height'], '84vh')
   assert.match(slim['--bg-portrait-right'], /116px/)
+  assert.match(mediumWide['--bg-portrait-width'], /760px/)
+  assert.match(mediumWide['--bg-portrait-right'], /64px/)
+  assert.match(mediumWide['--bg-portrait-bottom'], /56px/)
   assert.equal(wide['--bg-portrait-height'], '68vh')
   assert.match(wide['--bg-portrait-width'], /760px/)
   assert.match(wide['--bg-portrait-right'], /64px/)
@@ -121,23 +141,29 @@ test('立绘尺寸解析与视觉归一化覆盖不同长宽比（瘦长/标准/
   assert.match(standard['--bg-portrait-mobile-width'], /68vw/)
 })
 
-test('按视口宽度划分小/中/大屏三档并按尺寸长宽比筛选候选图，空档位自动回退可用图池', () => {
+test('按视口宽度划分小/中/大屏三档并综合尺寸、长宽比与体积筛选候选图，空档位自动回退可用图池', () => {
   assert.equal(resolveScreenTier(390), 'small')
   assert.equal(resolveScreenTier(768), 'medium')
   assert.equal(resolveScreenTier(1440), 'large')
 
   const portraitImages = [
     '/img/portraits/yae.webp',
-    '/img/portraits/rosaria.webp',
+    '/img/portraits/hutao.webp',
+    '/img/portraits/raiden.webp',
+    '/img/portraits/thoma.webp',
+    '/img/portraits/ganyu.webp',
     '/img/portraits/razor.webp',
   ]
   const portraitMeta = {
-    '/img/portraits/yae.webp': { width: 719, height: 891, ratio: 0.807 },
-    '/img/portraits/rosaria.webp': { width: 3240, height: 5220, ratio: 0.6207 },
-    '/img/portraits/razor.webp': { width: 1080, height: 770, ratio: 1.4026 },
+    '/img/portraits/yae.webp': { width: 719, height: 891, ratio: 0.807, bytes: 68_424 },
+    '/img/portraits/hutao.webp': { width: 1310, height: 1800, ratio: 0.7278, bytes: SMALL_PORTRAIT_MAX_BYTES },
+    '/img/portraits/raiden.webp': { width: 1241, height: 1600, ratio: 0.7756, bytes: SMALL_PORTRAIT_MAX_BYTES + 20_000 },
+    '/img/portraits/thoma.webp': { width: 897, height: 896, ratio: 1.0011, bytes: 70_816 },
+    '/img/portraits/ganyu.webp': { width: 1320, height: 2570, ratio: 0.5136, bytes: 180_072 },
+    '/img/portraits/razor.webp': { width: 1080, height: 770, ratio: 1.4026, bytes: 78_066 },
   }
 
-  // 小屏应仅挑选轻快竖构图（避开 5K 超大图与 1.40 横图）。
+  // 小屏仅挑选轻快竖构图（<= 1800px、ratio <= 0.95、<= 150 KiB），避开偏重图、近方图、超高图与横图。
   const smallPick = selectBackgroundForViewport({
     portraitImages,
     portraitMeta,
@@ -146,10 +172,25 @@ test('按视口宽度划分小/中/大屏三档并按尺寸长宽比筛选候选
   })
   assert.equal(smallPick.tier, 'small')
   assert.equal(smallPick.isPortrait, true)
-  assert.deepEqual(smallPick.candidates, ['/img/portraits/yae.webp'])
+  assert.deepEqual(smallPick.candidates, ['/img/portraits/yae.webp', '/img/portraits/hutao.webp'])
   assert.equal(smallPick.selected, '/img/portraits/yae.webp')
 
-  // 大屏允许高分辨率与宽构图一并入选。
+  // 中屏接纳竖图与近方图（ratio <= 1.05、<= 2400px），避开 2570px 超高图与 1.40 横图。
+  const mediumPick = selectBackgroundForViewport({
+    portraitImages,
+    portraitMeta,
+    viewportWidth: 1024,
+    random: () => 0,
+  })
+  assert.equal(mediumPick.tier, 'medium')
+  assert.deepEqual(mediumPick.candidates, [
+    '/img/portraits/yae.webp',
+    '/img/portraits/hutao.webp',
+    '/img/portraits/raiden.webp',
+    '/img/portraits/thoma.webp',
+  ])
+
+  // 大屏优先长边 >= 1000px 的高清立绘与宽展构图，将 < 1000px 的轻量小图留给中小屏原生呈现。
   const largePick = selectBackgroundForViewport({
     portraitImages,
     portraitMeta,
@@ -157,18 +198,33 @@ test('按视口宽度划分小/中/大屏三档并按尺寸长宽比筛选候选
     random: () => 0.99,
   })
   assert.equal(largePick.tier, 'large')
-  assert.equal(largePick.candidates.length, 3)
+  assert.deepEqual(largePick.candidates, [
+    '/img/portraits/hutao.webp',
+    '/img/portraits/raiden.webp',
+    '/img/portraits/ganyu.webp',
+    '/img/portraits/razor.webp',
+  ])
   assert.equal(largePick.selected, '/img/portraits/razor.webp')
 
-  // 当小屏池全为 5K 超大图导致严格档位为空时，应自动回退到可用竖图，绝不空选。
+  // 当小屏池全为超高图/横图导致严格档位为空时，应优先回退到可用竖图，绝不空选。
   const fallbackPick = selectBackgroundForViewport({
-    portraitImages: ['/img/portraits/rosaria.webp', '/img/portraits/razor.webp'],
+    portraitImages: ['/img/portraits/ganyu.webp', '/img/portraits/razor.webp'],
     portraitMeta,
     viewportWidth: 390,
     random: () => 0,
   })
-  assert.deepEqual(fallbackPick.candidates, ['/img/portraits/rosaria.webp'])
-  assert.equal(fallbackPick.selected, '/img/portraits/rosaria.webp')
+  assert.deepEqual(fallbackPick.candidates, ['/img/portraits/ganyu.webp'])
+  assert.equal(fallbackPick.selected, '/img/portraits/ganyu.webp')
+
+  // 当大屏池仅剩轻量小图导致严格档位为空时，应平滑回退全池，绝不空选。
+  const largeFallback = selectBackgroundForViewport({
+    portraitImages: ['/img/portraits/yae.webp'],
+    portraitMeta,
+    viewportWidth: 1440,
+    random: () => 0,
+  })
+  assert.deepEqual(largeFallback.candidates, ['/img/portraits/yae.webp'])
+  assert.equal(largeFallback.selected, '/img/portraits/yae.webp')
 
   // 立绘池为空时自动回退普通场景背景池，同样保证小屏可正常出图。
   const sceneFallback = selectBackgroundForViewport({

@@ -38,7 +38,7 @@ import backgroundImages, { portraitImages, portraitMeta, backgroundMeta } from '
 // 若用 `?url` 把扩展 CSS 打进 dist/assets/，会抢占主样式位导致整站 HTML 漏引 style.*.css（裸页）。
 const EXTENDED_FONTS_HREF = '/fonts/maple-mono-nf-cn/maple-mono-nf-cn-extended.css'
 import { scheduleExtendedFontsLoad } from './extended-fonts.js'
-import { computePortraitStyleVars, selectBackgroundForViewport } from './portrait-layout.js'
+import { computePortraitStyleVars, resolveScreenTier, selectBackgroundForViewport } from './portrait-layout.js'
 import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import ScrollTop from './components/ScrollTop.vue'
@@ -150,15 +150,22 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize)
 })
 
-// 窗口监听（对应原 App.vue handleResize）
+// 窗口监听（对应原 App.vue handleResize）；仅同步移动端标记与屏幕档位属性，不重抽背景图以免缩放闪烁或重复下载。
+function syncViewportState() {
+  updateMobileState()
+  if (typeof window !== 'undefined') {
+    screenTier.value = resolveScreenTier(window.innerWidth)
+  }
+}
+
 function handleResize() {
   const now = new Date()
   if (now - lastResizeAt <= 150) return
   lastResizeAt = now
-  updateMobileState()
+  syncViewportState()
 
   clearTimeout(lastResizeTimer)
-  lastResizeTimer = setTimeout(updateMobileState, 300)
+  lastResizeTimer = setTimeout(syncViewportState, 300)
 }
 
 // 站内切入文章页即时回到顶部；若目标带锚点 hash 则尊重浏览器锚点定位。
