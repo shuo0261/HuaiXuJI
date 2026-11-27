@@ -90,7 +90,33 @@ export function filterCandidatesForTier(pool, metaMap, tier, isPortrait) {
 }
 
 /**
- * Layout 首次挂载选图入口：立绘池优先于普通场景池，均按当前视口档位筛选并支持安全回退。
+ * 将立绘/背景访问路径格式化为面向访客的友好展示名（由 Layout 纸背轻提示与单元测试调用）。
+ * 仅提取文件名主体并去除扩展名与常见立绘前缀/后缀，绝不暴露目录路径。
+ */
+export function formatPortraitDisplayName(imagePath) {
+  if (typeof imagePath !== 'string' || !imagePath.trim()) return ''
+  let decoded = imagePath.trim()
+  try {
+    decoded = decodeURIComponent(decoded)
+  } catch {
+    decoded = imagePath.trim()
+  }
+  const fileName = decoded.split(/[\\/]/).pop() || ''
+  const stem = fileName.replace(/\.(jpe?g|png|webp|avif)$/i, '').trim()
+  if (!stem) return ''
+  const cleaned = stem
+    .replace(/^(?:portrait|stand)[-_.\s]+/i, '')
+    .replace(/[-_.\s]+(?:portrait|stand)$/i, '')
+    .replace(/立绘$/u, '')
+    .replace(/[-_]+/g, ' ')
+    .trim()
+  return cleaned || stem
+}
+
+/**
+ * Layout 首次挂载与手动“换一张”共用的选图入口：
+ * - 立绘池优先于普通场景池，按当前视口档位筛选并保留空档位安全回退；
+ * - 传入 exclude（当前已展示路径）且同档候选超过 1 张时主动避开重复，确保手动切换必出新图。
  */
 export function selectBackgroundForViewport({
   portraitImages = [],
@@ -98,6 +124,7 @@ export function selectBackgroundForViewport({
   portraitMeta = {},
   backgroundMeta = {},
   viewportWidth = 1440,
+  exclude = '',
   random = Math.random,
 } = {}) {
   const tier = resolveScreenTier(viewportWidth)
@@ -106,17 +133,23 @@ export function selectBackgroundForViewport({
   const metaMap = usePortrait ? portraitMeta : backgroundMeta
   const candidates = filterCandidatesForTier(rawPool, metaMap, tier, usePortrait)
   if (!candidates.length) {
-    return { selected: '', isPortrait: false, tier, meta: null, candidates: [] }
+    return { selected: '', isPortrait: false, tier, meta: null, candidates: [], canSwitch: false }
   }
-  const rawIndex = Math.floor(Number(random()) * candidates.length)
-  const index = clamp(Number.isFinite(rawIndex) ? rawIndex : 0, 0, candidates.length - 1)
-  const selected = candidates[index]
+  const poolForPick =
+    exclude && candidates.length > 1
+      ? candidates.filter((item) => item !== exclude)
+      : candidates
+  const effectivePool = poolForPick.length ? poolForPick : candidates
+  const rawIndex = Math.floor(Number(random()) * effectivePool.length)
+  const index = clamp(Number.isFinite(rawIndex) ? rawIndex : 0, 0, effectivePool.length - 1)
+  const selected = effectivePool[index]
   return {
     selected,
     isPortrait: usePortrait,
     tier,
     meta: metaMap?.[selected] || null,
     candidates,
+    canSwitch: candidates.length > 1,
   }
 }
 
