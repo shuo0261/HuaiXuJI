@@ -41,8 +41,9 @@ test('背景层在暖米纸纹之上支持小/中/大屏三档水印适配，并
   assert.match(allCss, /@media\s*\(min-width:\s*768px\)\{#bg\.has-art:before\{[^}]*\}#bg\.has-art\.is-portrait:before\{[^}]*--bg-portrait-width/)
   assert.match(allCss, /@media\s*\(min-width:\s*1200px\)\{#bg\.has-art:before\{[^}]*\}#bg\.has-art\.is-portrait:before\{/)
   assert.match(allCss, /@media\s*\(min-width:\s*1024px\)\s*and\s*\(max-height:\s*760px\)/)
+  assert.match(allCss, /#bg\.has-art\.is-portrait:before\{[^}]*opacity:0?\.18/)
   assert.match(allCss, /#bg\.has-art\.is-post-view:before\{/)
-  assert.match(allCss, /#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.12\}/)
+  assert.match(allCss, /#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.18\}/)
   assert.match(
     allCss,
     /@media\s*\(min-width:\s*768px\)\{[^@]*#bg\.has-art\.is-portrait:before\{[^}]*opacity:0?\.16[^}]*\}[^@]*#bg\.has-art\.is-portrait\.is-post-view:before\{opacity:0?\.16\}/

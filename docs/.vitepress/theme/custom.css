@@ -454,7 +454,8 @@ button {
   mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.88) 28%, rgba(0, 0, 0, 0.35) 68%, transparent 100%);
   transition: opacity 260ms ease-out;
 }
-/* 手机端/小屏立绘水印：轻柔停驻右下角，低不透明度（0.12）+ 左/顶柔边渐隐，避免正文发糊或被遮挡。 */
+/* 手机端/小屏立绘水印：停驻右下角，适度提高不透明度至 0.18 并微调对比度，使手机 OLED 屏上角色轮廓清晰可见，
+   同时配合左/顶柔边渐隐，避免首页与正文文字发糊或被遮挡；中屏（0.16）与大屏（0.21）保持既有表现不变。 */
 #bg.has-art.is-portrait::before {
   inset: auto 0 0 auto;
   right: 4px;
@@ -463,9 +464,9 @@ button {
   height: var(--bg-portrait-mobile-height, min(54dvh, 440px));
   background-position: right bottom;
   background-size: contain;
-  opacity: 0.12;
+  opacity: 0.18;
   mix-blend-mode: multiply;
-  filter: saturate(0.62) contrast(0.82) brightness(1.1) sepia(0.08);
+  filter: saturate(0.68) contrast(0.85) brightness(1.06) sepia(0.08);
   -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.96) 62%, rgba(0, 0, 0, 0.45) 86%, transparent 100%),
     linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.96) 8%, rgba(0, 0, 0, 0.88) 76%, transparent 100%);
   -webkit-mask-composite: source-in;
@@ -473,13 +474,13 @@ button {
     linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.96) 8%, rgba(0, 0, 0, 0.88) 76%, transparent 100%);
   mask-composite: intersect;
 }
-/* 手机端文章详情页：普通场景图继续收轻；立绘本身已有 0.12 低透明度且正文区由 --surface-reading 托底，
-   文章页立绘与外部保持同一透明度（0.12），避免进出文章页出现忽明忽暗的突兀反差。 */
+/* 手机端文章详情页：普通场景图继续收轻；立绘由正文区 --surface-reading 托底，
+   文章页立绘与外部保持同一透明度（0.18），避免进出文章页出现忽明忽暗的突兀反差。 */
 #bg.has-art.is-post-view::before {
   opacity: 0.045;
 }
 #bg.has-art.is-portrait.is-post-view::before {
-  opacity: 0.12;
+  opacity: 0.18;
 }
 @media (min-width: 768px) {
   /* 中屏（768–1199px）平板与窄桌面档：立绘移至右侧舒展站位，克制透明度与展幅兼顾氛围和正文清晰度。 */
