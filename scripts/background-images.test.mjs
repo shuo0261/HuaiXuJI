@@ -372,7 +372,11 @@ test('构建产物已将纸背立绘切换迁入背景主题弹窗、移除角�
   assert.equal(builtCss.includes('.bg-art-dock'), false, '角落悬浮纸背胶囊样式应已移除')
   assert.match(builtCss, /\.theme-switch\[data-v-/)
   assert.match(builtCss, /#friend \.site-card\{/)
-  // 桌面双栏侧栏应跨越主栏与页脚两行，防止短内容页把页脚挤出首屏。
+  // 壳层保持全尺寸“短内容贴底、长内容随流下推”：移动/平板用纵向 flex 撑满视口，桌面双栏用 1fr auto 行轨且侧栏跨两行。
+  assert.match(builtCss, /#app\{[^}]*display:flex[^}]*flex-direction:column[^}]*min-height:100dvh/)
+  assert.match(builtCss, /#app \.site-shell\{[^}]*flex:1 0 auto[^}]*display:flex[^}]*flex-direction:column/)
+  assert.match(builtCss, /#app \.site-shell \.main\{[^}]*flex:1 0 auto/)
+  assert.match(builtCss, /#app \.site-shell\{[^}]*grid-template-rows:1fr auto/)
   assert.match(builtCss, /#app \.site-shell>\.site-header\{[^}]*grid-row:1\s*\/\s*span 2/)
   assert.match(builtCss, /#app \.site-shell>footer\{[^}]*grid-row:2/)
 

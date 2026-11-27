@@ -208,10 +208,11 @@ function scrollTopInstant() {
 </script>
 
 <style>
-/* Layout 用 CSS 在 SSR 阶段确定侧栏和主栏，避免按客户端宽度重排首屏；Footer 仍在主栏文档流。 */
-#app { position: relative; padding-bottom: 48px; }
-#app .site-shell { width: 100%; }
-#app .site-shell .main { width: calc(100% - 48px); max-width: var(--page-desktop); margin: 24px auto 0; min-width: 0; user-select: text; }
+/* Layout 用 CSS 在 SSR 阶段确定侧栏和主栏，避免按客户端宽度重排首屏；
+   外层 #app 与 .site-shell 至少撑满整屏，使短内容页页脚贴合视口底部、长内容页自然随文档流下推。 */
+#app { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding-bottom: 48px; }
+#app .site-shell { flex: 1 0 auto; display: flex; flex-direction: column; width: 100%; }
+#app .site-shell .main { flex: 1 0 auto; width: calc(100% - 48px); max-width: var(--page-desktop); margin: 24px auto 0; min-width: 0; user-select: text; }
 @media (prefers-reduced-motion: no-preference) {
   #app .site-shell > main.has-navigated > * { animation: view-arrive 160ms ease-out; }
   @keyframes view-arrive {
@@ -220,10 +221,10 @@ function scrollTopInstant() {
   }
 }
 @media (min-width: 1024px) {
-  /* 侧栏跨越主栏与页脚两行，避免短内容页被侧栏 min-height 撑高首行而把页脚挤出视口底边；
-     顶部 40px + 侧栏 calc(100dvh - 64px) + 底部 24px 刚好贴合整屏高度，消除无内容时的多余滚动条。 */
+  /* 桌面双栏使用 1fr auto 行轨且侧栏跨两行：主栏吸收短页剩余视口高度让页脚贴底，
+     长页时 1fr 随正文自然增高将页脚推至文末；顶部 40px + 侧栏 calc(100dvh - 64px) + 底部 24px 恰好贴合整屏。 */
   #app { padding-bottom: 24px; }
-  #app .site-shell { display: grid; grid-template-columns: 220px minmax(0, 876px); grid-template-rows: auto 1fr; column-gap: 32px; align-items: start; max-width: 1176px; padding: 40px 24px 0; margin: 0 auto; }
+  #app .site-shell { display: grid; grid-template-columns: 220px minmax(0, 876px); grid-template-rows: 1fr auto; column-gap: 32px; align-items: start; max-width: 1176px; padding: 40px 24px 0; margin: 0 auto; }
   #app .site-shell > .site-header { grid-column: 1; grid-row: 1 / span 2; }
   #app .site-shell .main { grid-column: 2; grid-row: 1; width: 100%; max-width: none; margin: 0; }
   #app .site-shell > footer { grid-column: 2; grid-row: 2; }
