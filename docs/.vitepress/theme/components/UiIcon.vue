@@ -43,6 +43,10 @@
       <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
       <path d="M8 3.5v3M16 3.5v3M3.5 9.5h17" />
     </template>
+    <template v-else-if="name === 'clock'">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5v5l3.2 2" />
+    </template>
     <template v-else-if="name === 'fire'">
       <path d="M12.5 3.5c.8 3.2 4.5 4.9 4.5 9a5 5 0 1 1-10 0c0-2.1 1-3.8 2.2-5 .2 1.5 1 2.2 2 2.4-.5-2.1-.2-4.4 1.3-6.4Z" />
     </template>

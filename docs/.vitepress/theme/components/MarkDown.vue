@@ -126,14 +126,16 @@ md.renderer.rules.image = (tokens, idx, options, env, self) => {
   const caption = title || text
   const titleHtml = caption ? `<span class="title">◭ ${md.utils.escapeHtml(caption)}</span>` : ''
 
-  // 灯箱已剥离，移除 img-zoomable / cursor 避免误导点击；加载完成后由组件内监听隐藏占位层。
+  // 文章正文（target === '#post'）内的 Markdown 插图附带 img-zoomable 与键盘聚焦标记，供 Post.vue 代理灯箱预览；
+  // 摘要或非文章页（如关于页）保持普通展示态，避免无关区域误触发灯箱。
+  const zoomAttrs = env.articleLightbox ? ' class="img-zoomable" tabindex="0"' : ''
   return `<span class="img-box ${isFull ? 'full' : ''}">
   <span class="bg" style="${safeStyle}">
     <span class="loading">
       <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
     </span>
   </span>
-  <img style="${safeStyle}"${dimensions} loading="lazy" decoding="async" alt="${safeAlt}" data-src="${safeHref}" src="${safeHref}" />${titleHtml}</span>`
+  <img${zoomAttrs} style="${safeStyle}"${dimensions} loading="lazy" decoding="async" alt="${safeAlt}" data-src="${safeHref}" src="${safeHref}" />${titleHtml}</span>`
 }
 
 // 表格：仅在外层包裹 table-wrapper 以提供横向滚动，thead/tbody 交由 markdown-it 默认规则生成，避免标签嵌套重复。
@@ -163,7 +165,11 @@ function bindImagePlaceholders() {
 }
 
 const renderMarkdown = () => {
-  html.value = md.render(props.content || '', { articleAnchors: props.target === '#post' })
+  const isPostBody = props.target === '#post'
+  html.value = md.render(props.content || '', {
+    articleAnchors: isPostBody,
+    articleLightbox: isPostBody,
+  })
 
   if (typeof document === 'undefined') return
   nextTick(bindImagePlaceholders)
