@@ -7,10 +7,10 @@
       </RouterLink>
       <span class="subtitle"><span v-for="(character, index) in slogan" :key="index"
         :style="{ '--slogan-index': index }">{{ character }}</span></span>
-      <!-- 桌面侧栏手账诗笺：展示两行简短寄语与轻呼吸光标，窄屏/移动端由 CSS 隐藏以保持顶栏克制。 -->
-      <p v-if="poemLines.length" class="brand-poem" aria-label="站点寄语">
-        <span v-for="(line, index) in poemLines" :key="index" class="poem-line">
-          {{ line }}<span v-if="index === poemLines.length - 1" class="poem-caret" aria-hidden="true"></span>
+      <!-- 桌面侧栏手账诗笺：SSR 直出完整诗句防跳动，挂载后按系统动画偏好循环逐字输入与退格删除，窄屏由 CSS 隐藏。 -->
+      <p v-if="poemLines.length" class="brand-poem" :aria-label="poemAriaLabel">
+        <span v-for="(line, index) in displayedPoem.visibleLines" :key="index" class="poem-line">
+          {{ line }}<span v-if="index === displayedPoem.caretLineIndex" class="poem-caret" aria-hidden="true"></span>
         </span>
       </p>
       <!-- Layout 的共用品牌跨路由保留，只有播完的单枚花瓣会换成下一轮。 -->
@@ -109,6 +109,12 @@ import config from '../config'
 import { store, setShowPanel } from '../store'
 import RouterLink from './RouterLink.vue'
 import UiIcon from './UiIcon.vue'
+import {
+  countPoemChars,
+  nextPoemStep,
+  POEM_TYPEWRITER_TIMINGS,
+  slicePoemLines,
+} from '../poem-typewriter.js'
 import './Header.css'
 
 const route = useRoute()
@@ -123,6 +129,50 @@ const poemLines = computed(() =>
     ? config.sidebarOpts.poem.map((line) => String(line || '').trim()).filter(Boolean)
     : []
 )
+const totalPoemChars = computed(() => countPoemChars(poemLines.value))
+const poemAriaLabel = computed(() => (poemLines.value.length ? `站点寄语：${poemLines.value.join('')}` : '站点寄语'))
+// SSR 与减弱动画偏好下默认展示完整诗句；正常桌面访问在挂载后启动循环打字/删除。
+const poemVisibleCount = ref(totalPoemChars.value)
+const poemPhase = ref('typing')
+const displayedPoem = computed(() => slicePoemLines(poemLines.value, poemVisibleCount.value))
+let poemTimer = 0
+let reducedMotionQuery = null
+
+function stopPoemLoop() {
+  if (poemTimer) {
+    clearTimeout(poemTimer)
+    poemTimer = 0
+  }
+}
+
+function scheduleNextPoemTick(delayMs) {
+  stopPoemLoop()
+  poemTimer = setTimeout(() => {
+    poemTimer = 0
+    const step = nextPoemStep(
+      { count: poemVisibleCount.value, phase: poemPhase.value },
+      totalPoemChars.value,
+      POEM_TYPEWRITER_TIMINGS
+    )
+    poemVisibleCount.value = step.count
+    poemPhase.value = step.phase
+    if (step.delayMs > 0) scheduleNextPoemTick(step.delayMs)
+  }, delayMs)
+}
+
+/** 同步减弱动画偏好：开启减弱动画时直接静态完整展示并停掉定时器，否则从头开启循环逐字动画。 */
+function syncPoemMotion() {
+  stopPoemLoop()
+  if (!totalPoemChars.value) return
+  if (reducedMotionQuery?.matches) {
+    poemVisibleCount.value = totalPoemChars.value
+    poemPhase.value = 'typing'
+    return
+  }
+  poemVisibleCount.value = 0
+  poemPhase.value = 'typing'
+  scheduleNextPoemTick(260)
+}
 // 侧栏底部联系邮箱：兼容直接填写邮箱或 mailto: 链接，留空时隐藏入口，不加 target="_blank" 避免唤起空白标签页。
 const contactEmail = computed(() => String(config.sidebarOpts?.email || '').trim())
 const contactEmailHref = computed(() => {
@@ -153,6 +203,11 @@ function renewPetal(index) {
 }
 onMounted(() => {
   for (let index = 0; index < 4; index++) renewPetal(index)
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    reducedMotionQuery.addEventListener?.('change', syncPoemMotion)
+  }
+  syncPoemMotion()
 })
 
 const headerEl = ref(null)
@@ -176,6 +231,9 @@ watch(menuOpen, (open) => {
 })
 watch(() => route.path, () => closeMenu(true))
 onBeforeUnmount(() => {
+  stopPoemLoop()
+  reducedMotionQuery?.removeEventListener?.('change', syncPoemMotion)
+  reducedMotionQuery = null
   if (typeof document !== 'undefined') {
     document.removeEventListener('pointerdown', handleOutsidePointerDown)
   }

@@ -54,7 +54,8 @@
     letter-spacing: 0.8px;
     opacity: 0.9;
   }
-  .site-header .poem-line { display: block; }
+  /* 固定单行最小高度与行高一致，确保逐字输入/退格删除时两行容器总高度零跳动，不挤压下方导航。 */
+  .site-header .poem-line { display: block; min-height: 1.85em; }
   .site-header .poem-caret {
     display: inline-block;
     width: 1px;
@@ -99,6 +100,7 @@
   .site-header .title { font-size: 32px; letter-spacing: 4px; }
   .site-header .subtitle { margin-top: 4px; }
   .site-header .brand-poem { margin-top: 10px; line-height: 1.65; }
+  .site-header .poem-line { min-height: 1.65em; }
   .site-header nav { margin-top: 12px; gap: 2px; }
   .site-header nav a { min-height: 36px; padding: 6px 12px; }
   .site-header .sidebar-dock { padding-top: 12px; }

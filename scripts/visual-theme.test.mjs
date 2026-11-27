@@ -1,6 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import {
+  countPoemChars,
+  nextPoemStep,
+  POEM_TYPEWRITER_TIMINGS,
+  slicePoemLines,
+} from '../docs/.vitepress/theme/poem-typewriter.js'
 
 test('全站保持统一的本地 Maple Mono NF CN 字体体系与轻薄卡片阴影', () => {
   const cssDir = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
@@ -84,4 +90,67 @@ test('标签页采用自然紧凑的 flex-start 流式布局与统一 gap，避�
     /#tag \.page>ul\.content\{[^}]*display:flex[^}]*flex-wrap:wrap[^}]*justify-content:flex-start[^}]*gap:10px 12px/
   )
   assert.match(allCss, /#tag \.page>ul\.content>li\{[^}]*margin:0/)
+})
+
+test('侧栏诗句循环逐字输入与退格删除按两行顺序流转，且构建产物保留固定行高防跳动与减弱动画兜底', () => {
+  const lines = ['劝君莫惜金缕衣，', '劝君惜取少年时。']
+  const total = countPoemChars(lines)
+  assert.equal(total, 16)
+
+  // 验证逐字切片与光标所在行：第 1 行阶段停在行 0，进入第 2 行后移至行 1。
+  assert.deepEqual(slicePoemLines(lines, 0), { visibleLines: ['', ''], caretLineIndex: 0 })
+  assert.deepEqual(slicePoemLines(lines, 3), { visibleLines: ['劝君莫', ''], caretLineIndex: 0 })
+  assert.deepEqual(slicePoemLines(lines, 8), { visibleLines: ['劝君莫惜金缕衣，', ''], caretLineIndex: 0 })
+  assert.deepEqual(slicePoemLines(lines, 10), { visibleLines: ['劝君莫惜金缕衣，', '劝君'], caretLineIndex: 1 })
+  assert.deepEqual(slicePoemLines(lines, 16), { visibleLines: ['劝君莫惜金缕衣，', '劝君惜取少年时。'], caretLineIndex: 1 })
+
+  // 完整模拟一轮“逐字输入 → 完整停顿 → 逆序逐字删除 → 空白停顿 → 重启输入”。
+  let state = { count: 0, phase: 'typing' }
+  for (let i = 1; i <= total; i++) {
+    state = nextPoemStep(state, total)
+    assert.equal(state.count, i)
+    if (i < total) {
+      assert.equal(state.phase, 'typing')
+      assert.equal(state.delayMs, POEM_TYPEWRITER_TIMINGS.typeMs)
+    } else {
+      assert.equal(state.phase, 'deleting')
+      assert.equal(state.delayMs, POEM_TYPEWRITER_TIMINGS.holdFullMs)
+    }
+  }
+  for (let i = total - 1; i >= 0; i--) {
+    state = nextPoemStep(state, total)
+    assert.equal(state.count, i)
+    if (i > 0) {
+      assert.equal(state.phase, 'deleting')
+      assert.equal(state.delayMs, POEM_TYPEWRITER_TIMINGS.deleteMs)
+    } else {
+      assert.equal(state.phase, 'typing')
+      assert.equal(state.delayMs, POEM_TYPEWRITER_TIMINGS.holdEmptyMs)
+    }
+  }
+  // 下一轮继续从第 1 字重新开始循环。
+  assert.deepEqual(nextPoemStep(state, total), {
+    count: 1,
+    phase: 'typing',
+    delayMs: POEM_TYPEWRITER_TIMINGS.typeMs,
+  })
+
+  // 构建产物校验：SSR 首页含完整诗句无障碍文案，主 CSS 固定单行最小高度防跳动，且首屏分包支持 prefers-reduced-motion。
+  const distDir = new URL('../docs/.vitepress/dist/', import.meta.url)
+  const indexHtml = fs.readFileSync(new URL('index.html', distDir), 'utf8')
+  assert.match(indexHtml, /class="brand-poem"[^>]*aria-label="站点寄语：劝君莫惜金缕衣，劝君惜取少年时。"/)
+  assert.ok(indexHtml.includes('劝君莫惜金缕衣，') && indexHtml.includes('劝君惜取少年时。'))
+
+  const assetsDir = new URL('assets/', distDir)
+  const cssFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.css'))
+  assert.equal(cssFiles.length, 1)
+  const builtCss = fs.readFileSync(new URL(cssFiles[0], assetsDir), 'utf8')
+  assert.ok(builtCss.length < 180_000, `主样式超出 180 KB 预算：${builtCss.length} B`)
+  assert.match(builtCss, /\.site-header \.poem-line\{[^}]*min-height:1\.85em/)
+  assert.match(builtCss, /\.site-header \.poem-line\{[^}]*min-height:1\.65em/)
+
+  const chunksDir = new URL('assets/chunks/', distDir)
+  const themeFile = fs.readdirSync(chunksDir).find((f) => f.startsWith('theme.') && f.endsWith('.js'))
+  const themeJs = fs.readFileSync(new URL(themeFile, chunksDir), 'utf8')
+  assert.ok(themeJs.includes('prefers-reduced-motion: reduce'))
 })
