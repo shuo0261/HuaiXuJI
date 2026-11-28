@@ -287,3 +287,28 @@ test('docs/sidebar-poems.txt 全量数据无格式异常且全部字符均被本
   }
   assert.equal(extendedChars.includes('花'), false)
 })
+
+test('移动端首页手账眉批、预计阅读时长与抽屉诗签/纸背入口仅在移动断点生效，不影响桌面端且严守 180 KB 预算', () => {
+  const distDir = new URL('../docs/.vitepress/dist/', import.meta.url)
+  const indexHtml = fs.readFileSync(new URL('index.html', distDir), 'utf8')
+  const assetsDir = new URL('assets/', distDir)
+  const cssFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.css'))
+  assert.equal(cssFiles.length, 1)
+  const builtCss = fs.readFileSync(new URL(cssFiles[0], assetsDir), 'utf8')
+
+  // 1) SSR 首页包含移动端抽屉诗签容器、首页手账眉批与构建期预计阅读时长文案（仍全部使用内联 SVG，不触发 Fontello）。
+  assert.ok(indexHtml.includes('class="mobile-drawer-note"'))
+  assert.ok(indexHtml.includes('aria-label="换一句诗签"'))
+  assert.ok(indexHtml.includes('class="mobile-list-note"'))
+  assert.ok(indexHtml.includes('手账拾录 · 共'))
+  assert.ok(indexHtml.includes('class="post-reading-time"'))
+  assert.match(indexHtml, /约 \d+ 分钟阅读/)
+
+  // 2) 桌面端默认隐藏新增移动端细节，仅在 < 1024px / < 768px 断点展开，且不破坏首页卡片整区点击覆盖与 180 KB 预算。
+  assert.match(builtCss, /\.site-header \.mobile-drawer-note\{display:none\}/)
+  assert.match(builtCss, /#home \.mobile-list-note,#home \.post-meta \.post-reading-time\{display:none\}/)
+  assert.match(builtCss, /@media\s*\(max-width:\s*1023px\)\{[^}]*[\s\S]*\.site-header \.mobile-drawer-note\{display:flex/)
+  assert.match(builtCss, /@media\s*\(max-width:\s*767px\)\{[\s\S]*#home \.mobile-list-note\{display:flex[\s\S]*#home \.post-meta \.post-reading-time\{display:flex\}/)
+  assert.doesNotMatch(builtCss, /@media\s*\(max-width:\s*767px\)\{[^@]*#home \.post-title\{[^}]*position:relative/)
+  assert.ok(builtCss.length < 180_000, `主样式超出 180 KB 预算：${builtCss.length} B`)
+})

@@ -9,6 +9,8 @@
 /* 桌面侧栏手账诗笺与底部图标栏默认隐藏，仅在 >= 1024px 侧栏模式下展开，避免移动端顶栏臃肿。 */
 .site-header .brand-poem { display: none; }
 .site-header .sidebar-dock { display: none; }
+/* 移动端抽屉手账诗签与纸背立绘提示仅在 < 1024px 折叠菜单内展示，桌面侧栏隐藏避免重复。 */
+.site-header .mobile-drawer-note { display: none; }
 .site-header nav { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 4px; margin: 22px 0 0; }
 .site-header nav a { display: flex; align-items: center; gap: 13px; padding: 8px 12px; border-radius: 6px; border-left: 2px solid transparent; min-height: 40px; color: var(--text-muted); letter-spacing: 0.8px; transition: color 160ms ease-out, background-color 160ms ease-out, border-color 160ms ease-out, opacity 100ms ease-out; }
 .site-header nav a.active { color: var(--link-color); border-left-color: var(--link-color); background: rgba(176, 76, 66, 0.06); }
@@ -118,6 +120,50 @@
   .site-header nav { display: none; margin-top: 4px; gap: 6px; }
   .site-header nav a { min-height: 44px; padding: 10px 14px; }
   .site-header nav.is-open { display: flex; }
+  /* 移动端抽屉底部手账诗签/立绘轻卡片：暖米底 + 左侧珊瑚竖标，仅展开菜单时可见，不挤占首屏留白。 */
+  .site-header .mobile-drawer-note {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border: 1px solid var(--surface-border);
+    border-left: 2px solid var(--link-color);
+    border-radius: 6px;
+    background: var(--bg-white);
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+  .site-header .drawer-note-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .site-header .drawer-art-row {
+    padding-top: 8px;
+    border-top: 1px dashed var(--surface-border);
+  }
+  .site-header .drawer-poem-text,
+  .site-header .drawer-art-label {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .site-header .drawer-poem-text { color: var(--text-body-soft); }
+  .site-header .drawer-note-btn {
+    flex: none;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid var(--surface-border);
+    border-radius: 999px;
+    background: var(--surface-reading);
+    color: var(--link-color);
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .site-header .drawer-note-btn:active { background: var(--accent-soft); }
 }
 @media (max-width: 767px) { .site-header { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .site-header nav a { transition: none; } }
