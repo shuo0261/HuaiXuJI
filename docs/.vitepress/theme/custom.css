@@ -38,7 +38,6 @@
   --accent-soft: rgba(176, 76, 66, 0.08);
   /* 首页文章流滑动指示块的温润暖灰底色，呼应纸面层次而不刺眼。 */
   --post-hover-bg: rgba(93, 83, 72, 0.065);
-  --brown: #795548;
 
   /* Text & Link */
   --text-color: var(--black-light);
@@ -51,14 +50,6 @@
   /* Panel */
   --panel-color: #5d3523;
   --panel-bg-color: #fbf4f1;
-  --panel-theme-bg-from-color: #fbc2eb;
-  --panel-theme-bg-to-color: #a6c1ee;
-  --panel-theme-border: #ffe4d8;
-
-  /* Text Clip */
-  --text-clip-start: #fb618d;
-  --text-clip-center: #8dc00a;
-  --text-clip-end: var(--purple);
 
   /* Background */
   --bg-white: rgba(255, 253, 248, 0.56);
@@ -67,12 +58,6 @@
   --bg-dark: rgba(93, 83, 72, 0.06);
   --bg-dark-dim: rgba(0, 0, 0, 0.2);
   --bg-dark-deep: rgba(0, 0, 0, 0.3);
-  --bg-aplayer: rgba(178, 143, 206, 0.65);
-  --bg-sp-color: var(--paper-color);
-
-  /* Sakura */
-  --sakura-color: #e87a90;
-  --sakura-color-light: #fedfe1;
 
   /* Concat */
   --concat-email-color: var(--purple-dark);
@@ -105,10 +90,7 @@
   --font-size-normal: 15px; /* $font-size-base + 1px */
   --font-size-small: 12px; /* $font-size-base - 2px */
   --font-size-large: 16px; /* $font-size-base + 2px */
-  --font-size-smaller: 10px; /* $font-size-base - 4px */
   --font-size-larger: 18px; /* $font-size-base + 4px */
-  --font-size-headings-base: 24px;
-  --font-size-headings-step: 2px;
   --line-height-base: 1.6;
   --line-height-block: 1.8;
 
@@ -123,7 +105,6 @@
   --page-desktop: 876px;
 
   /* Padding */
-  --card-padding-small: 8px 10px;
   --card-padding: 16px 18px;
   --code-padding: 12px 14px;
 
@@ -135,9 +116,6 @@
   --card-shadow-light-hover: var(--card-shadow);
   --block-shadow: #ccc 0px 10px 10px -10px inset, #ccc 0px -10px 10px -10px inset;
 
-  /* Image Assets */
-  --aplayer-bg: url('https://cdn.jsdelivr.net/gh/chanshiyucx/yoi/blog/reimu.png');
-
   /* Transition */
   --transition-base: all 0.3s ease 0s, transform 0.6s cubic-bezier(0.6, 0.2, 0.1, 1) 0s;
 
@@ -146,38 +124,12 @@
   --avatar-size-sp: 80px;
   --contact-size-pc: 54px;
   --contact-size-sp: 48px;
-
-  /* ============================================================
-   * 2. 与 VitePress --vp- 变量体系映射
-   * ============================================================ */
-  --vp-c-text-1: var(--black-light);
-  --vp-c-text-2: var(--black-light);
-  --vp-c-text-3: var(--black-light);
-  --vp-c-brand: var(--purple-deep);
-  --vp-c-brand-1: var(--purple-deep);
-  --vp-c-brand-2: var(--purple-dim);
-  --vp-c-brand-3: var(--purple-dark);
-  --vp-c-bg: transparent;
-  --vp-c-bg-alt: transparent;
-  --vp-c-bg-soft: var(--bg-white-dim);
-  --vp-c-divider: var(--bg-dark);
-  --vp-c-border: var(--bg-dark-dim);
-  --vp-c-gutter: transparent;
-  --vp-font-family-base: var(--font-family-base);
-  --vp-font-family-mono: var(--font-family-base);
-  --vp-sidebar-bg-color: transparent;
-  --vp-nav-bg-color: transparent;
-  --vp-local-nav-bg-color: transparent;
-  --vp-code-color: var(--purple-deep);
-  --vp-code-block-bg: #20201d;
-  --vp-custom-block-info-bg: var(--bg-white-dim);
-  --vp-custom-block-tip-code-bg: var(--bg-dark);
 }
 
 /* ============================================================
- * 3. Fontello 图标字体（assets/font/fontello.scss）
+ * 2. Fontello 图标字体（仅保留当前模板实际渲染的 11 个图标类）
  * ============================================================ */
-/* 仅在文章标题与关于页等少量装饰场景触发 Fontello；补充 font-display: swap 避免弱网空白闪烁。 */
+/* 仅在文章标题、引言、弹窗关闭/翻页与关于页等少量装饰场景触发 Fontello；补充 font-display: swap 避免弱网空白闪烁。 */
 @font-face {
   font-family: 'Fontello';
   src: url('./assets/fontello.woff2') format('woff2');
@@ -195,103 +147,24 @@
   text-decoration: inherit;
   width: 1em;
   text-align: center;
-
-  /* For safety - reset parent styles, that can break glyph codes*/
   font-variant: normal;
   text-transform: none;
-
-  /* fix buttons height, for twitter bootstrap */
   line-height: 1em;
-
-  /* Font smoothing. That was taken from TWBS */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon-heart:before {
-  content: '\e800';
-}
-.icon-fire:before {
-  content: '\e801';
-}
-.icon-graduation-cap:before {
-  content: '\e802';
-}
-.icon-calendar:before {
-  content: '\e803';
-}
-.icon-t-shirt:before {
-  content: '\e804';
-}
-.icon-emo-devil:before {
-  content: '\e805';
-}
-.icon-tag:before {
-  content: '\e806';
-}
-.icon-shop:before {
-  content: '\e807';
-}
-.icon-gift:before {
-  content: '\e808';
-}
-.icon-link:before {
-  content: '\e809';
-}
-.icon-comment:before {
-  content: '\e80a';
-}
-.icon-star:before {
-  content: '\e80b';
-}
-.icon-pencil:before {
-  content: '\e80c';
-}
-.icon-pilcrow:before {
-  content: '\e80d';
-}
-.icon-inbox:before {
-  content: '\e80e';
-}
-.icon-universal-access:before {
-  content: '\e80f';
-}
-.icon-cancel-outline:before {
-  content: '\e810';
-}
-.icon-camera:before {
-  content: '\e811';
-}
-.icon-clipboard:before {
-  content: '\e812';
-}
-.icon-left-open-outline:before {
-  content: '\e813';
-}
-.icon-right-open-outline:before {
-  content: '\e814';
-}
-.icon-bookmark-empty:before {
-  content: '\f097';
-}
-.icon-quote-left:before {
-  content: '\f10d';
-}
-.icon-quote-right:before {
-  content: '\f10e';
-}
-.icon-pagelines:before {
-  content: '\f18c';
-}
-.icon-venus-double:before {
-  content: '\f226';
-}
-.icon-tripadvisor:before {
-  content: '\f262';
-}
-.icon-fort-awesome:before {
-  content: '\f286';
-}
+.icon-graduation-cap:before { content: '\e802'; }
+.icon-gift:before { content: '\e808'; }
+.icon-pilcrow:before { content: '\e80d'; }
+.icon-cancel-outline:before { content: '\e810'; }
+.icon-left-open-outline:before { content: '\e813'; }
+.icon-right-open-outline:before { content: '\e814'; }
+.icon-quote-left:before { content: '\f10d'; }
+.icon-quote-right:before { content: '\f10e'; }
+.icon-pagelines:before { content: '\f18c'; }
+.icon-tripadvisor:before { content: '\f262'; }
+.icon-fort-awesome:before { content: '\f286'; }
 
 /* ============================================================
  * 4. 全局基础样式（styles/base.scss）
@@ -343,16 +216,22 @@ optgroup {
   }
 }
 
-/* mixin scrollBar 展开（应用于 body） */
-body::-webkit-scrollbar-track-piece {
+/* 全局与代码块、表格共用细条斜纹滚动条，合并三处相同规则减少主样式重复。 */
+body::-webkit-scrollbar-track-piece,
+pre > code::-webkit-scrollbar-track-piece,
+.markdown .table-wrapper::-webkit-scrollbar-track-piece {
   background-color: transparent;
 }
-body::-webkit-scrollbar {
+body::-webkit-scrollbar,
+pre > code::-webkit-scrollbar,
+.markdown .table-wrapper::-webkit-scrollbar {
   width: 5px;
   height: 5px;
   background-color: transparent;
 }
-body::-webkit-scrollbar-thumb {
+body::-webkit-scrollbar-thumb,
+pre > code::-webkit-scrollbar-thumb,
+.markdown .table-wrapper::-webkit-scrollbar-thumb {
   border-radius: 3px;
   background-color: var(--purple-dark);
   background-image: -webkit-linear-gradient(
@@ -373,17 +252,7 @@ body::-webkit-scrollbar-thumb {
   overflow-x: clip;
   /* Layout 将背景放在应用内部；建立层叠上下文，防止负层级背景落到整页背后。 */
   isolation: isolate;
-}
-
-@media screen and (min-width: 768px) {
-  #app {
-    background-color: var(--paper-color);
-  }
-}
-@media screen and (max-width: 767px) {
-  #app {
-    background-color: var(--bg-sp-color);
-  }
+  background-color: var(--paper-color);
 }
 
 img {
@@ -590,32 +459,10 @@ pre > code {
   display: block;
   overflow: auto;
 }
-pre > code::-webkit-scrollbar-track-piece {
-  background-color: transparent;
-}
-pre > code::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-  background-color: transparent;
-}
-pre > code::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background-color: var(--purple-dark);
-  background-image: -webkit-linear-gradient(
-    45deg,
-    var(--bg-white) 25%,
-    transparent 25%,
-    transparent 50%,
-    var(--bg-white) 50%,
-    var(--bg-white) 75%,
-    transparent 75%,
-    transparent
-  );
-}
 
 code {
   width: 100%;
-  font-family: var(--vp-font-family-mono);
+  font-family: var(--font-family-base);
   font-size: var(--font-weight-normal);
   text-shadow: 0 0 1px var(--bg-dark-deep);
   text-align: left;
@@ -629,143 +476,15 @@ code {
   hyphens: none;
 }
 
-td.hljs-ln-numbers {
-  padding-right: 16px;
-  text-align: center;
-}
-
-/* Gitalk 样式保留（评论暂未实现，样式随源码迁移） */
-.markdown-body code {
-  color: var(--purple);
-  font-weight: 700;
-}
-
 /* ============================================================
- * 5. Mixin 展开为工具类（styles/mixin.scss）
+ * 4. 页面过渡与关键帧动画（仅保留当前视图、Panel 弹窗与图片占位使用的动画）
  * ============================================================ */
-
-/* @mixin card */
-.aurora-card {
-  border-radius: 3px;
-  background-color: var(--bg-white-deep);
-}
-@media screen and (min-width: 768px) {
-  .aurora-card {
-    box-shadow: var(--card-shadow);
-  }
-}
-@media screen and (max-width: 767px) {
-  .aurora-card {
-    box-shadow: var(--card-shadow-light);
-  }
-}
-
-/* @mixin card-light */
-.aurora-card-light {
-  border-radius: 3px;
-  background-color: var(--bg-white-dim);
-  box-shadow: var(--card-shadow-light);
-  transition: var(--transition-base);
-}
-@media screen and (min-width: 768px) {
-  .aurora-card-light:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--card-shadow-light-hover);
-  }
-}
-
-/* @mixin card-page */
-.aurora-card-page {
-  border-radius: 3px;
-}
-@media screen and (min-width: 768px) {
-  .aurora-card-page {
-    background-color: var(--bg-white-dim);
-    box-shadow: var(--card-shadow);
-  }
-}
-
-/* @mixin link —— 以工具类形式提供，组件内通过 class="aurora-link" 使用 */
-.aurora-link {
-  position: relative;
-  color: var(--link-color);
-}
-.aurora-link::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 1.5px;
-  background-color: var(--link-color);
-  transform: scaleX(0);
-  transform-origin: bottom right;
-  transition: transform 0.3s ease-out;
-}
-.aurora-link:hover::after {
-  transform-origin: bottom left;
-  transform: scaleX(1);
-}
-/* 链接网址悬浮气泡仅在支持悬停的精确指针设备上启用，并限制最大宽度，避免触屏残留和长链溢出。 */
-@media (hover: hover) and (pointer: fine) {
-  .aurora-link:hover::before {
-    opacity: 1;
-    transform: scale(1) translateY(-100%);
-  }
-  .aurora-link:before {
-    content: '\e809  ' attr(href);
-    position: absolute;
-    padding: 0px 4px;
-    width: max-content;
-    max-width: min(360px, 80vw);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    pointer-events: none;
-    /* 链接提示同时含图标和网址：图标保留 Fontello，网址由统一正文体接续。 */
-    font-family: 'Fontello', var(--font-family-base);
-    font-size: var(--font-size-small);
-    box-shadow: var(--card-shadow-light);
-    border-radius: 3px;
-    background-color: white;
-    opacity: 0;
-    transform: scale(0.7) translateY(-75%);
-    transform-origin: left center;
-    transition: all 0.3s ease 0s;
-  }
-}
-
-/* @mixin clip —— 工具类形式提供 */
-.aurora-clip {
-  color: white;
-  text-transform: capitalize;
-  background-image: linear-gradient(
-    to right,
-    var(--text-clip-start) 10%,
-    var(--text-clip-center) 40%,
-    var(--text-clip-end) 70%
-  );
-  background-size: auto auto;
-  background-clip: border-box;
-  background-size: 200% auto;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-background-clip: text;
-  animation: textclip 3s linear infinite;
-}
-
-/* ============================================================
- * 6. 页面过渡（styles/transition.scss）
- * ============================================================ */
-/* fade-transform（transition 收窄到 opacity/transform：
-   all 会监听背景图等重属性的变化，导致 leave 过渡收尾延迟） */
+/* fade-transform（Home/Post/Tag/Friend/About 视图过渡；收窄到 opacity/transform 避免重属性拖尾） */
 .fade-transform-leave-active,
 .fade-transform-enter-active {
   transition: opacity 0.5s, transform 0.5s;
 }
-.fade-transform-enter-from {
-  opacity: 0;
-}
+.fade-transform-enter-from,
 .fade-transform-leave-to {
   opacity: 0;
 }
@@ -786,70 +505,7 @@ td.hljs-ln-numbers {
   }
 }
 
-/* header-transform */
-.header-transform-leave-active,
-.header-transform-enter-active {
-  transition: all 0.5s;
-}
-.header-transform-enter-from {
-  opacity: 0;
-}
-.header-transform-leave-to {
-  opacity: 0;
-}
-@media screen and (min-width: 768px) {
-  .header-transform-enter-from,
-  .header-transform-leave-to {
-    transform: translateY(-30px);
-  }
-}
-@media screen and (max-width: 767px) {
-  .header-transform-enter-from,
-  .header-transform-leave-to {
-    transform: translateY(-20px);
-  }
-}
-
-/* ============================================================
- * 7. 关键帧动画（styles/animation.scss）
- * ============================================================ */
-/* FadeInDown */
-@keyframes fadeInDown {
-  0% {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0%);
-  }
-}
-
-/* FadeInDown SP */
-@keyframes fadeInDownSP {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(-10px);
-  }
-}
-
-/* FadeIn */
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.86);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* ZoomIn */
+/* Panel 放大二维码入场动画 */
 @keyframes zoomIn {
   0% {
     opacity: 0;
@@ -861,75 +517,29 @@ td.hljs-ln-numbers {
   }
 }
 
-/* float */
-@keyframes float {
-  0% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-
-/* rotate */
-@keyframes rotate {
-  0% {
-    transform: rotate(0);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-/* 封面图动画 */
-@keyframes coverIn {
-  0% {
-    opacity: 0.6;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-/* 文字跑马灯 */
-@keyframes textclip {
-  100% {
-    background-position: 200% center;
-  }
-}
-
-/* 面板下落动画 */
+/* Panel 面板下落动画 */
 @keyframes dropDown {
   0% {
     transform: translateY(-100vh);
   }
-  15% {
+  15%,
+  45%,
+  75%,
+  100% {
     transform: translateY(0vh);
   }
   30% {
     transform: translateY(-3vh);
   }
-  45% {
-    transform: translateY(0vh);
-  }
   60% {
     transform: translateY(-1.5vh);
-  }
-  75% {
-    transform: translateY(0vh);
   }
   90% {
     transform: translateY(-0.75vh);
   }
-  100% {
-    transform: translateY(0vh);
-  }
 }
 
-/* 面板摇动动画 */
+/* Panel 面板摇动动画 */
 @keyframes dropWave {
   0% {
     transform: rotateY(45deg);
@@ -957,17 +567,15 @@ td.hljs-ln-numbers {
   }
 }
 
-/* 图片Loading */
+/* Markdown 正文图片加载占位动画 */
 @keyframes slide {
-  0% {
+  0%,
+  100% {
     transform: scale(1);
   }
   50% {
     opacity: 0.3;
     transform: scale(2);
-  }
-  100% {
-    transform: scale(1);
   }
 }
 
@@ -1084,45 +692,19 @@ td.hljs-ln-numbers {
   background-color: var(--loading-color-five);
 }
 
-.markdown h1,
-.markdown h2,
-.markdown h3,
-.markdown h4,
-.markdown h5,
-.markdown h6 {
+.markdown :is(h1, h2, h3, h4, h5, h6) {
   margin: 20px 16px 15px;
   transition: color 0.3s ease;
   font-weight: bold;
   line-height: 1.5;
 }
-.markdown h1 i,
-.markdown h2 i,
-.markdown h3 i,
-.markdown h4 i,
-.markdown h5 i,
-.markdown h6 i {
+.markdown :is(h1, h2, h3, h4, h5, h6) i {
   padding-right: 6px;
 }
-.markdown h1 .icon-gift::before,
-.markdown h1 .icon-pagelines::before,
-.markdown h2 .icon-gift::before,
-.markdown h2 .icon-pagelines::before,
-.markdown h3 .icon-gift::before,
-.markdown h3 .icon-pagelines::before,
-.markdown h4 .icon-gift::before,
-.markdown h4 .icon-pagelines::before,
-.markdown h5 .icon-gift::before,
-.markdown h5 .icon-pagelines::before,
-.markdown h6 .icon-gift::before,
-.markdown h6 .icon-pagelines::before {
+.markdown :is(h1, h2, h3, h4, h5, h6) :is(.icon-gift, .icon-pagelines)::before {
   transform: translateY(-2px);
 }
-.markdown h1:hover,
-.markdown h2:hover,
-.markdown h3:hover,
-.markdown h4:hover,
-.markdown h5:hover,
-.markdown h6:hover {
+.markdown :is(h1, h2, h3, h4, h5, h6):hover {
   color: var(--purple-deep);
 }
 
@@ -1420,28 +1002,6 @@ td.hljs-ln-numbers {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
-.markdown .table-wrapper::-webkit-scrollbar-track-piece {
-  background-color: transparent;
-}
-.markdown .table-wrapper::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-  background-color: transparent;
-}
-.markdown .table-wrapper::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background-color: var(--purple-dark);
-  background-image: -webkit-linear-gradient(
-    45deg,
-    var(--bg-white) 25%,
-    transparent 25%,
-    transparent 50%,
-    var(--bg-white) 50%,
-    var(--bg-white) 75%,
-    transparent 75%,
-    transparent
-  );
-}
 .markdown .table-wrapper > table {
   margin: 0 auto;
   border-radius: 3px;
@@ -1462,151 +1022,82 @@ td.hljs-ln-numbers {
 }
 
 /* ============================================================
- * 10. Spinner（components/Spinner/index.scss）
+ * 7. Spinner（Pagination 加载态花瓣动画，去重重复阴影关键帧）
  * ============================================================ */
 .flower-spinner,
 .flower-spinner * {
   box-sizing: border-box;
   transform: scale(0.6);
 }
-
 .flower-spinner {
   height: 70px;
   width: 70px;
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
 }
-
 .flower-spinner .dots-container {
-  height: calc(70px / 7);
-  width: calc(70px / 7);
+  height: 10px;
+  width: 10px;
 }
-
-.flower-spinner .smaller-dot {
-  background-color: var(--purple-dim);
-  height: 100%;
-  width: 100%;
-  border-radius: 50%;
-  animation: flower-spinner-smaller-dot-animation 2.5s 0s infinite both;
-}
-
+.flower-spinner .smaller-dot,
 .flower-spinner .bigger-dot {
   background-color: var(--purple-dim);
   height: 100%;
   width: 100%;
-  padding: 10%;
   border-radius: 50%;
-  animation: flower-spinner-bigger-dot-animation 2.5s 0s infinite both;
+}
+.flower-spinner .smaller-dot {
+  animation: flower-spinner-smaller-dot-animation 2.5s infinite both;
+}
+.flower-spinner .bigger-dot {
+  padding: 10%;
+  animation: flower-spinner-bigger-dot-animation 2.5s infinite both;
 }
 
 @keyframes flower-spinner-bigger-dot-animation {
   0%,
   100% {
-    box-shadow: var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px,
-      var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px,
-      var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px;
+    box-shadow: var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0,
+      var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0,
+      var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0;
   }
   50% {
     transform: rotate(180deg);
   }
   25%,
   75% {
-    box-shadow: var(--purple-dim) 26px 0px 0px, var(--purple-dim) -26px 0px 0px, var(--purple-dim) 0px 26px 0px,
-      var(--purple-dim) 0px -26px 0px, var(--purple-dim) 19px -19px 0px, var(--purple-dim) 19px 19px 0px,
-      var(--purple-dim) -19px -19px 0px, var(--purple-dim) -19px 19px 0px;
+    box-shadow: var(--purple-dim) 26px 0 0, var(--purple-dim) -26px 0 0, var(--purple-dim) 0 26px 0,
+      var(--purple-dim) 0 -26px 0, var(--purple-dim) 19px -19px 0, var(--purple-dim) 19px 19px 0,
+      var(--purple-dim) -19px -19px 0, var(--purple-dim) -19px 19px 0;
   }
   100% {
     transform: rotate(360deg);
-    box-shadow: var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px,
-      var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px,
-      var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px;
   }
 }
 
 @keyframes flower-spinner-smaller-dot-animation {
   0%,
   100% {
-    box-shadow: var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px,
-      var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px,
-      var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px;
+    box-shadow: var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0,
+      var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0,
+      var(--purple-dim) 0 0 0, var(--purple-dim) 0 0 0;
   }
   25%,
   75% {
-    box-shadow: var(--purple-dim) 14px 0px 0px, var(--purple-dim) -14px 0px 0px, var(--purple-dim) 0px 14px 0px,
-      var(--purple-dim) 0px -14px 0px, var(--purple-dim) 10px -10px 0px, var(--purple-dim) 10px 10px 0px,
-      var(--purple-dim) -10px -10px 0px, var(--purple-dim) -10px 10px 0px;
-  }
-  100% {
-    box-shadow: var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px,
-      var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px,
-      var(--purple-dim) 0px 0px 0px, var(--purple-dim) 0px 0px 0px;
+    box-shadow: var(--purple-dim) 14px 0 0, var(--purple-dim) -14px 0 0, var(--purple-dim) 0 14px 0,
+      var(--purple-dim) 0 -14px 0, var(--purple-dim) 10px -10px 0, var(--purple-dim) 10px 10px 0,
+      var(--purple-dim) -10px -10px 0, var(--purple-dim) -10px 10px 0;
   }
 }
 
 /* ============================================================
- * 11. VitePress 默认主题清除
- * （Aurora 完全接管页面渲染，隐藏默认主题的侧栏/导航等结构）
+ * 8. 站内视图公共表面、排版与无障碍兜底
+ * （已移除原 VitePress 默认主题 .VP* 清除块及各组件内已合并的重复覆写规则）
  * ============================================================ */
-.VPNav,
-.VPSidebar,
-.VPBackDrop,
-.VPFooter,
-.VPPageAside,
-.VPDocFooter,
-.VPNavBar,
-.VPLocalNav,
-.VPDocNotFound {
-  display: none !important;
-}
-
-.VPContent,
-.VPPage,
-.VPDoc,
-.VPHome {
-  max-width: 100% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-.VPDoc .container,
-.VPDoc .container > .content,
-.VPContent .vp-page,
-main.vp-page {
-  max-width: 100% !important;
-  padding: 0 !important;
-  margin: 0 !important;
-}
-
-.VPDoc.has-sidebar .container,
-.VPDoc .container {
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-
-/* ============================================================
- * 13. 导航栏当前路由激活态
- * （原版仅在移动端有 .router-link-exact-active 紫色高亮；PC 端
- *   应需求同步提供：颜色与 :hover 一致（--link-color）。特异性
- *   header nav a.active 与 a:hover 同级，本文件在 Header.css 之后
- *   加载，激活色稳定生效；移动端顶栏内边距统一交由 Header.css 维护）
- * ============================================================ */
-@media (min-width: 768px) {
-  header nav a.active,
-  header nav a.active:hover {
-    color: var(--link-color);
-  }
-}
-@media (max-width: 767px) {
-  header nav a.active {
-    color: var(--link-color);
-  }
-}
-
 /* 首页、文章与聚合页共用表面规则；友链边框落在卡片链接 a 上，避免 li 与 a 叠加产生双层框。 */
 :is(#home article, #post article, #archive .page, #category .page, #tag .page, #friend .page, #about .page, #search .page,
-  #app .archive ul li, #category .content li, #friend .content li > a) {
+  #app .archive ul li, #friend .content li > a) {
   border: 1px solid var(--surface-border);
   border-radius: var(--card-radius);
 }
@@ -1649,9 +1140,6 @@ main.vp-page {
 #app .quote i {
   color: var(--purple-dark);
   opacity: 0.65;
-}
-#tag .content {
-  justify-content: flex-start;
 }
 #tag .content li button {
   display: inline-block;
@@ -1708,39 +1196,6 @@ main.vp-page {
   #post .markdown p { margin-inline: 8px; }
   #post .markdown p:not(:last-child), #post .markdown pre { margin-bottom: 20px; }
   #post .markdown :is(h1, h2, h3, h4, h5, h6) { margin-top: 24px; }
-}
-/* v2 只替换展示表面：纸纹底已足够提供层次，不再对大块正文和评论做实时模糊。
-   不改变文章列表/导航 DOM、评论生命周期，也不改代码高亮配色。 */
-#app #home .content { background: transparent; }
-#app .site-header nav a.active { background: rgba(176, 76, 66, 0.06); }
-#app .site-header nav a:hover { background: var(--post-hover-bg); }
-#app .vue-progress-bar-track { background-color: var(--link-color); }
-#app #post article .post-head {
-  background-color: var(--surface-reading);
-  border-top-color: var(--surface-border);
-  backdrop-filter: none;
-}
-#app #not-found,
-#app .article-comments { backdrop-filter: none; }
-#app .article-comments {
-  background: var(--bg-white-dim);
-  border-color: var(--surface-border);
-  border-radius: var(--card-radius);
-}
-/* 评论公开 UI 使用与正文相同的主题变量；仅覆盖外观，配置和 API 调用保持原样。 */
-#app .article-comments .artalk {
-  --at-color-main: var(--link-color);
-  --at-color-font: var(--text-color);
-  --at-color-bg: var(--paper-color);
-  --at-color-bg-transl: var(--bg-white-dim);
-  --at-color-bg-grey: var(--bg-dark);
-  --at-color-border: var(--surface-border);
-  --at-border-radius: var(--card-radius);
-}
-#app .article-comments .atk-main-editor {
-  background: var(--surface-reading);
-  border-color: var(--surface-border);
-  border-radius: var(--card-radius);
 }
 a:focus-visible,
 button:focus-visible {

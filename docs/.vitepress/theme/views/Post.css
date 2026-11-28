@@ -105,14 +105,14 @@
 #post article .post-header:hover .wrapper {
   transform: scale(1.04);
 }
+/* 文章头栏直接采用宣纸浅底与统一细边，不再叠高耗能实时模糊后再由 custom.css 覆写清除。 */
 #post article .post-header .post-head {
   position: absolute;
   bottom: 0;
   width: 100%;
   color: var(--heading-color);
-  background-color: rgba(255, 255, 252, 0.92);
-  backdrop-filter: blur(10px) saturate(115%);
-  border-top: 1px solid rgba(255, 255, 255, 0.65);
+  background-color: var(--surface-reading);
+  border-top: 1px solid var(--surface-border);
 }
 @media screen and (min-width: 768px) {
   #post article .post-header .post-head {

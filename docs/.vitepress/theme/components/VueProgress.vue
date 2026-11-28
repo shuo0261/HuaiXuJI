@@ -28,7 +28,7 @@ const progress = computed(() => store.progress)
 }
 .vue-progress-bar-track {
   height: 100%;
-  background-color: #b28fce;
+  background-color: var(--link-color);
   transition: width 0.2s ease 0s, opacity 0.5s ease 0s;
 }
 /* 窄屏把阅读控件收为独立回顶按钮，保留桌面顶边细进度线。 */

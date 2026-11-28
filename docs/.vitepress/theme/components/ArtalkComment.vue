@@ -109,13 +109,14 @@ onBeforeUnmount(() => {
 </script>
 
 <style>
-.article-comments { margin: 24px 0; padding: 24px; border: 1px solid #c5d7c380; border-radius: 16px; background: #eef5e9c9; backdrop-filter: blur(12px); overflow-wrap: anywhere; }
+/* 评论容器与 Artalk 公开 UI 直接采用全站暖米纸纹与珊瑚强调变量，避免 custom.css 二次跨文件覆写。 */
+.article-comments { margin: 24px 0; padding: 24px; border: 1px solid var(--surface-border); border-radius: var(--card-radius); background: var(--bg-white-dim); overflow-wrap: anywhere; }
 .article-comments h2 { font-size: 1.25rem; margin: 0 0 18px; }
 .article-comments .comment-status { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; color: var(--text-muted); }
 .article-comments .comment-retry { padding: 4px 12px; border: 1px solid var(--surface-border); border-radius: var(--card-radius); background: var(--surface-reading); color: var(--link-color); font-size: var(--font-size-small); }
 .article-comments .comment-retry:hover { background: var(--accent-soft); }
-.article-comments .artalk { --at-color-main: #64875d; --at-color-bg: #f0f6ed; --at-color-bg-transl: #eef5e9cc; --at-color-bg-grey: #e5eedf; --at-color-border: #c5d7c3; --at-color-font: #354a38; --at-border-radius: 10px; }
-.article-comments .atk-main-editor { background: #f0f6ed; border-color: #c5d7c3; border-radius: 12px; }
+.article-comments .artalk { --at-color-main: var(--link-color); --at-color-font: var(--text-color); --at-color-bg: var(--paper-color); --at-color-bg-transl: var(--bg-white-dim); --at-color-bg-grey: var(--bg-dark); --at-color-border: var(--surface-border); --at-border-radius: var(--card-radius); }
+.article-comments .atk-main-editor { background: var(--surface-reading); border-color: var(--surface-border); border-radius: var(--card-radius); }
 .article-comments .atk-main-editor textarea { background: transparent; }
 .article-comments .atk-send-btn:hover { filter: brightness(.96); }
 @media(max-width: 767px) { .article-comments { padding: 16px; } }
