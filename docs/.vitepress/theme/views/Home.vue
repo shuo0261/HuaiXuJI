@@ -2,6 +2,11 @@
   <div id="home">
     <Transition name="fade-transform" mode="out-in">
       <div v-if="posts.length">
+        <!-- 手机端列表顶部手账眉批（< 768px 展示，桌面端隐藏）：柔和呈现文章篇数与页序，打破首屏单调感。 -->
+        <div class="mobile-list-note" aria-label="文章列表概览">
+          <span class="mobile-list-lead">手账拾录 · 共 {{ totalCount || posts.length }} 篇</span>
+          <span class="mobile-list-page">{{ maxPage > 1 ? `第 ${page} / ${maxPage} 页` : '纸墨常新' }}</span>
+        </div>
         <div
           class="content"
           ref="postList"
@@ -29,11 +34,15 @@
               <!-- 摘要由构建期 posts-plugin 预渲染，首页无需加载客户端 markdown-it。 -->
               <div class="markdown" v-html="post.descriptionHtml"></div>
             </div>
-            <!-- 首页元信息保持“日期 · 分类 · 标签”清爽三段式，内联 SVG 图标避免首屏额外请求 Fontello 字体。 -->
+            <!-- 首页元信息：桌面维持“日期 · 分类 · 标签”清爽三段式；手机端（< 768px）补充构建期预计阅读时长。 -->
             <div class="post-meta">
               <span>
                 <UiIcon name="calendar" class="icon" />
                 <time :datetime="post.created_at">{{ post.created_at }}</time>
+              </span>
+              <span class="post-reading-time">
+                <UiIcon name="clock" class="icon" />
+                {{ formatReadingTime(post.wordCount) }}
               </span>
               <span>
                 <UiIcon name="bookmark-empty" class="icon" />
@@ -79,6 +88,7 @@ import Pagination from '../components/Pagination.vue'
 import RouterLink from '../components/RouterLink.vue'
 import UiIcon from '../components/UiIcon.vue'
 import { store, setTotalCount } from '../store'
+import { formatReadingTime } from '../post-reading.js'
 import { queryPosts, queryArchivesCount } from '../posts'
 import './Home.css'
 

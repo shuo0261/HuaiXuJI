@@ -36,6 +36,33 @@
         <UiIcon :name="menu.icon" class="icon nav-svg-icon" />
         {{ menu.title }}
       </RouterLink>
+      <!-- 移动端抽屉手账诗签与纸背立绘轻入口：仅 < 1024px 展开菜单时展示，复用现有诗句池与背景换图逻辑，不占用首屏。 -->
+      <div v-if="poemLines.length || canShowMobileArt" class="mobile-drawer-note" aria-label="手账诗签与纸背">
+        <div v-if="poemLines.length" class="drawer-note-row">
+          <p class="drawer-poem-text">{{ poemInlineText }}</p>
+          <button
+            v-if="poemPool.length > 1"
+            type="button"
+            class="drawer-note-btn"
+            aria-label="换一句诗签"
+            @click="cyclePoemFromDrawer"
+          >
+            换一句
+          </button>
+        </div>
+        <div v-if="canShowMobileArt" class="drawer-note-row drawer-art-row">
+          <span class="drawer-art-label">{{ mobileArtLabel }}</span>
+          <button
+            v-if="canSwitchMobileArt"
+            type="button"
+            class="drawer-note-btn"
+            :aria-label="isMobilePortrait ? '换一幅纸背立绘' : '换一幅背景画卷'"
+            @click="switchMobileArt"
+          >
+            换一幅
+          </button>
+        </div>
+      </div>
     </nav>
     <!-- 桌面侧栏底部轻量图标入口：收纳 GitHub、联系邮箱、RSS、站内搜索与风景面板，呼应手账个人站左下角视觉锚点。 -->
     <div class="sidebar-dock" aria-label="站点快捷入口">
@@ -103,7 +130,7 @@
  * Layout 共用的品牌导航：同一份菜单在桌面纵向展示，在手机端流内展开。
  * 折叠状态由 CSS 与 SSR 一起确定，不测量视口后再隐藏，避免首屏布局跳动。
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, withBase } from 'vitepress'
 import sidebarPoems, { extendedPoemChars } from 'virtual:sidebar-poems'
 import config from '../config'
@@ -147,7 +174,15 @@ const activePoemIndex = ref(0)
 const poemLines = computed(() => poemPool.value[activePoemIndex.value] || poemPool.value[0] || [...DEFAULT_SIDEBAR_POEM])
 const isCompactCurrentPoem = computed(() => isCompactPoem(poemLines.value))
 const totalPoemChars = computed(() => countPoemChars(poemLines.value))
-const poemAriaLabel = computed(() => (poemLines.value.length ? `站点寄语：${poemLines.value.join('')}` : '站点寄语'))
+const poemInlineText = computed(() => poemLines.value.join(''))
+const poemAriaLabel = computed(() => (poemLines.value.length ? `站点寄语：${poemInlineText.value}` : '站点寄语'))
+// 复用 Layout.vue 提供的纸背立绘/背景画卷控制，让移动端抽屉菜单可直接查看并切换背景，不新增独立状态。
+const backgroundArtControl = inject('backgroundArtControl', null)
+const isMobilePortrait = computed(() => Boolean(backgroundArtControl?.isPortrait?.value))
+const mobileArtName = computed(() => String(backgroundArtControl?.name?.value || ''))
+const canShowMobileArt = computed(() => Boolean(backgroundArtControl?.hasArt?.value && mobileArtName.value))
+const canSwitchMobileArt = computed(() => Boolean(backgroundArtControl?.canSwitch?.value))
+const mobileArtLabel = computed(() => `${isMobilePortrait.value ? '纸背' : '画卷'} · ${mobileArtName.value}`)
 // SSR 与减弱动画偏好下默认展示完整诗句；正常桌面访问在挂载后启动循环打字/删除。
 const poemVisibleCount = ref(totalPoemChars.value)
 const poemPhase = ref('typing')
@@ -177,6 +212,26 @@ function switchToRandomPoem(excludeIndex = activePoemIndex.value) {
   const picked = pickRandomPoem(poemPool.value, { excludeIndex })
   activePoemIndex.value = picked.index
   warmUpPoemFonts(picked.lines)
+}
+
+/** 移动端抽屉点击“换一句”：避开当前句随机切换，并同步更新打字机状态（减弱动画下完整展示，正常态重新输入）。 */
+function cyclePoemFromDrawer() {
+  if (poemPool.value.length <= 1) return
+  switchToRandomPoem(activePoemIndex.value)
+  if (reducedMotionQuery?.matches) {
+    stopPoemLoop()
+    poemVisibleCount.value = totalPoemChars.value
+    poemPhase.value = 'typing'
+    return
+  }
+  poemVisibleCount.value = 0
+  poemPhase.value = 'typing'
+  scheduleNextPoemTick(260)
+}
+
+/** 移动端抽屉点击“换一幅”：直接委托 Layout 的分档选图回调，不收起菜单也不打断阅读位置。 */
+function switchMobileArt() {
+  backgroundArtControl?.switchArt?.()
 }
 
 function scheduleNextPoemTick(delayMs) {

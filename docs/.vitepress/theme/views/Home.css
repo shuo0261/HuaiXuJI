@@ -45,17 +45,61 @@
 #home .post-meta a { pointer-events: auto; color: inherit; transition: color 140ms ease-out; }
 #home .post-meta a:hover { color: var(--link-color); text-decoration: underline; }
 #home .post-meta a:focus-visible, #home .post-body a:focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
+/* 手机端列表眉批与预计阅读时长默认隐藏，桌面端继续保持原有极简三段式布局零变动。 */
+#home .mobile-list-note,
+#home .post-meta .post-reading-time { display: none; }
 #home .btn-group { display: flex; justify-content: center; align-items: center; margin: 24px 0; }
 @media (max-width: 767px) {
+  /* 手机端手账眉批：暖灰细虚底线 + 左侧珊瑚短标，在不增卡片重框的前提下建立首屏纸面层次。 */
+  #home .mobile-list-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 10px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px dashed var(--surface-border);
+    font-size: var(--font-size-small);
+    color: var(--text-muted);
+    letter-spacing: 0.4px;
+  }
+  #home .mobile-list-lead {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #home .mobile-list-lead::before {
+    content: '';
+    width: 3px;
+    height: 11px;
+    border-radius: 2px;
+    background: var(--link-color);
+    opacity: 0.78;
+  }
+  #home .mobile-list-page { opacity: 0.85; white-space: nowrap; }
   #home .content { gap: 4px; }
-  #home .content .post-summary { padding: 22px 10px; }
-  #home .post-title { font-size: var(--font-size-larger); line-height: 1.6; margin-bottom: 10px; }
+  #home .content .post-summary {
+    padding: 20px 10px;
+    border-radius: 6px;
+    transition: background-color 140ms ease-out;
+  }
+  #home .content .post-summary:active { background: var(--post-hover-bg); }
+  #home .content .post-summary + .post-summary { border-top: 1px dashed var(--surface-border); border-radius: 0; }
+  /* 不给 .post-title 设 position: relative，确保标题 a::after 继续覆盖整条 .post-summary 卡片可点击区域。 */
+  #home .post-title {
+    padding-left: 9px;
+    border-left: 2px solid rgba(168, 69, 61, 0.52);
+    font-size: var(--font-size-larger);
+    line-height: 1.55;
+    margin-bottom: 10px;
+  }
   #home .post-body { -webkit-line-clamp: 4; max-height: 7.6em; }
-  /* 首页手机端保持干净的日期、分类与标签流式换行，长名称自动折行不挤压相邻项。 */
+  /* 首页手机端保持干净的日期、阅读时长、分类与标签流式换行，长名称自动折行不挤压相邻项。 */
   #home .post-meta {
     gap: 8px 14px;
     margin-top: 12px;
   }
+  #home .post-meta .post-reading-time { display: flex; }
   #home .post-meta > span > a {
     min-inline-size: 0;
     max-inline-size: 100%;
