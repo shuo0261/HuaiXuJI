@@ -1,131 +1,191 @@
-# Aurora-Style VitePress Blog
+# HuaiXuJi · Warm-Paper Hand-Journal VitePress Blog Framework
 
-A static blog that fully replicates the visual style of [Aurora](https://github.com/chanshiyucx/aurora), built on [VitePress](https://vitepress.dev/). All components have been rewritten from Vue 2 Options API to Vue 3 `<script setup>`, and the data source has been migrated from GitHub Issues to local Markdown — no backend, no third-party services.
+A lightweight static blog framework built with [VitePress](https://vitepress.dev/) and Vue 3, inspired by [Aurora](https://github.com/chanshiyucx/aurora) and evolved in `v2.0` into a **warm-paper hand-journal visual style** with build-time Markdown parsing, mobile reading polish, and strict asset budgets. No backend database or heavy runtime dependencies required.
 
-![Tech](https://img.shields.io/badge/VitePress-1.6-646cff) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![License](https://img.shields.io/badge/License-MIT-green)
+Repository: [shuo0261/HuaiXuJI](https://github.com/shuo0261/HuaiXuJI) ｜ Original inspiration: [chanshiyucx/aurora](https://github.com/chanshiyucx/aurora)
+
+![VitePress](https://img.shields.io/badge/VitePress-1.6-646cff) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![CSS Budget](https://img.shields.io/badge/Main%20CSS-%3C180KB-b47b56) ![License](https://img.shields.io/badge/License-MIT-green)
+
+> **Versions**: Both `v1.0` (`main` branch) and `v2.0` (`v2` branch, active development) are **publicly accessible and downloadable** via branches, Tags, or GitHub Releases.
+
+---
+
+## Versions & Downloads
+
+| Version | Branch | Status | Highlights | How to Get It |
+| --- | --- | --- | --- | --- |
+| **v1.0** | `main` | Stable baseline | Classic Aurora-style Vue 3 + VitePress static blog baseline | `git clone -b main https://github.com/shuo0261/HuaiXuJI.git` or download a `v1.0.x` Release / Tag archive |
+| **v2.0** | `v2` | In development (recommended) | Warm-paper hand-journal styling, long-article reading enhancements, tiered background portraits & mobile-only "Pure Portrait" immersive mode, standalone `sidebar-poems.txt` with rare-glyph preheating, mobile eyebrow/reading-time/topbar-search polish, `< 180 KB` main CSS budget, and 59 automated tests | `git clone -b v2 https://github.com/shuo0261/HuaiXuJI.git` or download a `v2.0.x` Release / Tag archive |
+
+- **Direct ZIP download**: Switch between `main` and `v2` on GitHub and choose **Code → Download ZIP**, or grab packaged source archives from **Releases / Tags**.
+- **Switch versions via Git**:
+
+```bash
+git clone https://github.com/shuo0261/HuaiXuJI.git
+cd HuaiXuJI
+
+# Use the stable v1.0 baseline
+git checkout main
+
+# Or switch to the v2.0 development branch
+git checkout v2
+```
+
+---
+
+## What's New in v2.0
+
+- **Warm-Paper Hand-Journal Visual System**: Subtle paper texture, translucent layered cards, refined typography hierarchy, and a strictly enforced **`< 180 KB`** single main CSS bundle budget.
+- **Long-Article Reading Enhancements**: Build-time word count & estimated reading time, top reading progress bar, auto-generated H2/H3 TOC with stable Chinese/Unicode anchors, lightweight built-in code syntax highlighting with one-click copy, image lightbox, and prev/next + related posts navigation.
+- **Tiered Background Portraits & Mobile-Only "Pure Portrait" Mode**:
+  - Supports background portraits placed under `docs/public/img/portraits/` with switchable visual presets;
+  - Adds a mobile-only lazy-loaded immersive "Pure Portrait" gallery mode (hides article clutter, adapts cleanly to phone viewports, allows switching portraits and returning seamlessly) without inflating desktop first-load bundles.
+- **Standalone Sidebar Poems & Rare-Character Font Preheating**:
+  - Maintain sidebar poems/quotes in `docs/sidebar-poems.txt` (one entry per line, `#` comments, optional `|` split for two lines; ships with 1 clean default example);
+  - Fixed-height typewriter rotation (layout-shift free, automatic compact sizing for long lines, honors `prefers-reduced-motion`) paired with split Maple Mono NF CN WOFF2 subsets and on-demand glyph preheating for rare CJK characters.
+- **Mobile Hand-Journal Polish**:
+  - Subtle mobile list eyebrow header and per-card estimated reading time;
+  - Compact site-search shortcut icon next to the mobile header menu button;
+  - Quick poem-switch, background-preset, and pure-portrait entries inside the mobile navigation drawer;
+  - Responsive Markdown ordered/unordered/nested list hanging indentation and line-wrap spacing across all posts.
+- **Batteries-Included Static Site Pipeline**:
+  - Build-time Markdown compilation (`virtual:posts-index` / `virtual:posts-bodies`) with zero browser `gray-matter` / `Buffer` overhead;
+  - Automatic Home, Archive, Category, Tag, client-side Search, RSS (`feed.xml`), Sitemap, OG cards, and custom `404.html`;
+  - 59 built-in `node --test` checks covering data parsing, SEO, asset budgets, mobile UI, and font glyph coverage.
+
+---
 
 ## Tech Stack
 
 | Category | Technology |
-|---|---|
+| --- | --- |
 | Framework | [VitePress](https://vitepress.dev/) 1.6 + Vue 3.5 (`<script setup>` Composition API) |
-| Data layer | Local Markdown + `import.meta.glob` raw imports + [gray-matter](https://github.com/jonschlinkert/gray-matter) front-matter parsing |
-| Styling | Original SCSS variables converted to CSS custom properties, mapped onto the VitePress `--vp-*` variable system |
-| Icons | Fontello icon font (self-hosted with the theme) |
-| State | Composable reactive store (replaces Vuex, zero extra deps) |
-| Comments | [Artalk](https://artalk.js.org/) client (lazy-loaded with isolated styling) |
+| Data & Build | Build-time Vite virtual modules (`posts-plugin.js`) + [gray-matter](https://github.com/jonschlinkert/gray-matter) + [markdown-it](https://github.com/markdown-it/markdown-it) |
+| Styling | Native CSS custom properties (warm-paper palette & responsive breakpoints), single main CSS `< 180 KB` |
+| Fonts & Icons | Self-hosted split Maple Mono NF CN WOFF2 subsets (core + idle-loaded extended + rare-glyph preheating); inline SVG `UiIcon.vue` for primary UI icons + local Fontello for decorative accents |
+| State | Lightweight composable store (zero extra deps) |
+| Comments | Built-in lazy-loaded [Artalk](https://artalk.js.org/) client with style isolation (disabled by default) |
+| Testing | Built-in Node test runner (`node --test`) |
 
-Removed dependencies: Vuex, GitHub Issues API, LeanCloud, Gitalk, jQuery/backstretch, vue-progressbar, APlayer, Live2D waifu.
+Removed legacy dependencies: Vuex, GitHub Issues API, LeanCloud, Gitalk, jQuery/backstretch, vue-progressbar, APlayer, Live2D waifu.
+
+---
 
 ## Quick Start
 
+> Requires Node.js `^18.0.0 || >=20.0.0` (Node 20 LTS recommended).
+
 ```bash
-# Requires Node.js >= 18 (20 LTS recommended)
-cd blog
-npm install
+# 1. Install dependencies (from the repository root)
+npm ci
 
-# Local development (hot reload)
-npm run docs:dev        # open http://localhost:5173
+# 2. Local development (hot reload for posts and sidebar-poems.txt)
+npm run docs:dev        # opens http://localhost:5173
 
-# Production build (outputs to docs/.vitepress/dist)
+# 3. Production build (generates RSS/OG assets and builds to docs/.vitepress/dist)
 npm run docs:build
 
-# Preview the production build locally
+# 4. Preview production build locally
 npm run docs:preview
+
+# 5. Run the full test suite (run after docs:build to validate dist & asset budgets)
+npm test
 ```
+
+---
 
 ## Project Structure
 
-```
-blog/
+```text
+.
 ├── docs/
-│   ├── posts/                    # ★ Posts directory (all you need for writing)
-│   ├── index.md                  # Home entry (rendered by the theme)
-│   ├── archive.md / category.md / tag.md / friend.md / about.md
+│   ├── posts/                         # ★ Markdown posts directory
+│   ├── sidebar-poems.txt              # ★ Standalone sidebar poems/quotes file (1 default sample)
+│   ├── index.md                       # Home entry (rendered by the theme)
+│   ├── archive.md / category.md / tag.md / search.md / friend.md / about.md
 │   ├── post/
-│   │   ├── [slug].md             # Post detail dynamic route
-│   │   └── [slug].paths.js       # Generates routes from the posts directory
-│   ├── public/                   # Static assets copied as-is (favicon, robots.txt, images, fonts)
+│   │   ├── [slug].md                  # Post detail dynamic route
+│   │   └── [slug].paths.js            # Static route generator from docs/posts/
+│   ├── public/                        # Static assets (favicon, robots.txt, images, img, fonts)
 │   └── .vitepress/
-│       ├── config.js             # Site config (SEO / sitemap / meta)
+│       ├── config.js                  # VitePress config (plugins, hooks, head)
+│       ├── site.js                    # ★ Core site metadata (title, subtitle, canonical URL, description)
+│       ├── posts-plugin.js            # Build-time Markdown, reading time & search index plugin
+│       ├── sidebar-poems.js           # Sidebar poems loader & rare-glyph collector
 │       └── theme/
-│           ├── index.js          # Theme entry
-│           ├── Layout.vue        # Global layout (replaces App.vue + router)
-│           ├── config.js         # ★ Site/theme config (title, friends, about…)
-│           ├── custom.css        # ★ Global styles (CSS variables + --vp- mapping)
-│           ├── posts.js          # ★ Data layer (glob reading + front-matter parsing)
-│           ├── components/       # Shared components (Header/Footer/Cover/MarkDown…)
-│           └── views/            # Page views (Home/Post/Archive/Category/Tag/Friend/About)
+│           ├── index.js               # Theme entry
+│           ├── Layout.vue             # Global layout (Header / Views / Footer / Mobile backdrop)
+│           ├── config.js              # ★ Theme config (friends, about, categories, Artalk, ICP)
+│           ├── custom.css             # ★ Global warm-paper styles & responsive rules
+│           ├── code-highlight.js      # Lightweight syntax highlighter
+│           ├── components/            # Shared components (Header/Footer/Cover/MarkDown/ArtalkComment/MobilePortraitGallery…)
+│           └── views/                 # Page views (Home/Post/Archive/Category/Tag/Search/Friend/About)
+├── scripts/                           # Build pre-scripts (RSS/OG/backgrounds) & automated tests
+├── README.md                          # Chinese documentation
+├── README.en.md                       # English documentation
 └── package.json
 ```
 
-## Writing Posts
+---
 
-Create a Markdown file under `docs/posts/`. The **filename must start with a date** (`YYYY-MM-DD-title-slug.md`); the date controls ordering and the slug defines the URL (`/post/<slug>.html`):
+## Writing Posts & Managing Assets
 
-```
-docs/posts/2026-01-10-vitepress-custom-theme.md
-→ https://your-domain.com/post/vitepress-custom-theme.html
-```
+Create Markdown files under `docs/posts/` using a **date-prefixed filename** (`YYYY-MM-DD-your-slug.md`). Frontmatter `date` controls sorting, and the slug after the date prefix defines the route (`/post/<slug>.html`).
 
-### Front-matter Reference
+### Frontmatter Reference
 
 ```yaml
 ---
-title: Post title        # required
-date: 2026-01-10         # required, publish date (drives display & sorting)
-category: Frontend       # optional, category (aggregated on the Category page)
-tags: [Vue, Notes]       # optional, tags (aggregated on the Tag page)
-cover: https://...       # optional, cover image; falls back to the default cover
-coverTitle: Caption      # optional, small caption on the right of the title bar
-description: Summary     # optional, card summary; defaults to the first paragraph
-hot: 99                  # optional, popularity number, defaults to 1
+title: Post title                      # required
+date: 2026-01-10                       # required, publish date (display & sorting)
+category: Frontend                     # optional, aggregated on the Category page
+tags: [Vue, Notes]                     # optional, aggregated on the Tag page
+cover: '/images/covers/example.webp'   # optional, local path or HTTPS URL
+coverTitle: Caption                    # optional, small caption beside the title bar
+description: Summary                   # optional, card summary (defaults to first paragraph)
+hot: 99                                # optional, popularity counter (defaults to 1)
 ---
 ```
 
-The body is standard Markdown and supports:
+### Images & Backgrounds
 
-- Headings (h2+ automatically get Fontello decorative icons), code blocks (macOS traffic-light style), tables, blockquotes
-- Images automatically wrapped in a responsive container: 8px radius, `max-width: 100%`, `loading="lazy"`
-- Math, task lists, and other native VitePress features
+- **Post covers**: Place files in `docs/public/images/covers/`. If `cover` is omitted, each post deterministically maps to a built-in local fallback SVG by slug.
+- **Inline post images**: Place files in `docs/public/images/posts/` and reference them with root-relative paths (`![Alt](/images/posts/example.webp)`), or use external HTTPS URLs. Images automatically receive rounded corners, lazy loading, and lightbox zoom.
+- **Backgrounds & portraits**: Put general backgrounds in `docs/public/img/`, or place your own authorized portrait images in `docs/public/img/portraits/` to enable tiered portrait backgrounds and the mobile "Pure Portrait" viewer (personal portrait packs are intentionally excluded from the framework repository).
 
-## Publishing Posts
-
-1. Write the `.md` file in `docs/posts/` and save it;
-2. Preview locally with `npm run docs:dev`;
-3. Run `npm run docs:build` and publish the whole `docs/.vitepress/dist/` directory to any static host (see Deployment below).
-
-> Git workflow also works: push posts to the repository and let CI (GitHub Actions / Vercel / Netlify) build and deploy automatically. **No config changes needed for new posts** — lists, archive, categories, tags and post pages are aggregated automatically by the data layer.
+---
 
 ## Customization
 
-| What to change | Where |
-|---|---|
-| Site title, subtitle | `theme/config.js` → `title` / `subtitle` |
-| Theme colors | `:root` CSS variables in `theme/custom.css` (`--purple-*` etc.), mapped to VitePress `--vp-*` |
-| Background images | Images live in `docs/public/bg/`, configured in `theme/config.js` → `bg` / `preview` (currently local copies of Genshin Impact wallpapers; swap in any image files) |
-| Friend links | `theme/config.js` → `friends` array (name / link / avatar / cover) |
-| About page | `theme/config.js` → `about` (sections) and `aboutOpts` (avatar, contacts) |
-| Category summaries & covers | `theme/config.js` → `categories` |
-| SEO | `.vitepress/config.js` → `title` / `description` / `sitemap.hostname` (**replace with your real domain before deploying**), and the Sitemap URL in `docs/public/robots.txt` |
-| Components / pages | `theme/components/`, `theme/views/` (Vue 3 `<script setup>`) |
-| Global styles | `theme/custom.css` (including responsive rules at the 767px mobile breakpoint) |
+| What to Change | Where |
+| --- | --- |
+| Site title, subtitle, canonical URL, SEO description | `docs/.vitepress/site.js` (leave `url` empty until you have a production domain; filling it syncs canonical, OG, sitemap, and RSS) |
+| Sidebar poems / quotes | `docs/sidebar-poems.txt` (one entry per line, `\|` for two lines, hot-reloads in dev) |
+| Friend links, About page, categories, contact email, footer | `docs/.vitepress/theme/config.js` |
+| Comments (Artalk) | `docs/.vitepress/theme/config.js` → `artalkConfig` (set `enable: true` with your own `server` and `site`) |
+| Warm-paper palette & global styles | `docs/.vitepress/theme/custom.css` (keep total main CSS under the 180 KB budget) |
+| Backgrounds & portrait gallery | `docs/public/img/` and `docs/public/img/portraits/` (JPG/PNG/WebP/AVIF) |
+| Pages & components | `docs/.vitepress/theme/views/`, `docs/.vitepress/theme/components/` |
 
-> Note: `docs/posts/*.md` are data files only — they are excluded via `srcExclude` in `config.js` and never built into site pages.
+> Note: `docs/posts/*.md` are excluded via `srcExclude` in `docs/.vitepress/config.js` so they are processed only as data sources and rendered through `/post/<slug>.html`.
+
+---
 
 ## Deployment
 
-The build output is pure static files (`docs/.vitepress/dist/`) and works on any static host.
+The production output in `docs/.vitepress/dist/` is pure static HTML/CSS/JS and works on GitHub Pages, Cloudflare Pages, Vercel, Netlify, Nginx, IIS, or Docker.
 
-### GitHub Pages (GitHub Actions)
+- **Custom 404**: Preserve HTTP `404` status for missing routes (for Nginx: `try_files $uri $uri.html $uri/ =404;` with `error_page 404 /404.html;`). Do not rewrite unknown routes to `index.html` with HTTP `200`.
+- **Root path**: Custom routes and static asset links assume deployment at the domain or subdomain root (`/`).
+- **Vercel / Netlify**: Build Command `npm run docs:build`, Output Directory `docs/.vitepress/dist`.
 
-Example `.github/workflows/deploy.yml`:
+### GitHub Pages (GitHub Actions Example)
 
 ```yaml
 name: Deploy
 on:
   push:
-    branches: [main]
+    branches: [v2] # or main, depending on which version you deploy
 permissions:
   contents: read
   pages: write
@@ -150,34 +210,12 @@ jobs:
       - uses: actions/deploy-pages@v4
 ```
 
-### Vercel / Netlify
-
-- Build Command: `npm run docs:build`
-- Output Directory: `docs/.vitepress/dist`
-
-### Deploying to a Sub-path
-
-If the site is not at the domain root (e.g. `user.github.io/blog/`), add `base: '/blog/'` to `.vitepress/config.js` and rebuild.
-
-## Comment System (Artalk)
-
-A `<div id="artalk-comments"></div>` placeholder is reserved at the bottom of every post. To enable it:
-
-1. Deploy your own Artalk server;
-2. Add the Artalk CSS and JS to `head` in `.vitepress/config.js`;
-3. Initialize it in `theme/views/Post.vue` (`new Artalk({ el: '#artalk-comments', ... })`).
-
-## Implementation Notes
-
-- **RouterLink shim**: VitePress does not expose vue-router's `<RouterLink>`, so the theme ships a same-named component that renders a real `<a>` (with `router-link-active` class names, producing identical DOM).
-- **Buffer shim**: gray-matter requires `Buffer` in the browser; `theme/node-shims.js` injects the polyfill.
-- **Dual glob syntax**: `import.meta.glob('../posts/*.md', { as: 'raw' })` is the required spelling, but that option is deprecated in Vite 5 (resolves to nothing at runtime), so an equivalent `{ eager: true, query: '?raw', import: 'default' }` glob is merged in as a fallback.
-- **Live2D waifu / APlayer**: Both the Live2D waifu assets/code and the APlayer music widget have been removed to keep the static site lightweight.
+---
 
 ## Credits
 
-- [Aurora](https://github.com/chanshiyucx/aurora) — the original theme (chanshiyucx)
-- [VitePress](https://vitepress.dev/) — site framework
-- [DreamOfIce/GenshinWallpaper](https://github.com/DreamOfIce/GenshinWallpaper) — test-time backgrounds (official Genshin Impact wallpapers)
+- [Aurora](https://github.com/chanshiyucx/aurora) — original theme inspiration (chanshiyucx)
+- [VitePress](https://vitepress.dev/) — static site framework
+- [Maple Mono](https://github.com/subframe7536/maple-font) — self-hosted split font foundation
 
 中文文档：[README.md](./README.md)
