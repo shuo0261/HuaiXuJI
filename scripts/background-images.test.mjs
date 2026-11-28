@@ -144,7 +144,11 @@ test('立绘尺寸解析与视觉归一化覆盖不同长宽比（极瘦/瘦长/
   assert.equal(fallback['--bg-portrait-height'], '82vh')
   assert.match(fallback['--bg-portrait-width'], /680px/)
   assert.match(fallback['--bg-portrait-right'], /84px/)
-  assert.match(standard['--bg-portrait-mobile-width'], /68vw/)
+  // 手机端立绘已适度调大占比（基准 82vw × 66dvh），桌面端尺寸与位置保持零改动。
+  assert.match(standard['--bg-portrait-mobile-width'], /82vw/)
+  assert.match(standard['--bg-portrait-mobile-height'], /66dvh/)
+  assert.match(fallback['--bg-portrait-mobile-width'], /82vw/)
+  assert.match(fallback['--bg-portrait-mobile-height'], /66dvh/)
 })
 
 test('按视口宽度划分小/中/大屏三档并综合尺寸、长宽比与体积筛选候选图，空档位自动回退可用图池', () => {
@@ -391,4 +395,15 @@ test('构建产物已将纸背立绘切换迁入背景主题弹窗、移除角�
   const themeJs = fs.readFileSync(new URL(themeChunk, chunksDir), 'utf8')
   assert.ok(panelJs.includes('backgroundArtControl') && panelJs.includes('换一张') && panelJs.includes('纸背立绘'))
   assert.equal(themeJs.includes('bg-art-dock'), false, 'Layout 不应再渲染独立角落悬浮胶囊')
+
+  // 确认手机/小屏专属“纯赏立绘”已独立按需拆包，桌面端由 CSS 隐藏，且手机端放大后立绘样式生效。
+  const galleryChunk = chunkFiles.find((f) => f.startsWith('MobilePortraitGallery.') && f.endsWith('.js'))
+  assert.ok(galleryChunk, '小屏纯赏立绘组件应已独立按需拆包')
+  const galleryJs = fs.readFileSync(new URL(galleryChunk, chunksDir), 'utf8')
+  assert.ok(galleryJs.includes('退出纯赏模式并返回原页面'), '纯赏视图应包含返回原页面操作')
+  assert.ok(galleryJs.includes('换一幅'), '纯赏视图应包含自由切换立绘按钮')
+  assert.equal(themeJs.includes('退出纯赏模式并返回原页面'), false, '纯赏视图脚本不应打入首屏 theme chunk')
+  assert.match(builtCss, /--bg-portrait-mobile-width,\s*min\(82vw,\s*360px\)/)
+  assert.match(builtCss, /--bg-portrait-mobile-height,\s*min\(66dvh,\s*560px\)/)
+  assert.match(builtCss, /@media\s*\(min-width:\s*1024px\)\{\.portrait-gallery\[data-v-[^\]]+\]\{display:none\}\}/)
 })

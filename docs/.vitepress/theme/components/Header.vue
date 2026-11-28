@@ -66,15 +66,25 @@
         </div>
         <div v-if="canShowMobileArt" class="drawer-note-row drawer-art-row">
           <span class="drawer-art-label">{{ mobileArtLabel }}</span>
-          <button
-            v-if="canSwitchMobileArt"
-            type="button"
-            class="drawer-note-btn"
-            :aria-label="isMobilePortrait ? '换一幅纸背立绘' : '换一幅背景画卷'"
-            @click="switchMobileArt"
-          >
-            换一幅
-          </button>
+          <div class="drawer-note-actions">
+            <button
+              type="button"
+              class="drawer-note-btn"
+              aria-label="进入纯赏立绘模式"
+              @click="openMobilePortraitGallery"
+            >
+              纯赏
+            </button>
+            <button
+              v-if="canSwitchMobileArt"
+              type="button"
+              class="drawer-note-btn"
+              :aria-label="isMobilePortrait ? '换一幅纸背立绘' : '换一幅背景画卷'"
+              @click="switchMobileArt"
+            >
+              换一幅
+            </button>
+          </div>
         </div>
       </div>
     </nav>
@@ -246,6 +256,12 @@ function cyclePoemFromDrawer() {
 /** 移动端抽屉点击“换一幅”：直接委托 Layout 的分档选图回调，不收起菜单也不打断阅读位置。 */
 function switchMobileArt() {
   backgroundArtControl?.switchArt?.()
+}
+
+/** 移动端抽屉点击“纯赏”：收起折叠导航并切入 Layout 按需加载的小屏沉浸赏图视图。 */
+function openMobilePortraitGallery() {
+  closeMenu(false)
+  backgroundArtControl?.openGallery?.()
 }
 
 function scheduleNextPoemTick(delayMs) {

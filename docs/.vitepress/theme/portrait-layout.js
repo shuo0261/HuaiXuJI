@@ -165,8 +165,8 @@ export function computePortraitStyleVars(meta) {
       '--bg-portrait-height': '82vh',
       '--bg-portrait-right': 'clamp(28px, 4.4vw, 84px)',
       '--bg-portrait-bottom': 'clamp(14px, 2.8vh, 34px)',
-      '--bg-portrait-mobile-width': 'min(68vw, 300px)',
-      '--bg-portrait-mobile-height': 'min(54dvh, 440px)',
+      '--bg-portrait-mobile-width': 'min(82vw, 360px)',
+      '--bg-portrait-mobile-height': 'min(66dvh, 560px)',
     }
   }
 
@@ -195,16 +195,17 @@ export function computePortraitStyleVars(meta) {
 
   const bottomOffset = ratio >= 1.1 ? 'clamp(24px, 5vh, 56px)' : 'clamp(14px, 2.8vh, 34px)'
 
-  // 手机竖屏同样按长宽比微调右下角水印体量，瘦长竖图略增高度、宽/方图略收高度防遮挡文字。
-  const mobileHeightVh = Math.round(clamp(54 * Math.sqrt(BASE_RATIO / ratio), 40, 60))
-  const mobileWidthVw = ratio >= 1.05 ? 76 : ratio < 0.6 ? 58 : 68
+  // 手机竖屏按长宽比适度放大右下角立绘占比（基准 66dvh / 82vw），让小屏人物构图更舒展完整，
+  // 同时瘦长竖图略增高度、宽/方图收紧高度并配合 0.18 透明度与柔边遮罩保障文字可读性；桌面/中屏变量不变。
+  const mobileHeightVh = Math.round(clamp(66 * Math.sqrt(BASE_RATIO / ratio), 50, 74))
+  const mobileWidthVw = ratio >= 1.05 ? 88 : ratio < 0.6 ? 72 : 82
 
   return {
     '--bg-portrait-width': `min(${widthVh}vh, ${maxVw}vw, ${maxPx}px)`,
     '--bg-portrait-height': `${heightVh}vh`,
     '--bg-portrait-right': rightOffset,
     '--bg-portrait-bottom': bottomOffset,
-    '--bg-portrait-mobile-width': `min(${mobileWidthVw}vw, 320px)`,
-    '--bg-portrait-mobile-height': `min(${mobileHeightVh}dvh, 460px)`,
+    '--bg-portrait-mobile-width': `min(${mobileWidthVw}vw, 380px)`,
+    '--bg-portrait-mobile-height': `min(${mobileHeightVh}dvh, 600px)`,
   }
 }
