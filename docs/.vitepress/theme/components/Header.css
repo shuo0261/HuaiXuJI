@@ -49,13 +49,17 @@
     padding-left: 10px;
     border-left: 1px solid var(--surface-border);
     color: var(--text-muted);
+    /* 侧栏诗句补充中文等宽与全字库后备字体栈，缩小下载期间及罕见字回退时的字形风格跳变（FOUT）。 */
+    font-family: 'Maple Mono NF CN', 'Noto Sans Mono CJK SC', 'Sarasa Mono SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'SimSun', sans-serif;
     font-size: 12px;
     line-height: 1.85;
     letter-spacing: 0.8px;
     opacity: 0.9;
   }
-  /* 固定单行最小高度与行高一致，确保逐字输入/退格删除时两行容器总高度零跳动，不挤压下方导航。 */
-  .site-header .poem-line { display: block; min-height: 1.85em; }
+  /* 单小行达到 14 字及以上时微缩字号与字距，使 14~18 字长句在 220px 侧栏内仍保持单行舒展、光标不掉行。 */
+  .site-header .brand-poem.is-compact { font-size: 11px; letter-spacing: 0.2px; }
+  /* 固定单行最小高度与行高一致，确保逐字输入/退格删除时两行容器总高度零跳动，同时允许极长句安全折行不溢出。 */
+  .site-header .poem-line { display: block; min-height: 1.85em; overflow-wrap: anywhere; }
   .site-header .poem-caret {
     display: inline-block;
     width: 1px;

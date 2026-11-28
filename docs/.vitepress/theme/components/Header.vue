@@ -8,7 +8,7 @@
       <span class="subtitle"><span v-for="(character, index) in slogan" :key="index"
         :style="{ '--slogan-index': index }">{{ character }}</span></span>
       <!-- 桌面侧栏手账诗笺：SSR 直出完整诗句防跳动，挂载后按系统动画偏好循环逐字输入与退格删除，窄屏由 CSS 隐藏。 -->
-      <p v-if="poemLines.length" class="brand-poem" :aria-label="poemAriaLabel">
+      <p v-if="poemLines.length" class="brand-poem" :class="{ 'is-compact': isCompactCurrentPoem }" :aria-label="poemAriaLabel">
         <span v-for="(line, index) in displayedPoem.visibleLines" :key="index" class="poem-line">
           {{ line }}<span v-if="index === displayedPoem.caretLineIndex" class="poem-caret" aria-hidden="true"></span>
         </span>
@@ -105,17 +105,20 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, withBase } from 'vitepress'
-import sidebarPoems from 'virtual:sidebar-poems'
+import sidebarPoems, { extendedPoemChars } from 'virtual:sidebar-poems'
 import config from '../config'
 import { store, setShowPanel } from '../store'
 import RouterLink from './RouterLink.vue'
 import UiIcon from './UiIcon.vue'
+import { EXTENDED_FONTS_HREF, preloadPoemFontGlyphs } from '../extended-fonts.js'
 import {
   countPoemChars,
   DEFAULT_SIDEBAR_POEM,
+  isCompactPoem,
   nextPoemStep,
   pickRandomPoem,
   POEM_TYPEWRITER_TIMINGS,
+  poemNeedsExtendedFont,
   slicePoemLines,
 } from '../poem-typewriter.js'
 import './Header.css'
@@ -142,14 +145,26 @@ const poemPool = computed(() => {
 // SSR 固定输出首条诗句保持水合一致，客户端挂载与每轮删空后再从诗句池中随机切换下一条。
 const activePoemIndex = ref(0)
 const poemLines = computed(() => poemPool.value[activePoemIndex.value] || poemPool.value[0] || [...DEFAULT_SIDEBAR_POEM])
+const isCompactCurrentPoem = computed(() => isCompactPoem(poemLines.value))
 const totalPoemChars = computed(() => countPoemChars(poemLines.value))
 const poemAriaLabel = computed(() => (poemLines.value.length ? `站点寄语：${poemLines.value.join('')}` : '站点寄语'))
 // SSR 与减弱动画偏好下默认展示完整诗句；正常桌面访问在挂载后启动循环打字/删除。
 const poemVisibleCount = ref(totalPoemChars.value)
 const poemPhase = ref('typing')
 const displayedPoem = computed(() => slicePoemLines(poemLines.value, poemVisibleCount.value, 2))
+const extendedFontsHref = withBase(EXTENDED_FONTS_HREF)
 let poemTimer = 0
 let reducedMotionQuery = null
+
+/** 仅在客户端为即将展示的单条诗句静默预热命中的字体分包，减少逐字输出遇到生僻字/非常用字时的跳变。 */
+function warmUpPoemFonts(lines) {
+  const joined = Array.isArray(lines) ? lines.join('') : ''
+  if (!joined) return
+  preloadPoemFontGlyphs(joined, {
+    extendedFontsHref,
+    needsExtended: poemNeedsExtendedFont(lines, extendedPoemChars),
+  })
+}
 
 function stopPoemLoop() {
   if (poemTimer) {
@@ -161,6 +176,7 @@ function stopPoemLoop() {
 function switchToRandomPoem(excludeIndex = activePoemIndex.value) {
   const picked = pickRandomPoem(poemPool.value, { excludeIndex })
   activePoemIndex.value = picked.index
+  warmUpPoemFonts(picked.lines)
 }
 
 function scheduleNextPoemTick(delayMs) {
@@ -190,6 +206,7 @@ function syncPoemMotion() {
   if (reducedMotionQuery?.matches) {
     poemVisibleCount.value = totalPoemChars.value
     poemPhase.value = 'typing'
+    warmUpPoemFonts(poemLines.value)
     return
   }
   switchToRandomPoem(-1)

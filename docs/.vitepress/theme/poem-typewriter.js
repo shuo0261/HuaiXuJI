@@ -17,9 +17,15 @@ export const POEM_TYPEWRITER_TIMINGS = Object.freeze({
   holdEmptyMs: 650,
 })
 
+export const COMPACT_POEM_LINE_THRESHOLD = 14
+
+// 过滤误混入的不可见控制字符与零宽字符，防止打字机出现无效停顿或异常占位。
+const INVISIBLE_CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200D\uFEFF]/g
+
 /**
  * 解析纯文本格式的侧栏诗句/语录清单：
  * - 每行一条；跳过空行与以 # 开头的注释行；
+ * - 自动清理误粘贴的不可见控制字符/零宽字符；
  * - 使用 |（兼容全角 ｜）拆分为最多两行，单行则输出 1 元素数组；
  * - 任一拆分片段全为空白时自动丢弃，整行无有效文字则忽略。
  */
@@ -27,7 +33,7 @@ export function parseSidebarPoemsText(rawText) {
   if (typeof rawText !== 'string' || !rawText.trim()) return []
   const entries = []
   for (const rawLine of rawText.replace(/^\uFEFF/, '').split(/\r?\n/)) {
-    const trimmed = rawLine.trim()
+    const trimmed = rawLine.replace(INVISIBLE_CONTROL_RE, '').trim()
     if (!trimmed || trimmed.startsWith('#')) continue
     const parts = trimmed
       .split(/[|｜]/)
@@ -42,6 +48,25 @@ export function parseSidebarPoemsText(rawText) {
     }
   }
   return entries
+}
+
+/**
+ * 判断某条诗句是否需要启用侧栏紧凑排版（默认单小行达到 14 字及以上时生效）。
+ * 调用方：Header.vue；桌面侧栏宽度 220px（净宽约 209px），默认 12px/字距 0.8px 可稳妥容纳 13 字，
+ * 启用紧凑字阶（11px/0.2px）后可让 14~18 字长句保持单行舒展、避免光标被挤成孤行。
+ */
+export function isCompactPoem(lines, threshold = COMPACT_POEM_LINE_THRESHOLD) {
+  return normalizePoemChars(lines).some((chars) => chars.length >= threshold)
+}
+
+/**
+ * 判断当前诗句是否包含落在延迟扩展字库中的生僻字符。
+ * 调用方：Header.vue 选句预热阶段，用于在打字到达生僻字前决定是否提前注入扩展样式表。
+ */
+export function poemNeedsExtendedFont(lines, extendedChars) {
+  const rareSet = new Set(Array.from(String(extendedChars || '')))
+  if (!rareSet.size) return false
+  return normalizePoemChars(lines).some((chars) => chars.some((ch) => rareSet.has(ch)))
 }
 
 /**
