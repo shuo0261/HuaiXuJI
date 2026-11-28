@@ -19,6 +19,21 @@
 .site-header nav .icon { font-size: 17px; }
 .site-header nav .nav-svg-icon { flex: none; }
 .site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid var(--link-color); outline-offset: 3px; }
+/* 移动端顶栏操作区默认隐藏（桌面侧栏已有完整导航与底部搜索入口），仅在 < 1024px 展开为单行操作组。 */
+.site-header .header-actions { display: none; }
+.site-header .header-search-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 18px;
+  transition: color 160ms ease-out, background-color 160ms ease-out;
+}
+.site-header .header-search-btn:hover,
+.site-header .header-search-btn:active { color: var(--link-color); background: var(--post-hover-bg); }
+.site-header .header-search-btn.active { color: var(--link-color); background: var(--accent-soft); }
 .site-header .nav-toggle { display: none; color: var(--heading-color); background: transparent; border: 1px solid var(--surface-border); border-radius: 8px; width: 44px; height: 44px; font: inherit; font-size: 28px; cursor: pointer; }
 @media (min-width: 1024px) {
   /* 桌面侧栏采用手账式纵向留白：品牌与导航舒展落在视口中上部，底部轻量图标锚点自然沉底；
@@ -116,6 +131,8 @@
   .site-header .title { font-size: 28px; letter-spacing: 4px; }
   .site-header .brand-mark { display: block; flex: none; width: 28px; height: 28px; background: var(--brand-mark) center / contain no-repeat; }
   .site-header .subtitle { font-size: 12px; margin-top: 2px; }
+  /* 单行排列搜索轻图标与汉堡菜单：保持 44px 等高对齐且禁止折行，不挤压左侧标题与副标题。 */
+  .site-header .header-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
   .site-header .nav-toggle { display: block; }
   .site-header nav { display: none; margin-top: 4px; gap: 6px; }
   .site-header nav a { min-height: 44px; padding: 10px 14px; }
