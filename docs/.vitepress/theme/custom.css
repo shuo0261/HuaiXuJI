@@ -839,15 +839,18 @@ code {
 .markdown ul {
   margin: 25px 16px 25px 52px;
 }
-.markdown ol li p,
-.markdown ul li p {
+/* 序号与圆点保持等宽数字与柔和次级墨色，桌面与移动端均避免序号码视觉过重或宽度抖动。 */
+.markdown :is(ol, ul) > li::marker {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.markdown :is(ol, ul) li p {
   margin-left: 0;
 }
-.markdown ol li ol {
+.markdown :is(ol, ul) li ol {
   margin-left: 44px;
 }
-.markdown ol li ul,
-.markdown ul li ul {
+.markdown :is(ol, ul) li ul {
   margin-left: 34px;
 }
 
@@ -1234,8 +1237,15 @@ button:focus-visible {
   #post .markdown p { margin-inline: 0; }
   #post .markdown p:not(:last-child), #post .markdown pre { margin-bottom: 16px; }
   #post .markdown :is(h1, h2, h3, h4, h5, h6) { margin: 20px 0 12px; }
-  #post .markdown ol { margin: 16px 0 16px 24px; }
-  #post .markdown ul { margin: 16px 0 16px 20px; }
+  /* 全站移动端正文列表（文章页与关于页）：改用 padding-left 内部留槽实现自然悬挂缩进，
+     避免原 margin-left 外推导致序号探入左侧 32px 返回通道，同时收紧折行行高并拉开条目呼吸间距。 */
+  .markdown ol { margin: 12px 0; padding-left: 1.75em; }
+  .markdown ul { margin: 12px 0; padding-left: 1.35em; }
+  .markdown :is(ol, ul) li { line-height: 1.78; padding-left: 2px; }
+  .markdown :is(ol, ul) li + li { margin-top: 6px; }
+  .markdown :is(ol, ul) li > p { margin: 0; }
+  :is(#post, #about) .markdown :is(ol, ul) li > p:not(:last-child) { margin-bottom: 6px; }
+  .markdown :is(ol, ul) li :is(ol, ul) { margin: 6px 0 2px; padding-left: 1.25em; }
   #post .markdown h2 { font-size: 21px; }
   #post .markdown h3 { font-size: 18px; }
   /* 移动端收紧表格外边距和单元格留白，兼顾可读性与容器内横向滚动。 */
