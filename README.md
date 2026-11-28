@@ -1,5 +1,7 @@
 # 槐序霁 · Aurora 风格 VitePress 博客
 
+> **归档提示**：当前为 **v1.0 归档分支**（已停止常规功能维护，保留供公开查看与下载）。最新主流版本与持续更新请前往 **[v2 分支（v2.0）](https://github.com/shuo0261/HuaiXuJI/tree/v2)** 查看与下载（仓库主页：[shuo0261/HuaiXuJI](https://github.com/shuo0261/HuaiXuJI)）。
+
 基于 [VitePress](https://vitepress.dev/) 复刻 [Aurora / 蝉时雨](https://github.com/chanshiyucx/aurora) 视觉风格的静态博客。组件从 Vue 2 Options API 改为 Vue 3 `<script setup>`，数据源由 GitHub Issues 迁移为本地 Markdown，无后端数据库；封面优先本地，部分装饰素材仍使用第三方资源。
 
 当前仓库：[shuo0261/HuaiXuJI](https://github.com/shuo0261/HuaiXuJI)。原作者仓库为 [chanshiyucx/aurora](https://github.com/chanshiyucx/aurora)。

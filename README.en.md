@@ -1,5 +1,7 @@
 # Aurora-Style VitePress Blog
 
+> **Archive Notice**: This is the **v1.0 archived branch** (no longer actively maintained, retained publicly for browsing and download). For the latest mainstream release and ongoing updates, please visit the **[v2 branch (v2.0)](https://github.com/shuo0261/HuaiXuJI/tree/v2)** (repository: [shuo0261/HuaiXuJI](https://github.com/shuo0261/HuaiXuJI)).
+
 A static blog that fully replicates the visual style of [Aurora](https://github.com/chanshiyucx/aurora), built on [VitePress](https://vitepress.dev/). All components have been rewritten from Vue 2 Options API to Vue 3 `<script setup>`, and the data source has been migrated from GitHub Issues to local Markdown — no backend, no third-party services.
 
 ![Tech](https://img.shields.io/badge/VitePress-1.6-646cff) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![License](https://img.shields.io/badge/License-MIT-green)
