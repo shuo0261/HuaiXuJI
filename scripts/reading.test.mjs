@@ -209,4 +209,11 @@ test('构建产物文章页包含预计阅读时间、顶部进度条、上下�
   assert.match(builtCss, /#post \.post-related\{/)
   assert.match(builtCss, /\.article-lightbox\{/)
   assert.match(builtCss, /cursor:zoom-in!important/)
+  // 全站移动端正文列表（ol/ul 及嵌套列表）采用 padding-left 悬挂缩进、紧凑行高与清晰条目间距，且严守 180 KB 预算。
+  assert.match(builtCss, /\.markdown :is\(ol,ul\)>li::marker\{[^}]*font-variant-numeric:tabular-nums/)
+  assert.match(
+    builtCss,
+    /@media\s*\(max-width:\s*767px\)\{[\s\S]*\.markdown ol\{margin:12px 0;padding-left:1\.75em\}[\s\S]*\.markdown ul\{margin:12px 0;padding-left:1\.35em\}[\s\S]*\.markdown :is\(ol,ul\) li\{line-height:1\.78;padding-left:2px\}[\s\S]*\.markdown :is\(ol,ul\) li\+li\{margin-top:6px\}[\s\S]*\.markdown :is\(ol,ul\) li :is\(ol,ul\)\{margin:6px 0 2px;padding-left:1\.25em\}/
+  )
+  assert.ok(builtCss.length < 180_000, `主样式超出 180 KB 预算：${builtCss.length} B`)
 })
