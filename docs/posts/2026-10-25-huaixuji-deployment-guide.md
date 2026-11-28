@@ -16,7 +16,7 @@ hot: 1
 项目 `package.json` 没有单独声明 `engines`；当前 Vite 的要求为 `^18.0.0 || >=20.0.0`，本轮本地验证环境为 Node.js 20.11.0。这是已验证环境记录，不代表旧版本仍受官方维护。新环境按 [Node.js 官方发布状态](https://nodejs.org/en/about/previous-releases) 选择仍受支持的 LTS，并执行本项目构建确认兼容；本教程不升级依赖。
 
 ```powershell
-cd E:\Code\MyCode\aurora-rebuild\blog
+cd <你的项目目录>/blog
 node --version
 npm ci
 npm run docs:dev

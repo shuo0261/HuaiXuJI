@@ -75,8 +75,8 @@ test('首页保持去横线无框极简文字流、手账侧栏细节与温润�
   assert.ok(indexHtml.includes('class="brand-poem"'))
   assert.ok(indexHtml.includes('class="sidebar-dock"'))
   assert.ok(indexHtml.includes('href="/feed.xml"'))
-  assert.ok(indexHtml.includes('href="mailto:ahildegardzimba1@gmail.com"'))
-  assert.match(indexHtml, /href="mailto:ahildegardzimba1@gmail\.com"[^>]*aria-label="发送邮件：ahildegardzimba1@gmail\.com"/)
+  assert.ok(indexHtml.includes('href="mailto:test@example.com"'))
+  assert.match(indexHtml, /href="mailto:test@example\.com"[^>]*aria-label="发送邮件：test@example\.com"/)
   assert.equal(indexHtml.includes('class="post-thumb"'), false)
   assert.equal(indexHtml.includes('class="post-views"'), false)
   assert.match(indexHtml, /\/category\.html\?category=/)
@@ -173,14 +173,14 @@ test('侧栏诗句循环逐字输入与退格删除按两行顺序流转，且�
   const themeJs = fs.readFileSync(new URL(themeFile, chunksDir), 'utf8')
   assert.ok(themeJs.includes('prefers-reduced-motion: reduce'))
   assert.ok(themeJs.includes('人间有味是清欢。') && themeJs.includes('行到水穷处，'), '构建首屏应注入独立诗句数据文件条目')
-  assert.ok(themeJs.includes('縢') && themeJs.includes('髣'), '构建产物应注入含生僻字的诗句及扩展字提示集合')
+  assert.ok(themeJs.includes('縢'), '构建产物应注入含生僻字的示例诗句及扩展字提示集合')
 })
 
 test('侧栏诗句数据文件支持注释、单行与双行拆分、缺失/空内容默认回退，且随机抽句避开连续重复', () => {
-  // 1) 真实维护文件 docs/sidebar-poems.txt 可正确加载且包含大量单/双行诗句。
+  // 1) 真实维护文件 docs/sidebar-poems.txt 可正确加载且包含单/双行通用示例诗句。
   const loaded = loadSidebarPoems()
-  assert.ok(loaded.length >= 500, `独立诗句文件应包含 500 条以上可轮换诗句，当前 ${loaded.length}`)
-  assert.ok(loaded[0].length >= 1 && loaded[0][0].length > 0, '首条诗句应为有效非空文本')
+  assert.ok(loaded.length >= 6, `独立诗句文件应包含多条可轮换示例诗句，当前 ${loaded.length}`)
+  assert.deepEqual(loaded[0], [...DEFAULT_SIDEBAR_POEM])
   assert.ok(loaded.some((entry) => entry.length === 1), '应包含单行语录示例')
   assert.ok(loaded.some((entry) => entry.length === 2), '应包含两行诗句示例')
 
@@ -280,11 +280,9 @@ test('docs/sidebar-poems.txt 全量数据无格式异常且全部字符均被本
   }
   assert.deepEqual(missing, [], `发现未覆盖缺字：${missing.join(', ')}`)
 
-  // 构建期生僻字收集器应精准识别出命中扩展分包的生僻字，不包含常规字。
+  // 构建期生僻字收集器应精准识别出示例诗句中命中扩展分包的生僻字，不包含常规字。
   const extendedChars = collectExtendedPoemChars(loaded)
-  for (const rare of ['縢', '釭', '窅', '髣', '髴', '飖']) {
-    assert.ok(extendedChars.includes(rare), `collectExtendedPoemChars 应识别扩展生僻字：${rare}`)
-  }
+  assert.ok(extendedChars.includes('縢'), 'collectExtendedPoemChars 应识别扩展生僻字：縢')
   assert.equal(extendedChars.includes('花'), false)
 })
 

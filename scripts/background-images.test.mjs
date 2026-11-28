@@ -118,7 +118,7 @@ test('立绘尺寸解析与视觉归一化覆盖不同长宽比（极瘦/瘦长/
       assert.ok(picked.selected, `${tier} 档位应选中立绘`)
     }
   }
-  assert.equal(readImageDimensions('E:/non-existent-file.webp'), null)
+  assert.equal(readImageDimensions('./__non-existent-file__.webp'), null)
 
   // 极瘦竖图（琳妮特 0.395）加大内收；瘦长竖图（芭芭拉 0.51）高挑内收；标准立绘（八重神子 0.81）基准；宽构图（坎蒂斯 1.14 / 雷泽 1.40）放宽展幅并抬高底距。
   const ultraSlim = computePortraitStyleVars({ width: 600, height: 1519, ratio: 0.395 })
@@ -311,14 +311,14 @@ test('友链页本站信息名片正确组装、格式化复制文案并支持 C
     siteUrl: '',
     avatar: '',
     defaultAvatar: '/assets/apple-touch-icon.png',
-    currentOrigin: 'https://xss.pp.ua',
+    currentOrigin: 'https://blog.example.com',
   })
-  assert.equal(liveCard.url, 'https://xss.pp.ua')
-  assert.equal(liveCard.avatar, 'https://xss.pp.ua/assets/apple-touch-icon.png')
+  assert.equal(liveCard.url, 'https://blog.example.com')
+  assert.equal(liveCard.avatar, 'https://blog.example.com/assets/apple-touch-icon.png')
   assert.deepEqual(liveCard.displayFields.map((f) => f.key), ['name', 'description'])
   assert.equal(
     formatSiteFriendCopyText(liveCard),
-    '名称：槐序霁\n简介：槐序初霁 花落满径\n链接：https://xss.pp.ua\n头像：https://xss.pp.ua/assets/apple-touch-icon.png'
+    '名称：槐序霁\n简介：槐序初霁 花落满径\n链接：https://blog.example.com\n头像：https://blog.example.com/assets/apple-touch-icon.png'
   )
 
   // 1) Clipboard API 可用时优先写入；

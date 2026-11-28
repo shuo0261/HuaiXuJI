@@ -20,19 +20,18 @@ export default {
   title: site.title,
   subtitle: site.subtitle,
   siteUrl: getSiteUrl(),
-  // Post 仅在开启时加载评论组件；server/site 是公开服务地址和站点名，不是数据库配置。
+  // Post/Friend 仅在开启时加载评论组件；默认关闭以便作为通用框架直接构建，部署时请填写自己的 Artalk 服务地址。
   artalkConfig: {
-    enable: true,
-    // 评论客户端和 PV 请求走正式站点的同域 HTTPS，由 IIS 转发 Artalk API。
-    server: 'https://xss.pp.ua',
+    enable: false,
+    server: '',
     site: '槐序霁',
   },
   // Footer 在页脚展示阶段读取改版仓库；留空时不生成链接，地址来自已确认的 origin，不替代原作者仓库。
   rebuiltRepository: 'https://github.com/shuo0261/HuaiXuJI',
-  // Header 桌面侧栏手账细节配置：提供简短两行诗句寄语与底部联系邮箱；留空时不渲染对应入口。
+  // Header 桌面侧栏手账细节配置：提供默认诗句兜底与底部联系邮箱（示例占位）；留空时不渲染对应入口。
   sidebarOpts: {
     poem: ['劝君莫惜金缕衣，', '劝君惜取少年时。'],
-    email: 'ahildegardzimba1@gmail.com',
+    email: 'test@example.com',
   },
   // Layout 使用 Footer 展示本站备案；两项独立开启，未取得真实号码和详情地址时保持关闭。
   footer: {

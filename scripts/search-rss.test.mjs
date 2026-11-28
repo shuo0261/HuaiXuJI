@@ -58,7 +58,7 @@ test('RSS 2.0 输出完整频道、按日期倒序、XML 特殊字符转义及�
 
   const xml = buildRssXml({
     siteMeta: { title: '槐序霁 <Blog>', description: '记录 & 分享 "日常"' },
-    siteUrl: 'https://xss.pp.ua',
+    siteUrl: 'https://blog.example.com',
     posts: [
       {
         slug: 'older-post',
@@ -76,10 +76,10 @@ test('RSS 2.0 输出完整频道、按日期倒序、XML 特殊字符转义及�
   assert.match(xml, /^<\?xml version="1\.0" encoding="UTF-8"\?>/)
   assert.match(xml, /<rss version="2\.0" xmlns:atom="http:\/\/www\.w3\.org\/2005\/Atom">/)
   assert.match(xml, /<title>槐序霁 &lt;Blog&gt;<\/title>/)
-  assert.match(xml, /<link>https:\/\/xss\.pp\.ua\/<\/link>/)
+  assert.match(xml, /<link>https:\/\/blog\.example\.com\/<\/link>/)
   assert.match(xml, /<description>记录 &amp; 分享 &quot;日常&quot;<\/description>/)
-  assert.match(xml, /<atom:link href="https:\/\/xss\.pp\.ua\/feed\.xml" rel="self" type="application\/rss\+xml" \/>/)
-  assert.match(xml, /<guid isPermaLink="true">https:\/\/xss\.pp\.ua\/post\/newer-post\.html<\/guid>/)
+  assert.match(xml, /<atom:link href="https:\/\/blog\.example\.com\/feed\.xml" rel="self" type="application\/rss\+xml" \/>/)
+  assert.match(xml, /<guid isPermaLink="true">https:\/\/blog\.example\.com\/post\/newer-post\.html<\/guid>/)
   assert.match(xml, /<description>显式摘要 &gt; 正文<\/description>/)
   assert.match(xml, /<description>首段回退摘要 &lt;script&gt;alert\(1\)&lt;\/script&gt;<\/description>/)
   // 新文章必须排在旧文章之前。

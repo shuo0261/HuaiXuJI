@@ -79,7 +79,7 @@ blog/
 当前改版仓库是 [shuo0261/HuaiXuJI](https://github.com/shuo0261/HuaiXuJI)，原版仍是 [Aurora / 蝉时雨](https://github.com/chanshiyucx/aurora)。进入本地项目目录后使用 `package-lock.json` 锁定的依赖版本。
 
 ```powershell
-cd E:\Code\MyCode\aurora-rebuild\blog
+cd <你的项目目录>/blog
 npm ci
 npm run docs:dev
 ```

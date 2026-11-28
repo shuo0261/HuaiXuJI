@@ -11,26 +11,26 @@ import {
 
 test('分享链接优先使用正式站点域名，缺省时兼容当前访问域名与相对路径兜底', () => {
   assert.equal(
-    resolveShareUrl({ slug: 'about-huaixuji', siteUrl: 'https://xss.pp.ua', currentOrigin: 'http://localhost:5173' }),
-    'https://xss.pp.ua/post/about-huaixuji.html',
+    resolveShareUrl({ slug: 'about-huaixuji', siteUrl: 'https://blog.example.com', currentOrigin: 'http://localhost:5173' }),
+    'https://blog.example.com/post/about-huaixuji.html',
   )
   assert.equal(
-    resolveShareUrl({ slug: 'about-huaixuji', siteUrl: '', currentOrigin: 'https://xss.pp.ua' }),
-    'https://xss.pp.ua/post/about-huaixuji.html',
+    resolveShareUrl({ slug: 'about-huaixuji', siteUrl: '', currentOrigin: 'https://blog.example.com' }),
+    'https://blog.example.com/post/about-huaixuji.html',
   )
   assert.equal(
     resolveShareUrl({ slug: 'about-huaixuji', siteUrl: '', currentOrigin: 'file://' }),
     '/post/about-huaixuji.html',
   )
-  assert.equal(extractShareOriginLabel('https://xss.pp.ua/post/about-huaixuji.html'), 'xss.pp.ua')
+  assert.equal(extractShareOriginLabel('https://blog.example.com/post/about-huaixuji.html'), 'blog.example.com')
   assert.equal(extractShareOriginLabel('/post/about-huaixuji.html'), '')
 })
 
 test('同源资源判断准确区分本地路径、同源链接与外链，防止 Canvas 污染', () => {
-  assert.equal(isSameOriginAsset('/images/covers/1.jpg', 'https://xss.pp.ua'), true)
-  assert.equal(isSameOriginAsset('https://xss.pp.ua/images/covers/1.jpg', 'https://xss.pp.ua'), true)
-  assert.equal(isSameOriginAsset('https://cdn.other.test/pic.png', 'https://xss.pp.ua'), false)
-  assert.equal(isSameOriginAsset('//cdn.other.test/pic.png', 'https://xss.pp.ua'), false)
+  assert.equal(isSameOriginAsset('/images/covers/1.jpg', 'https://blog.example.com'), true)
+  assert.equal(isSameOriginAsset('https://blog.example.com/images/covers/1.jpg', 'https://blog.example.com'), true)
+  assert.equal(isSameOriginAsset('https://cdn.other.test/pic.png', 'https://blog.example.com'), false)
+  assert.equal(isSameOriginAsset('//cdn.other.test/pic.png', 'https://blog.example.com'), false)
 })
 
 test('分享卡片文本折行支持中英文混排并在超出最大行数时追加省略号', () => {

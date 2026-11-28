@@ -17,7 +17,7 @@ function normalizeHttpOrigin(raw) {
 
 /**
  * 生成文章分享链接：
- * 1. 优先使用 site.js 中已配置的正式域名 siteUrl（如 https://xss.pp.ua）；
+ * 1. 优先使用 site.js 中已配置的正式域名 siteUrl（如 https://blog.example.com）；
  * 2. 否则兼容浏览器当前真实访问 origin（便于线上或预览环境即开即用）；
  * 3. 若均不可用则回退为根相对路径 /post/<slug>.html。
  */
@@ -28,7 +28,7 @@ export function resolveShareUrl({ slug, siteUrl = '', currentOrigin = '' } = {})
   return origin ? `${origin}${pagePath}` : pagePath
 }
 
-/** 提取分享卡片底部的简洁域名展示文案（例如 xss.pp.ua）；相对路径时返回空串。 */
+/** 提取分享卡片底部的简洁域名展示文案（例如 blog.example.com）；相对路径时返回空串。 */
 export function extractShareOriginLabel(shareUrl) {
   try {
     const parsed = new URL(shareUrl)
