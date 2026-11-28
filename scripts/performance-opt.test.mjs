@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { buildPostsArtifacts } from '../docs/.vitepress/posts-plugin.js'
 import {
   ensureExtendedFontsLoaded,
+  EXTENDED_FONTS_HREF,
+  preloadPoemFontGlyphs,
   resetExtendedFontsState,
 } from '../docs/.vitepress/theme/extended-fonts.js'
 import {
@@ -213,5 +215,77 @@ test('扩展汉字与 Nerd Font 声明已剥离至延迟样式文件，支持幂
   assert.equal(first, second)
   assert.equal(first.rel, 'stylesheet')
   assert.equal(first.href, '/assets/ext.css')
+  resetExtendedFontsState()
+})
+
+test('侧栏诗句字形预热按需触发：常规句仅预热常用分包不拉取扩展 CSS，生僻字句才提前注入扩展样式并在就绪后预热', () => {
+  resetExtendedFontsState()
+  assert.equal(preloadPoemFontGlyphs('花非花，雾非雾。', { doc: null }), false)
+
+  const links = []
+  const fontLoadCalls = []
+  const loadListeners = []
+  const mockDoc = {
+    createElement(tag) {
+      const attrs = new Map()
+      return {
+        tag,
+        rel: '',
+        href: '',
+        sheet: null,
+        setAttribute(k, v) { attrs.set(k, v) },
+        getAttribute(k) { return k === 'href' ? this.href : attrs.get(k) },
+        hasAttribute(k) { return attrs.has(k) },
+        addEventListener(type, fn) {
+          if (type === 'load') loadListeners.push(fn)
+        },
+      }
+    },
+    head: {
+      querySelector() {
+        return links.find((el) => el.hasAttribute('data-maple-extended-fonts')) || null
+      },
+      appendChild(el) {
+        links.push(el)
+        return el
+      },
+    },
+    fonts: {
+      load(spec, text) {
+        fontLoadCalls.push({ spec, text })
+        return Promise.resolve([])
+      },
+    },
+  }
+
+  // 1) 常规诗句不触发扩展样式注入，但会去重调用 document.fonts.load 预热当前句命中的常用分包。
+  assert.equal(
+    preloadPoemFontGlyphs('花非花，雾非雾。', {
+      extendedFontsHref: EXTENDED_FONTS_HREF,
+      needsExtended: false,
+      doc: mockDoc,
+    }),
+    true
+  )
+  assert.equal(links.length, 0, '常规诗句不应提前注入扩展字体样式')
+  assert.equal(fontLoadCalls.length, 1)
+  assert.equal(fontLoadCalls[0].text, '花非，雾。')
+
+  // 2) 含扩展生僻字诗句立即幂等注入扩展样式表，并在 link onload 后再触发一次 fonts.load 预热生僻字分包。
+  assert.equal(
+    preloadPoemFontGlyphs('红酥手，黄縢酒，', {
+      extendedFontsHref: EXTENDED_FONTS_HREF,
+      needsExtended: true,
+      doc: mockDoc,
+    }),
+    true
+  )
+  assert.equal(links.length, 1, '含生僻字诗句应立即注入扩展字体样式')
+  assert.equal(links[0].href, EXTENDED_FONTS_HREF)
+  assert.equal(fontLoadCalls.length, 2)
+  assert.equal(loadListeners.length, 1)
+  loadListeners[0]()
+  assert.equal(fontLoadCalls.length, 3, '扩展样式表 onload 后应补触一次 fonts.load 以预热扩展 woff2')
+  assert.equal(fontLoadCalls[2].text, '红酥手，黄縢酒')
   resetExtendedFontsState()
 })
