@@ -19,11 +19,25 @@
           :style="petal.style" @animationend="renewPetal(index)" />
       </span>
     </div>
-    <button ref="toggle" class="nav-toggle" type="button" :aria-expanded="menuOpen"
-      aria-controls="site-navigation" :aria-label="menuOpen ? '关闭导航菜单' : '打开导航菜单'"
-      @click="menuOpen = !menuOpen">
-      <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
-    </button>
+    <!-- 移动端顶栏右侧紧凑操作区（仅 < 1024px 展示）：放置直达站内搜索的轻图标与汉堡菜单，保持单行对齐不挤压品牌区。 -->
+    <div class="header-actions">
+      <RouterLink
+        to="/search.html"
+        class="header-search-btn"
+        :class="{ active: isActiveMenu('/search.html') }"
+        :aria-current="isActiveMenu('/search.html') ? 'page' : undefined"
+        title="站内搜索"
+        aria-label="站内搜索"
+        @click="closeMenu(false)"
+      >
+        <UiIcon name="search" class="icon" />
+      </RouterLink>
+      <button ref="toggle" class="nav-toggle" type="button" :aria-expanded="menuOpen"
+        aria-controls="site-navigation" :aria-label="menuOpen ? '关闭导航菜单' : '打开导航菜单'"
+        @click="menuOpen = !menuOpen">
+        <span aria-hidden="true">{{ menuOpen ? '×' : '☰' }}</span>
+      </button>
+    </div>
     <nav id="site-navigation" aria-label="主导航" :class="{ 'is-open': menuOpen }">
       <RouterLink
         v-for="menu in displayMenu"

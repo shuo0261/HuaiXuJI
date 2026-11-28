@@ -296,7 +296,9 @@ test('移动端首页手账眉批、预计阅读时长与抽屉诗签/纸背入�
   assert.equal(cssFiles.length, 1)
   const builtCss = fs.readFileSync(new URL(cssFiles[0], assetsDir), 'utf8')
 
-  // 1) SSR 首页包含移动端抽屉诗签容器、首页手账眉批与构建期预计阅读时长文案（仍全部使用内联 SVG，不触发 Fontello）。
+  // 1) SSR 首页包含移动端抽屉诗签容器、顶栏搜索快捷图标、首页手账眉批与构建期预计阅读时长文案（仍全部使用内联 SVG，不触发 Fontello）。
+  assert.ok(indexHtml.includes('class="header-actions"'))
+  assert.match(indexHtml, /href="\/search\.html"[^>]*class="header-search-btn"[^>]*aria-label="站内搜索"/)
   assert.ok(indexHtml.includes('class="mobile-drawer-note"'))
   assert.ok(indexHtml.includes('aria-label="换一句诗签"'))
   assert.ok(indexHtml.includes('class="mobile-list-note"'))
@@ -305,9 +307,10 @@ test('移动端首页手账眉批、预计阅读时长与抽屉诗签/纸背入�
   assert.match(indexHtml, /约 \d+ 分钟阅读/)
 
   // 2) 桌面端默认隐藏新增移动端细节，仅在 < 1024px / < 768px 断点展开，且不破坏首页卡片整区点击覆盖与 180 KB 预算。
+  assert.match(builtCss, /\.site-header \.header-actions\{display:none\}/)
   assert.match(builtCss, /\.site-header \.mobile-drawer-note\{display:none\}/)
   assert.match(builtCss, /#home \.mobile-list-note,#home \.post-meta \.post-reading-time\{display:none\}/)
-  assert.match(builtCss, /@media\s*\(max-width:\s*1023px\)\{[^}]*[\s\S]*\.site-header \.mobile-drawer-note\{display:flex/)
+  assert.match(builtCss, /@media\s*\(max-width:\s*1023px\)\{[\s\S]*\.site-header \.header-actions\{display:inline-flex;align-items:center;gap:6px;flex:none\}[\s\S]*\.site-header \.mobile-drawer-note\{display:flex/)
   assert.match(builtCss, /@media\s*\(max-width:\s*767px\)\{[\s\S]*#home \.mobile-list-note\{display:flex[\s\S]*#home \.post-meta \.post-reading-time\{display:flex\}/)
   assert.doesNotMatch(builtCss, /@media\s*\(max-width:\s*767px\)\{[^@]*#home \.post-title\{[^}]*position:relative/)
   assert.ok(builtCss.length < 180_000, `主样式超出 180 KB 预算：${builtCss.length} B`)
