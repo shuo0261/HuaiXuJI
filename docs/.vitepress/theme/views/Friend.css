@@ -2,15 +2,9 @@
 #friend .friend-application { margin-top: 32px; line-height: 1.9; }
 #friend .friend-application > h2 { font-size: 22px; color: var(--heading-color); font-weight: 400; }
 #friend .friend-application > p { margin: 12px 0; overflow-wrap: anywhere; }
+/* .page 底色、阴影与圆角由 custom.css 聚合页公共规则统一提供，此处仅保留顶距。 */
 #friend .page {
   padding-top: 16px;
-  border-radius: 3px;
-}
-@media screen and (min-width: 768px) {
-  #friend .page {
-    background-color: var(--bg-white-dim);
-    box-shadow: var(--card-shadow);
-  }
 }
 
 #friend .me {
@@ -27,59 +21,6 @@
   #friend .me {
     margin: 0 16px 6px;
     overflow-wrap: anywhere;
-  }
-}
-#friend .me span:first-child {
-  margin-bottom: 6px;
-}
-#friend .me span:last-child {
-  margin-top: 6px;
-}
-#friend .me a {
-  position: relative;
-  color: var(--link-color);
-}
-#friend .me a::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 1.5px;
-  background-color: var(--link-color);
-  transform: scaleX(0);
-  transform-origin: bottom right;
-  transition: transform 0.3s ease-out;
-}
-#friend .me a:hover::after {
-  transform-origin: bottom left;
-  transform: scaleX(1);
-}
-/* 仅桌面精确指针启用链接悬浮气泡并限制宽度，防止手机点击残留或长链溢出。 */
-@media (hover: hover) and (pointer: fine) {
-  #friend .me a:hover::before {
-    opacity: 1;
-    transform: scale(1) translateY(-100%);
-  }
-  #friend .me a:before {
-    content: '\e809  ' attr(href);
-    position: absolute;
-    padding: 0px 4px;
-    width: max-content;
-    max-width: min(360px, 80vw);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    pointer-events: none;
-    font-family: 'Fontello', var(--font-family-base);
-    font-size: var(--font-size-small);
-    box-shadow: var(--card-shadow-light);
-    border-radius: 3px;
-    background-color: white;
-    opacity: 0;
-    transform: scale(0.7) translateY(-75%);
-    transform-origin: left center;
-    transition: all 0.3s ease 0s;
   }
 }
 

@@ -19,7 +19,6 @@ import { withBase } from 'vitepress'
   border-radius: var(--card-radius);
   background: var(--bg-white-dim);
   box-shadow: var(--card-shadow);
-  backdrop-filter: blur(10px);
 }
 h1 { margin: 0; color: var(--heading-color); font-size: clamp(24px, 4vw, 32px); font-weight: 400; }
 p { margin: 20px 0 28px; line-height: 1.9; }

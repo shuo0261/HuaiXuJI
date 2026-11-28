@@ -1,14 +1,8 @@
 /* Tag 样式，移植自 aurora-master/src/views/Tag/index.scss（SCSS → CSS） */
+/* .page 底色、阴影与圆角由 custom.css 聚合页公共规则统一提供，此处仅保留上下留白与裁切。 */
 #tag .page {
   padding: 12px 0;
   overflow: hidden;
-  border-radius: 3px;
-}
-@media screen and (min-width: 768px) {
-  #tag .page {
-    background-color: var(--bg-white-dim);
-    box-shadow: var(--card-shadow);
-  }
 }
 
 /* 标签云容器：仅作用于 .page 直属 ul.content（不影响筛选后的 ArchiveCard 网格）；

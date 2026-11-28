@@ -11,8 +11,6 @@ import config from '../config'
 </script>
 
 <style scoped>
-.loading {
-}
 @media screen and (min-width: 768px) {
   .loading {
     margin: 100px auto;

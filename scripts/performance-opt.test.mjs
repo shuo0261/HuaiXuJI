@@ -157,6 +157,11 @@ test('扩展汉字与 Nerd Font 声明已剥离至延迟样式文件，支持幂
 
   const builtMainCss = fs.readFileSync(path.join(assetsDir, mainStyleFile), 'utf8')
   assert.doesNotMatch(builtMainCss, /-(?:nerd-symbols|cjk-extended-)/)
+  assert.doesNotMatch(
+    builtMainCss,
+    /\.(?:VPNav|VPSidebar|aurora-card|aurora-link|aurora-clip|header-transform)|--aplayer-bg|hljs-ln-numbers|markdown-body/,
+    '已清理的 VitePress 默认主题与历史废弃样式不应回流至主 CSS'
+  )
   assert.ok(builtMainCss.length < 180_000, `剥离后首屏 style.css 应小于 180 KB，当前 ${(builtMainCss.length / 1024).toFixed(1)} KB`)
 
   const htmlFiles = []

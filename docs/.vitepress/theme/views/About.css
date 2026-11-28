@@ -1,13 +1,7 @@
 /* About 样式，移植自 aurora-master/src/views/About/index.scss（SCSS → CSS） */
+/* .page 底色、阴影与圆角由 custom.css 聚合页公共规则统一提供，此处仅保留顶距。 */
 #about .page {
   padding-top: 16px;
-  border-radius: 3px;
-}
-@media screen and (min-width: 768px) {
-  #about .page {
-    background-color: var(--bg-white-dim);
-    box-shadow: var(--card-shadow);
-  }
 }
 
 #about .content {
@@ -97,8 +91,6 @@
   box-shadow: var(--card-shadow-light);
   background-color: var(--bg-dark);
   transition: all 0.3s ease-out;
-}
-#about .content .contact a img {
 }
 @media screen and (min-width: 768px) {
   #about .content .contact a img {
