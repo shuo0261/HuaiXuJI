@@ -6,7 +6,7 @@ Repository: [shuo0261/HuaiXuJI](https://github.com/shuo0261/HuaiXuJI) ｜ Origin
 
 ![VitePress](https://img.shields.io/badge/VitePress-1.6-646cff) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![CSS Budget](https://img.shields.io/badge/Main%20CSS-%3C180KB-b47b56) ![License](https://img.shields.io/badge/License-MIT-green)
 
-> **Versions**: Both `v1.0` (`main` branch) and `v2.0` (`v2` branch, active development) are **publicly accessible and downloadable** via branches, Tags, or GitHub Releases.
+> **Versions**: Both `v2.0` (`v2` branch) and `v1.0` (`main` branch) remain publicly accessible and downloadable in this repository. **`v2.0` is the current mainstream version and the primary focus of ongoing maintenance (recommended by default)**, while `v1.0` is discontinued and retained as a historical archive for browsing and download.
 
 ---
 
@@ -14,21 +14,19 @@ Repository: [shuo0261/HuaiXuJI](https://github.com/shuo0261/HuaiXuJI) ｜ Origin
 
 | Version | Branch | Status | Highlights | How to Get It |
 | --- | --- | --- | --- | --- |
-| **v1.0** | `main` | Stable baseline | Classic Aurora-style Vue 3 + VitePress static blog baseline | `git clone -b main https://github.com/shuo0261/HuaiXuJI.git` or download a `v1.0.x` Release / Tag archive |
-| **v2.0** | `v2` | In development (recommended) | Warm-paper hand-journal styling, long-article reading enhancements, tiered background portraits & mobile-only "Pure Portrait" immersive mode, standalone `sidebar-poems.txt` with rare-glyph preheating, mobile eyebrow/reading-time/topbar-search polish, `< 180 KB` main CSS budget, and 59 automated tests | `git clone -b v2 https://github.com/shuo0261/HuaiXuJI.git` or download a `v2.0.x` Release / Tag archive |
+| **v2.0** | `v2` | **Mainstream (Recommended)** | Actively maintained primary branch; warm-paper hand-journal styling, long-article reading enhancements, tiered background portraits & mobile-only "Pure Portrait" immersive mode, standalone `sidebar-poems.txt` with rare-glyph preheating, mobile eyebrow/reading-time/topbar-search polish, `< 180 KB` main CSS budget, and 59 automated tests | `git clone -b v2 https://github.com/shuo0261/HuaiXuJI.git` or download a `v2.0.x` Release / Tag archive |
+| **v1.0** | `main` | Discontinued (Archived) | Historical Aurora-style baseline; no longer actively maintained, kept publicly available for reference and download | `git clone -b main https://github.com/shuo0261/HuaiXuJI.git` or download a `v1.0.x` Release / Tag archive |
 
-- **Direct ZIP download**: Switch between `main` and `v2` on GitHub and choose **Code → Download ZIP**, or grab packaged source archives from **Releases / Tags**.
+- **Direct ZIP download**: Download the mainstream `v2` branch by default (**Code → Download ZIP** or `v2.0.x` archives in **Releases / Tags**). To browse or download the archived `v1.0` release, switch to the `main` branch or pick `v1.0.x` under **Releases / Tags**.
 - **Switch versions via Git**:
 
 ```bash
-git clone https://github.com/shuo0261/HuaiXuJI.git
+# Recommended: clone the mainstream v2.0 branch directly
+git clone -b v2 https://github.com/shuo0261/HuaiXuJI.git
 cd HuaiXuJI
 
-# Use the stable v1.0 baseline
+# Optional: inspect or download the archived historical v1.0 branch
 git checkout main
-
-# Or switch to the v2.0 development branch
-git checkout v2
 ```
 
 ---
@@ -185,7 +183,7 @@ The production output in `docs/.vitepress/dist/` is pure static HTML/CSS/JS and 
 name: Deploy
 on:
   push:
-    branches: [v2] # or main, depending on which version you deploy
+    branches: [v2] # mainstream v2.0 branch
 permissions:
   contents: read
   pages: write

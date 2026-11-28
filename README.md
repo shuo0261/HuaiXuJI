@@ -6,7 +6,7 @@
 
 ![VitePress](https://img.shields.io/badge/VitePress-1.6-646cff) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![CSS Budget](https://img.shields.io/badge/Main%20CSS-%3C180KB-b47b56) ![License](https://img.shields.io/badge/License-MIT-green)
 
-> **版本说明**：本仓库同时维护 `v1.0`（`main` 分支）与 `v2.0`（`v2` 分支，持续迭代中），**两个版本均可公开访问、克隆与下载使用**。
+> **版本说明**：本仓库同时保留 `v2.0`（`v2` 分支）与 `v1.0`（`main` 分支）供公开查看与下载。其中 **`v2.0` 为当前主流版本与后续唯一重点维护分支（默认推荐使用与下载）**；`v1.0` 已停止功能迭代与日常维护，仅作历史版本归档保留。
 
 ---
 
@@ -14,21 +14,19 @@
 
 | 版本 | 对应分支 | 状态 | 定位与特点 | 获取方式 |
 | --- | --- | --- | --- | --- |
-| **v1.0** | `main` | 稳定基线 | 经典 Aurora 复刻基线，Vue 3 + VitePress 本地 Markdown 静态博客 | `git clone -b main https://github.com/shuo0261/HuaiXuJI.git` 或在 Releases / Tag（`v1.0.x`）下载源码包 |
-| **v2.0** | `v2` | 开发中（推荐体验） | 暖米宣纸手账视觉、长文阅读增强、分档背景立绘与小屏“纯赏立绘”模式、独立诗句文件与生僻字按需预热、移动端手账细节、180 KB 主样式预算与全量自动化验证 | `git clone -b v2 https://github.com/shuo0261/HuaiXuJI.git` 或在 Releases / Tag（`v2.0.x`）下载源码包 |
+| **v2.0** | `v2` | **当前主流（默认推荐）** | 后续重点维护分支；包含暖米宣纸手账视觉、长文阅读增强、分档背景立绘与小屏“纯赏立绘”模式、独立诗句文件与生僻字按需预热、移动端手账细节、180 KB 主样式预算与全量自动化验证 | `git clone -b v2 https://github.com/shuo0261/HuaiXuJI.git` 或在 Releases / Tag（`v2.0.x`）下载源码包 |
+| **v1.0** | `main` | 已停更（归档保留） | 早期经典 Aurora 复刻历史版本，不再持续维护，保留分支供公开查阅与下载 | `git clone -b main https://github.com/shuo0261/HuaiXuJI.git` 或在 Releases / Tag（`v1.0.x`）下载源码包 |
 
-- **网页直下**：在 GitHub 仓库页面顶部切换 `main` 或 `v2` 分支后点击 **Code → Download ZIP**，或在 **Releases / Tags** 页面直接下载对应版本压缩包。
+- **网页直下**：默认推荐直接获取 `v2` 分支（点击 **Code → Download ZIP** 或在 **Releases / Tags** 下载 `v2.0.x` 压缩包）；如需回顾或下载历史 `v1.0` 版本，可切换至 `main` 分支或在 Releases / Tags 下载 `v1.0.x`。
 - **命令行切换版本**：
 
 ```bash
-git clone https://github.com/shuo0261/HuaiXuJI.git
+# 默认推荐：直接获取当前主流 v2.0 分支
+git clone -b v2 https://github.com/shuo0261/HuaiXuJI.git
 cd HuaiXuJI
 
-# 使用 v1.0 稳定基线
+# 如需查看或下载已停更归档的 v1.0 历史版本
 git checkout main
-
-# 或切换到正在开发的 v2.0 版本
-git checkout v2
 ```
 
 ---
@@ -185,7 +183,7 @@ hot: 99 # 可选，热度数值，默认 1
 name: Deploy
 on:
   push:
-    branches: [v2] # 或 main（按你想部署的版本分支调整）
+    branches: [v2] # 当前主流维护分支（v2.0）
 permissions:
   contents: read
   pages: write
