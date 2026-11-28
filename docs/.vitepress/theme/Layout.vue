@@ -20,6 +20,8 @@
   </div>
   <!-- Panel 默认隐藏，仅在用户首次点击底部彩蛋按钮触发 showPanel 时才按需加载其组件与二维码/主题子块。 -->
   <Panel v-if="panelActivated" />
+  <!-- 手机/小屏专属纯赏立绘沉浸模式：同样按需激活，未点击“纯赏”前不加载其异步脚本。 -->
+  <MobilePortraitGallery v-if="portraitGalleryActivated" />
   <ScrollTop />
 </template>
 
@@ -52,6 +54,7 @@ import { store, updateMobileState, progressStart, progressFinish } from './store
 
 // 非首屏视图与弹层统一按需拆包：SSR 阶段由 VitePress 自动解析完整 HTML，浏览器首屏仅下载当前视图所需脚本。
 const Panel = defineAsyncComponent(() => import('./components/Panel.vue'))
+const MobilePortraitGallery = defineAsyncComponent(() => import('./components/MobilePortraitGallery.vue'))
 const Post = defineAsyncComponent(() => import('./views/Post.vue'))
 const Archive = defineAsyncComponent(() => import('./views/Archive.vue'))
 const Category = defineAsyncComponent(() => import('./views/Category.vue'))
@@ -82,6 +85,9 @@ const screenTier = ref('')
 const currentBackgroundPath = ref('')
 const canSwitchBackground = ref(false)
 const backgroundArtName = computed(() => formatPortraitDisplayName(currentBackgroundPath.value))
+const backgroundArtUrl = computed(() => (currentBackgroundPath.value ? withBase(currentBackgroundPath.value) : ''))
+const portraitGalleryActivated = ref(false)
+const portraitGalleryOpen = ref(false)
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
 let cancelExtendedFonts = null
@@ -114,6 +120,7 @@ watch(
   (val, previousPath) => {
     // 已有上一条路由才启用入场过渡，让首次打开时的文字与字体直接绘制。
     if (previousPath !== undefined) hasNavigated.value = true
+    portraitGalleryOpen.value = false
     const path = String(val || '').replace(/\.html$/, '')
     if (previousPath !== undefined && val !== previousPath && /^\/post\//.test(path)) {
       nextTick(scrollTopInstant)
@@ -150,19 +157,34 @@ function applyBackgroundSelection(exclude = '') {
   }
 }
 
-/** 访客在“背景主题”弹窗内手动切换纸背立绘/背景画卷：按当前视口档位避开当前图重抽，不刷新页面也不打断阅读位置。 */
+/** 访客在“背景主题”弹窗或移动端纯赏视图内手动切换纸背立绘/背景画卷：按当前视口档位避开当前图重抽，不刷新页面也不打断阅读位置。 */
 function switchBackgroundArt() {
   if (typeof window === 'undefined' || !canSwitchBackground.value) return
   applyBackgroundSelection(currentBackgroundPath.value)
 }
 
-// 向下提供当前背景立绘状态与安全换图回调，供 Panel 内的 Theme.vue 展示与触发，页面角落不再悬挂多余浮标。
+/** 仅在手机/小屏（< 1024px）打开纯赏立绘沉浸模式，首次打开时才触发异步组件加载。 */
+function openPortraitGallery() {
+  if (typeof window === 'undefined' || window.innerWidth >= 1024 || !hasBackgroundArt.value) return
+  portraitGalleryActivated.value = true
+  portraitGalleryOpen.value = true
+}
+
+function closePortraitGallery() {
+  portraitGalleryOpen.value = false
+}
+
+// 向下提供当前背景立绘状态、安全换图与小屏纯赏模式控制，供 Theme.vue、Header.vue、Home.vue 与 MobilePortraitGallery.vue 共用。
 provide('backgroundArtControl', {
   hasArt: hasBackgroundArt,
   isPortrait: isPortraitArt,
   name: backgroundArtName,
+  imageUrl: backgroundArtUrl,
   canSwitch: canSwitchBackground,
   switchArt: switchBackgroundArt,
+  galleryOpen: portraitGalleryOpen,
+  openGallery: openPortraitGallery,
+  closeGallery: closePortraitGallery,
 })
 
 onMounted(() => {
@@ -185,6 +207,10 @@ function syncViewportState() {
   updateMobileState()
   if (typeof window !== 'undefined') {
     screenTier.value = resolveScreenTier(window.innerWidth)
+    // 窗口放大至桌面宽度时自动收起小屏专属纯赏视图，避免跨断点残留全屏遮罩。
+    if (window.innerWidth >= 1024 && portraitGalleryOpen.value) {
+      portraitGalleryOpen.value = false
+    }
   }
 }
 

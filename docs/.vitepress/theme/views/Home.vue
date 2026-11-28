@@ -2,10 +2,22 @@
   <div id="home">
     <Transition name="fade-transform" mode="out-in">
       <div v-if="posts.length">
-        <!-- 手机端列表顶部手账眉批（< 768px 展示，桌面端隐藏）：柔和呈现文章篇数与页序，打破首屏单调感。 -->
+        <!-- 手机端列表顶部手账眉批（< 768px 展示，桌面端隐藏）：柔和呈现文章篇数，并在有背景立绘时提供一键纯赏入口。 -->
         <div class="mobile-list-note" aria-label="文章列表概览">
           <span class="mobile-list-lead">手账拾录 · 共 {{ totalCount || posts.length }} 篇</span>
-          <span class="mobile-list-page">{{ maxPage > 1 ? `第 ${page} / ${maxPage} 页` : '纸墨常新' }}</span>
+          <div class="mobile-list-right">
+            <span v-if="maxPage > 1" class="mobile-list-page">第 {{ page }} / {{ maxPage }} 页</span>
+            <button
+              v-if="canOpenMobileGallery"
+              type="button"
+              class="mobile-gallery-trigger"
+              aria-label="进入纯赏背景立绘模式"
+              @click="openMobileGallery"
+            >
+              纯赏纸背
+            </button>
+            <span v-else-if="maxPage <= 1" class="mobile-list-page">纸墨常新</span>
+          </div>
         </div>
         <div
           class="content"
@@ -82,7 +94,7 @@
  * 首页纵向极简文字摘要流：仅展示标题、摘要与元信息，不堆砌卡片边框与缩略图；
  * 分页、日期倒序及分类/标签直达筛选均复用现有 posts.js 索引与 RouterLink 能力。
  */
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, inject, onMounted, onBeforeUnmount } from 'vue'
 import Loading from '../components/Loading.vue'
 import Pagination from '../components/Pagination.vue'
 import RouterLink from '../components/RouterLink.vue'
@@ -160,6 +172,10 @@ const totalCount = computed(() => store.totalCount)
 const maxPage = computed(() => Math.ceil(totalCount.value / pageSize))
 const isDisabledPrev = computed(() => page.value <= 1)
 const isDisabledNext = computed(() => page.value >= maxPage.value)
+// 复用 Layout 注入的背景控制，仅手机端首页眉批提供一键进入纯赏模式，桌面端由 CSS 隐藏且无额外状态。
+const backgroundArtControl = inject('backgroundArtControl', null)
+const canOpenMobileGallery = computed(() => Boolean(backgroundArtControl?.hasArt?.value))
+const openMobileGallery = () => backgroundArtControl?.openGallery?.()
 
 // 初始化（原 created）
 if (!totalCount.value) {

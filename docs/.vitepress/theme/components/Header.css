@@ -169,6 +169,7 @@
     overflow-wrap: anywhere;
   }
   .site-header .drawer-poem-text { color: var(--text-body-soft); }
+  .site-header .drawer-note-actions { display: inline-flex; align-items: center; gap: 6px; flex: none; }
   .site-header .drawer-note-btn {
     flex: none;
     min-height: 32px;

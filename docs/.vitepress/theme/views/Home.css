@@ -76,7 +76,19 @@
     background: var(--link-color);
     opacity: 0.78;
   }
+  #home .mobile-list-right { display: inline-flex; align-items: center; gap: 10px; }
   #home .mobile-list-page { opacity: 0.85; white-space: nowrap; }
+  #home .mobile-gallery-trigger {
+    padding: 2px 9px;
+    border: 1px solid var(--surface-border);
+    border-radius: 999px;
+    background: var(--bg-white);
+    color: var(--link-color);
+    font-size: 11px;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  #home .mobile-gallery-trigger:active { background: var(--accent-soft); }
   #home .content { gap: 4px; }
   #home .content .post-summary {
     padding: 20px 10px;
