@@ -177,9 +177,9 @@ test('侧栏诗句循环逐字输入与退格删除按两行顺序流转，且�
 })
 
 test('侧栏诗句数据文件支持注释、单行与双行拆分、缺失/空内容默认回退，且随机抽句避开连续重复', () => {
-  // 1) 真实维护文件 docs/sidebar-poems.txt 在框架发布态下仅保留 1 条默认示例诗句，用户可按注释自由增补。
+  // 1) 真实维护文件 docs/sidebar-poems.txt 保留多条示例诗句，支持侧栏打字机轮换展示，首条保持默认诗句。
   const loaded = loadSidebarPoems()
-  assert.equal(loaded.length, 1, `默认诗句文件应只保留 1 条示例诗句，当前 ${loaded.length}`)
+  assert.ok(loaded.length >= 2, `诗句文件应至少包含 2 条诗句以支持轮换，当前 ${loaded.length}`)
   assert.deepEqual(loaded[0], [...DEFAULT_SIDEBAR_POEM])
 
   // 2) 文本解析：跳过注释与空行，清理隐形控制/零宽字符，支持半角/全角竖线拆分，单行切片同样补齐 2 行固定槽位防跳动。
@@ -278,9 +278,8 @@ test('docs/sidebar-poems.txt 全量数据无格式异常且全部字符均被本
   }
   assert.deepEqual(missing, [], `发现未覆盖缺字：${missing.join(', ')}`)
 
-  // 构建期生僻字收集器应精准识别出用户增补诗句中命中扩展分包的生僻字，且不包含常规字。
-  assert.equal(collectExtendedPoemChars(loaded), '')
-  const extendedChars = collectExtendedPoemChars([['红酥手，黄縢酒，', '满城春色宫墙柳。']])
+  // 构建期生僻字收集器应精准识别出诗句池中命中扩展分包的生僻字，且不包含常规字。
+  const extendedChars = collectExtendedPoemChars(loaded)
   assert.ok(extendedChars.includes('縢'), 'collectExtendedPoemChars 应识别扩展生僻字：縢')
   assert.equal(extendedChars.includes('花'), false)
 })
