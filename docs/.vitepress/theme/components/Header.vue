@@ -167,6 +167,7 @@ import {
   DEFAULT_SIDEBAR_POEM,
   isCompactPoem,
   nextPoemStep,
+  parseSidebarPoemsText,
   pickRandomPoem,
   POEM_TYPEWRITER_TIMINGS,
   poemNeedsExtendedFont,
@@ -180,8 +181,14 @@ const brandIcon = withBase('/assets/huai-mark.svg')
 const rssUrl = withBase('/feed.xml')
 // 共用 Header 跨站内路由保留，字符一开始就在文档流中，CSS 只淡入一次。
 const slogan = '槐序初霁，花落满径。'
-// 优先读取独立维护文件 docs/sidebar-poems.txt（virtual:sidebar-poems），异常或为空时回退至配置/默认诗句。
+// 构建期默认读取 docs/public/sidebar-poems.txt（virtual:sidebar-poems）保证 SSR 与首屏零闪动；
+// 浏览器挂载后再静默拉取线上 /sidebar-poems.txt，支持发布后直接修改服务器文本文件生效（无需重新打包）。
+const runtimePoems = ref(null)
+const poemsUrl = withBase('/sidebar-poems.txt')
 const poemPool = computed(() => {
+  if (Array.isArray(runtimePoems.value) && runtimePoems.value.length) {
+    return runtimePoems.value
+  }
   const fromFile = Array.isArray(sidebarPoems)
     ? sidebarPoems
         .map((entry) => (Array.isArray(entry) ? entry.map((line) => String(line || '').trim()).filter(Boolean) : []))
@@ -214,6 +221,29 @@ const displayedPoem = computed(() => slicePoemLines(poemLines.value, poemVisible
 const extendedFontsHref = withBase(EXTENDED_FONTS_HREF)
 let poemTimer = 0
 let reducedMotionQuery = null
+let poemsFetchController = null
+
+/** 运行期静默同步服务器上的 /sidebar-poems.txt，拉取失败或文件清空时保留构建期默认池不中断动画。 */
+async function refreshRuntimePoems() {
+  if (typeof window === 'undefined' || typeof window.fetch !== 'function') return
+  poemsFetchController?.abort()
+  poemsFetchController = typeof AbortController === 'function' ? new AbortController() : null
+  try {
+    const res = await window.fetch(poemsUrl, {
+      cache: 'no-cache',
+      signal: poemsFetchController?.signal,
+    })
+    if (!res.ok) return
+    const parsed = parseSidebarPoemsText(await res.text())
+    if (!parsed.length) return
+    runtimePoems.value = parsed
+    if (activePoemIndex.value >= parsed.length) {
+      activePoemIndex.value = 0
+    }
+  } catch {
+    // 弱网、离线或组件卸载中止请求时静默忽略，继续使用构建期诗句池。
+  }
+}
 
 /** 仅在客户端为即将展示的单条诗句静默预热命中的字体分包，减少逐字输出遇到生僻字/非常用字时的跳变。 */
 function warmUpPoemFonts(lines) {
@@ -334,6 +364,7 @@ onMounted(() => {
     reducedMotionQuery.addEventListener?.('change', syncPoemMotion)
   }
   syncPoemMotion()
+  refreshRuntimePoems()
 })
 
 const headerEl = ref(null)
@@ -358,6 +389,8 @@ watch(menuOpen, (open) => {
 watch(() => route.path, () => closeMenu(true))
 onBeforeUnmount(() => {
   stopPoemLoop()
+  poemsFetchController?.abort()
+  poemsFetchController = null
   reducedMotionQuery?.removeEventListener?.('change', syncPoemMotion)
   reducedMotionQuery = null
   if (typeof document !== 'undefined') {

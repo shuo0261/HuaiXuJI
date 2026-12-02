@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_SIDEBAR_POEM, parseSidebarPoemsText } from './theme/poem-typewriter.js'
 
-const defaultPoemsFile = fileURLToPath(new URL('../sidebar-poems.txt', import.meta.url))
+const defaultPoemsFile = fileURLToPath(new URL('../public/sidebar-poems.txt', import.meta.url))
 const defaultPrimaryFontCss = fileURLToPath(new URL('./theme/assets/maple-mono-nf-cn.css', import.meta.url))
 
 /**
@@ -60,7 +60,8 @@ export function collectExtendedPoemChars(poems, primaryCssPath = defaultPrimaryF
 }
 
 /**
- * 构建期读取站主维护的侧栏诗句/语录纯文本文件（docs/sidebar-poems.txt）。
+ * 构建期读取站主维护的侧栏诗句/语录纯文本文件（docs/public/sidebar-poems.txt）。
+ * 该文件同时会随静态构建原样输出为 dist/sidebar-poems.txt，供客户端运行期热拉取；
  * 文件缺失、读取异常、全为空行/注释或解析结果为空时，稳妥回退至默认诗句，避免侧栏出现空白。
  */
 export function loadSidebarPoems(filePath = defaultPoemsFile, fallbackPoem = DEFAULT_SIDEBAR_POEM) {
