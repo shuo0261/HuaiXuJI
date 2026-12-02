@@ -89,15 +89,16 @@
   color: var(--link-color);
 }
 
+/* 友链卡片区：左右边距与上方 .me 本站信息卡对齐，采用稳定可读的暖纸横向名片，悬停不再滑走正文信息。 */
 #friend .content {
   display: grid;
-  gap: 16px;
+  gap: 14px;
   padding: 16px;
 }
 @media screen and (min-width: 768px) {
-  /* 桌面与平板改用自适应列宽，避免 768px–863px 固定四列 196px 卡片横向溢出容器。 */
   #friend .content {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    padding: 16px 32px 24px;
   }
 }
 @media screen and (max-width: 767px) {
@@ -111,117 +112,107 @@
   list-style: none;
   min-width: 0;
 }
-#friend .content li > a {
-  position: relative;
-  display: block;
+#friend .content li > a.friend-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   width: 100%;
+  min-height: 86px;
   margin: 0;
-  overflow: hidden;
-  border-radius: 3px;
-  transition: var(--transition-base);
+  padding: 14px 16px;
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius);
+  background: var(--surface-reading);
   box-shadow: var(--card-shadow-light);
+  color: var(--text-color);
+  text-decoration: none;
+  transition: transform 180ms ease-out, border-color 180ms ease-out, background-color 180ms ease-out, box-shadow 180ms ease-out;
 }
-@media screen and (min-width: 768px) {
-  #friend .content li > a {
-    height: 110px;
-  }
+#friend .content li > a.friend-card:hover,
+#friend .content li > a.friend-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(176, 76, 66, 0.35);
+  background: var(--bg-white-deep);
+  box-shadow: var(--card-shadow-hover);
+  outline: none;
 }
-@media screen and (max-width: 767px) {
-  #friend .content li > a > .cover { position: absolute; inset: 0; height: 100%; }
+#friend .content li > a.friend-card:hover .friend-name,
+#friend .content li > a.friend-card:focus-visible .friend-name {
+  color: var(--link-color);
 }
-@media screen and (min-width: 768px) {
-  #friend .content li > a:hover {
-    box-shadow: var(--card-shadow-light-hover);
-  }
-  #friend .content li > a:hover .cover {
-    transform: scale(1.06);
-  }
-  #friend .content li > a:hover .info {
-    transform: translateY(-100%);
-  }
-  #friend .content li > a:hover .info span {
-    color: var(--link-color);
-  }
+#friend .content li > a.friend-card:hover .friend-arrow,
+#friend .content li > a.friend-card:focus-visible .friend-arrow {
+  color: var(--link-color);
+  transform: translate(2px, -2px);
 }
 
-#friend .content li > a .cover {
-  width: 100%;
-  transition: transform 0.5s ease-out;
+#friend .friend-avatar {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--surface-border);
+  background: var(--bg-white-deep);
+  object-fit: cover;
+  box-shadow: 0 2px 6px rgba(67, 58, 49, 0.08);
 }
 
-#friend .content li > a .info {
+#friend .content li > a.friend-card .info {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 4px;
+}
+
+#friend .friend-head {
+  display: flex;
   align-items: center;
-  position: absolute;
-  top: 0;
-  left: 0;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+#friend .friend-name {
+  min-width: 0;
   overflow: hidden;
-  border-radius: 3px;
-  background-color: var(--bg-white);
-  transition: transform 0.5s cubic-bezier(0.6, 0.2, 0.1, 1) 0s;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  color: var(--heading-color);
+  transition: color 160ms ease-out;
 }
-@media screen and (min-width: 768px) {
-  #friend .content li > a .info {
-    width: 100%;
-    height: 110px;
-  }
+
+#friend .friend-arrow {
+  flex: 0 0 auto;
+  font-size: var(--font-size-small);
+  color: var(--text-muted);
+  transition: color 160ms ease-out, transform 180ms ease-out;
 }
+
+#friend .friend-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
 @media screen and (max-width: 767px) {
-  #friend .content li > a .info {
-    /* 移动端由头像和文字撑开卡片高度，封面继续作为背景层。 */
-    position: relative;
-    width: 100%;
-    min-height: 100px;
+  #friend .content li > a.friend-card {
+    padding: 12px 14px;
+    gap: 12px;
+    min-height: 76px;
   }
-}
-#friend .content li > a .info img {
-  border-radius: 50%;
-  box-shadow: 0 0 10px var(--bg-dark-deep);
-  z-index: var(--zindex-1);
-}
-@media screen and (min-width: 768px) {
-  #friend .content li > a .info img {
-    margin-bottom: -16px;
-    width: 50px;
-    height: 50px;
-  }
-}
-@media screen and (max-width: 767px) {
-  #friend .content li > a .info img {
-    margin-bottom: -20px;
-    width: 40px;
-    height: 40px;
-  }
-}
-#friend .content li > a .info span {
-  width: 100%;
-  text-align: center;
-  box-shadow: 0 0 10px var(--bg-dark-deep);
-  background-color: var(--bg-white-dim);
-}
-#friend .friend-description { display: none; }
-@media screen and (min-width: 768px) {
-  #friend .content li > a .info span {
-    padding: 20px 0 8px;
-    font-size: var(--font-size-large);
-  }
-}
-@media screen and (max-width: 767px) {
-  #friend .content li > a .info span {
-    padding: 24px 8px 4px;
-    font-size: var(--font-size-base);
-    overflow-wrap: anywhere;
+  #friend .friend-avatar {
+    width: 44px;
+    height: 44px;
   }
   #friend .friend-description {
-    display: block;
-    max-width: 100%;
-    padding: 4px 12px 8px;
-    color: var(--text-muted);
-    font-size: var(--font-size-small);
-    line-height: 1.5;
-    text-align: center;
-    overflow-wrap: anywhere;
+    -webkit-line-clamp: 3;
   }
 }
