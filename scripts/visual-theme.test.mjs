@@ -179,10 +179,10 @@ test('侧栏诗句循环逐字输入与退格删除按两行顺序流转，且�
 })
 
 test('侧栏诗句数据文件支持注释、单行与双行拆分、缺失/空内容默认回退，且随机抽句避开连续重复', () => {
-  // 1) 真实维护文件 docs/public/sidebar-poems.txt 保留完整诗句池，支持侧栏打字机轮换展示。
+  // 1) 真实维护文件 docs/public/sidebar-poems.txt 仅保留少量通用示例诗句，既支持轮换演示又不入库个人诗句库。
   const loaded = loadSidebarPoems()
-  assert.ok(loaded.length >= 400, `诗句文件应包含完整经典诗句池，当前 ${loaded.length}`)
-  assert.deepEqual(loaded[0], ['花非花，雾非雾。'])
+  assert.ok(loaded.length >= 2 && loaded.length <= 10, `默认示例诗句文件应保留少量通用示例，当前 ${loaded.length}`)
+  assert.deepEqual(loaded[0], [...DEFAULT_SIDEBAR_POEM])
 
   // 2) 文本解析：跳过注释与空行，清理隐形控制/零宽字符，支持半角/全角竖线拆分，单行切片同样补齐 2 行固定槽位防跳动。
   const parsed = parseSidebarPoemsText('\uFEFF# 注释\n\n  人间有\u200B味是清欢。 \n行到水穷处，｜坐看云起时。\n第一句|第二句|第三句\n')
@@ -280,8 +280,9 @@ test('docs/public/sidebar-poems.txt 全量数据无格式异常且全部字符�
   }
   assert.deepEqual(missing, [], `发现未覆盖缺字：${missing.join(', ')}`)
 
-  // 构建期生僻字收集器应精准识别出诗句池中命中扩展分包的生僻字，且不包含常规字。
-  const extendedChars = collectExtendedPoemChars(loaded)
+  // 构建期生僻字收集器应精准识别出用户增补诗句中命中扩展分包的生僻字，且不包含常规字。
+  assert.equal(collectExtendedPoemChars(loaded), '')
+  const extendedChars = collectExtendedPoemChars([['红酥手，黄縢酒，', '满城春色宫墙柳。']])
   assert.ok(extendedChars.includes('縢'), 'collectExtendedPoemChars 应识别扩展生僻字：縢')
   assert.equal(extendedChars.includes('花'), false)
 })
