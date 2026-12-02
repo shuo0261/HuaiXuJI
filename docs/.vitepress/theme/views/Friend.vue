@@ -29,24 +29,23 @@
         </section>
         <ul v-if="friend.length" class="content">
           <li v-for="item in friend" :key="item.name">
-            <a :href="item.link" :title="item.description" rel="noopener noreferrer" target="_blank">
-              <Cover
-                class="cover"
-                :src="item.cover"
-                :alt="item.name"
+            <!-- 友链卡片采用常显头像+名称+简介的横向纸面样式，悬停仅做轻浮与配色反馈，避免信息滑出变成空白框。 -->
+            <a class="friend-card cursor" :href="item.link" :title="item.description || item.name" rel="noopener noreferrer" target="_blank">
+              <img
+                class="friend-avatar"
+                :src="avatarSrc(item.avatar)"
+                width="52"
+                height="52"
+                loading="lazy"
+                decoding="async"
+                alt=""
+                @error="onAvatarError"
               />
               <div class="info">
-                <img
-                  :src="avatarSrc(item.avatar)"
-                  width="50"
-                  height="50"
-                  loading="lazy"
-                  decoding="async"
-                  alt=""
-                  @error="onAvatarError"
-                />
-                <span>{{ item.name }}</span>
-                <!-- 触屏上没有稳定的悬停提示，简介随单列卡片换行。 -->
+                <div class="friend-head">
+                  <span class="friend-name">{{ item.name }}</span>
+                  <span class="friend-arrow" aria-hidden="true">↗</span>
+                </div>
                 <small v-if="item.description" class="friend-description">{{ item.description }}</small>
               </div>
             </a>
@@ -73,7 +72,6 @@
  */
 import { computed, ref, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { withBase } from 'vitepress'
-import Cover from '../components/Cover.vue'
 import Quote from '../components/Quote.vue'
 import config from '../config'
 import { buildSiteFriendCard, copyTextSafely, formatSiteFriendCopyText } from '../friend-card.js'

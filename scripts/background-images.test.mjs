@@ -367,6 +367,9 @@ test('构建产物已将纸背立绘切换迁入背景主题弹窗、移除角�
   assert.ok(cardMatch, '友链页应包含本站信息名片区块')
   assert.equal(cardMatch[0].includes('<dt>链接</dt>'), false, '友链名片不应单独展示链接行')
   assert.equal(cardMatch[0].includes('<dt>头像</dt>'), false, '友链名片不应单独展示头像行')
+  // 友链列表卡片常显头像、名称与简介，悬停不再将信息层滑出变空白。
+  assert.match(friendHtml, /class="friend-card cursor"/)
+  assert.match(friendHtml, /class="friend-description"/)
 
   const assetsDir = new URL('assets/', distDir)
   const cssFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.css'))
@@ -376,6 +379,11 @@ test('构建产物已将纸背立绘切换迁入背景主题弹窗、移除角�
   assert.equal(builtCss.includes('.bg-art-dock'), false, '角落悬浮纸背胶囊样式应已移除')
   assert.match(builtCss, /\.theme-switch\[data-v-/)
   assert.match(builtCss, /#friend \.site-card\{/)
+  assert.equal(
+    /#friend \.content li>a:hover \.info\{[^}]*translateY\(-100%\)/.test(builtCss),
+    false,
+    '友链卡片悬停不应再将 .info 滑出造成空白框'
+  )
   // 壳层保持全尺寸“短内容贴底、长内容随流下推”：移动/平板用纵向 flex 撑满视口，桌面双栏用 1fr auto 行轨且侧栏跨两行。
   assert.match(builtCss, /#app\{[^}]*display:flex[^}]*flex-direction:column[^}]*min-height:100dvh/)
   assert.match(builtCss, /#app \.site-shell\{[^}]*flex:1 0 auto[^}]*display:flex[^}]*flex-direction:column/)
