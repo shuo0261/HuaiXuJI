@@ -16,6 +16,7 @@ import {
   readCachedViewCounts,
   writeCachedViewCounts,
 } from '../docs/.vitepress/theme/article-views.js'
+import { createViewLoader, resolveViewName } from '../docs/.vitepress/theme/view-transition.js'
 
 const root = path.resolve(fileURLToPath(new URL('..', import.meta.url)))
 const fontDir = path.join(root, 'docs/public/fonts/maple-mono-nf-cn')
@@ -293,4 +294,69 @@ test('侧栏诗句字形预热按需触发：常规句仅预热常用分包不�
   assert.equal(fontLoadCalls.length, 3, '扩展样式表 onload 后应补触一次 fonts.load 以预热扩展 woff2')
   assert.equal(fontLoadCalls[2].text, '红酥手，黄縢酒')
   resetExtendedFontsState()
+})
+
+test('站内视图路由映射与异步分包加载器支持去重缓存、预加载与失败重试', async () => {
+  assert.equal(resolveViewName('/'), 'home')
+  assert.equal(resolveViewName('/index.html'), 'home')
+  assert.equal(resolveViewName('/post/about-huaixuji.html?from=home#top'), 'post')
+  assert.equal(resolveViewName('/search.html?q=vitepress'), 'search')
+  assert.equal(resolveViewName('/archive.html'), 'archive')
+  assert.equal(resolveViewName('/category'), 'category')
+  assert.equal(resolveViewName('/tag/'), 'tag')
+  assert.equal(resolveViewName('/friend.html'), 'friend')
+  assert.equal(resolveViewName('/about.html'), 'about')
+  assert.equal(resolveViewName('/post/missing.html', true), 'notFound')
+
+  const HomeComp = { name: 'Home' }
+  const PostComp = { name: 'Post' }
+  const SearchComp = { name: 'Search' }
+  let postCalls = 0
+  let searchCalls = 0
+  let resolvePost
+
+  const loader = createViewLoader(
+    {
+      post: () => {
+        postCalls += 1
+        return new Promise((resolve) => {
+          resolvePost = () => resolve({ default: PostComp })
+        })
+      },
+      search: () => {
+        searchCalls += 1
+        if (searchCalls === 1) return Promise.reject(new Error('network blip'))
+        return Promise.resolve({ default: SearchComp })
+      },
+    },
+    {
+      syncViews: { home: HomeComp },
+      defineAsync: (fn) => ({ __async: fn }),
+    }
+  )
+
+  // 同步首页直接命中缓存，不触发异步预加载。
+  assert.equal(loader.getCachedView('home'), HomeComp)
+  assert.equal(loader.preloadViewByPath('/'), null)
+
+  // 并发悬停预加载与点击加载共享同一次 import，解析后写入缓存。
+  assert.equal(loader.getCachedView('post'), null)
+  const p1 = loader.preloadViewByPath('/post/demo.html')
+  const p2 = loader.loadView('post')
+  assert.equal(postCalls, 1)
+  resolvePost()
+  const [r1, r2] = await Promise.all([p1, p2])
+  assert.equal(r1, PostComp)
+  assert.equal(r2, PostComp)
+  assert.equal(loader.getCachedView('post'), PostComp)
+  assert.equal(loader.preloadViewByPath('/post/other.html'), null)
+
+  // 预加载失败时安全吞错、不污染缓存，后续点击可正常重试成功。
+  const failedPreload = await loader.preloadViewByPath('/search.html')
+  assert.equal(failedPreload, null)
+  assert.equal(loader.getCachedView('search'), null)
+  const retried = await loader.loadView('search')
+  assert.equal(retried, SearchComp)
+  assert.equal(searchCalls, 2)
+  assert.equal(loader.getCachedView('search'), SearchComp)
 })
