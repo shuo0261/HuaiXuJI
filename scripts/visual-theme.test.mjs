@@ -172,15 +172,17 @@ test('侧栏诗句循环逐字输入与退格删除按两行顺序流转，且�
   const themeFile = fs.readdirSync(chunksDir).find((f) => f.startsWith('theme.') && f.endsWith('.js'))
   const themeJs = fs.readFileSync(new URL(themeFile, chunksDir), 'utf8')
   assert.ok(themeJs.includes('prefers-reduced-motion: reduce'))
-  // 校验默认单条示例诗句已随独立数据文件注入构建产物（框架发布态只保留一条默认诗句）。
-  assert.ok(themeJs.includes('劝君莫惜金缕衣，') && themeJs.includes('劝君惜取少年时。'), '构建首屏应注入独立诗句数据文件默认条目')
+  // 校验诗句池已随独立数据文件注入构建产物，且 dist/sidebar-poems.txt 已原样输出供线上热改。
+  assert.ok(themeJs.includes('劝君莫惜金缕衣，') && themeJs.includes('劝君惜取少年时。'), '构建首屏应注入独立诗句数据文件条目')
+  assert.ok(themeJs.includes('/sidebar-poems.txt'), '客户端首屏分包应支持运行期热拉取 /sidebar-poems.txt')
+  assert.ok(fs.existsSync(new URL('sidebar-poems.txt', distDir)), '生产构建产物应原样输出 dist/sidebar-poems.txt')
 })
 
 test('侧栏诗句数据文件支持注释、单行与双行拆分、缺失/空内容默认回退，且随机抽句避开连续重复', () => {
-  // 1) 真实维护文件 docs/sidebar-poems.txt 保留多条示例诗句，支持侧栏打字机轮换展示，首条保持默认诗句。
+  // 1) 真实维护文件 docs/public/sidebar-poems.txt 保留完整诗句池，支持侧栏打字机轮换展示。
   const loaded = loadSidebarPoems()
-  assert.ok(loaded.length >= 2, `诗句文件应至少包含 2 条诗句以支持轮换，当前 ${loaded.length}`)
-  assert.deepEqual(loaded[0], [...DEFAULT_SIDEBAR_POEM])
+  assert.ok(loaded.length >= 400, `诗句文件应包含完整经典诗句池，当前 ${loaded.length}`)
+  assert.deepEqual(loaded[0], ['花非花，雾非雾。'])
 
   // 2) 文本解析：跳过注释与空行，清理隐形控制/零宽字符，支持半角/全角竖线拆分，单行切片同样补齐 2 行固定槽位防跳动。
   const parsed = parseSidebarPoemsText('\uFEFF# 注释\n\n  人间有\u200B味是清欢。 \n行到水穷处，｜坐看云起时。\n第一句|第二句|第三句\n')
@@ -224,8 +226,8 @@ test('侧栏诗句数据文件支持注释、单行与双行拆分、缺失/空�
   assert.deepEqual(pickRandomPoem([], { random: () => 0 }).lines, [...DEFAULT_SIDEBAR_POEM])
 })
 
-test('docs/sidebar-poems.txt 全量数据无格式异常且全部字符均被本地 Maple Mono NF CN 字库完整覆盖', () => {
-  const poemsPath = new URL('../docs/sidebar-poems.txt', import.meta.url)
+test('docs/public/sidebar-poems.txt 全量数据无格式异常且全部字符均被本地 Maple Mono NF CN 字库完整覆盖', () => {
+  const poemsPath = new URL('../docs/public/sidebar-poems.txt', import.meta.url)
   const raw = fs.readFileSync(poemsPath, 'utf8')
   const seen = new Set()
 
