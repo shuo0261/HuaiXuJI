@@ -13,6 +13,9 @@
       'router-link-active': isActive,
       'router-link-exact-active': isExactActive,
     }"
+    @pointerenter="preload"
+    @focus="preload"
+    @pointerdown="preload"
     @click="navigate"
   >
     <slot />
@@ -28,6 +31,7 @@
  */
 import { computed } from 'vue'
 import { useRoute, useRouter, withBase } from 'vitepress'
+import { preloadViewByPath } from '../view-loader.js'
 
 const props = defineProps({
   to: {
@@ -76,6 +80,12 @@ const isActive = computed(
     (targetPath.value !== '/' && currentPath.value.startsWith(targetPath.value + '/'))
 )
 
+// 意图预加载：鼠标悬停、键盘聚焦或按下链接时提前拉取目标视图分包，与 VitePress 路由跳转并行，减少首次点击等待。
+const preload = () => {
+  if (isExternal.value) return
+  preloadViewByPath(targetPath.value)
+}
+
 const navigate = (event) => {
   if (
     event.defaultPrevented ||
@@ -88,6 +98,7 @@ const navigate = (event) => {
     return // 交给浏览器默认行为（新标签页打开）
   }
   event.preventDefault()
+  preload()
   router.go(href.value)
 }
 </script>

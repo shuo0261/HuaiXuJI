@@ -12,9 +12,9 @@
   <div class="site-shell">
     <!-- 品牌导航在所有路由保持同一实例；文章页和 404 也保留返回入口。 -->
     <Header />
-  <main class="main" :class="{ 'has-navigated': hasNavigated }">
-    <!-- 站内换页立即替换内容，只对新视图做入场过渡；首屏渲染直接展示。 -->
-    <component :is="currentView" :key="route.path" />
+  <main class="main" :class="{ 'has-navigated': hasNavigated }" :aria-busy="isSwitchingView ? 'true' : undefined">
+    <!-- 站内换页在目标异步视图分包就绪前保留上一页画面，避免首次点击或进入文章时主内容区出现短暂空白；首屏 SSR 直接渲染目标视图。 -->
+    <component :is="displayedView" :key="displayedKey" />
   </main>
   <Footer />
   </div>
@@ -32,7 +32,7 @@
  * vue-router 路由表（/ /post/:number /archive /category /tag /friend /about）
  * 改为基于 VitePress route.path 的视图分发；Home 同步加载，其余视图与 Panel 按需拆包减轻首屏 JS。
  */
-import { ref, computed, watch, provide, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { ref, shallowRef, computed, watch, provide, nextTick, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import backgroundImages, { portraitImages, portraitMeta, backgroundMeta } from 'virtual:background-images'
 // 扩展汉字与 Nerd Font 样式放在 docs/public/fonts/ 下静态分发，而非 Vite `?url` 导入：
@@ -49,20 +49,12 @@ import Header from './components/Header.vue'
 import Footer from './components/Footer.vue'
 import ScrollTop from './components/ScrollTop.vue'
 import VueProgress from './components/VueProgress.vue'
-import Home from './views/Home.vue'
-import { store, updateMobileState, progressStart, progressFinish } from './store'
+import { resolveViewName, getAsyncView, getCachedView, loadView } from './view-loader.js'
+import { store, updateMobileState, progressStart, progressSet, progressFinish } from './store'
 
-// 非首屏视图与弹层统一按需拆包：SSR 阶段由 VitePress 自动解析完整 HTML，浏览器首屏仅下载当前视图所需脚本。
+// 仅弹层组件留在 Layout 本地按需拆包；页面视图统一由 view-loader.js 管理，兼顾 SSR 拆包与站内换页预加载/防白屏。
 const Panel = defineAsyncComponent(() => import('./components/Panel.vue'))
 const MobilePortraitGallery = defineAsyncComponent(() => import('./components/MobilePortraitGallery.vue'))
-const Post = defineAsyncComponent(() => import('./views/Post.vue'))
-const Archive = defineAsyncComponent(() => import('./views/Archive.vue'))
-const Category = defineAsyncComponent(() => import('./views/Category.vue'))
-const Tag = defineAsyncComponent(() => import('./views/Tag.vue'))
-const Friend = defineAsyncComponent(() => import('./views/Friend.vue'))
-const About = defineAsyncComponent(() => import('./views/About.vue'))
-const Search = defineAsyncComponent(() => import('./views/Search.vue'))
-const NotFound = defineAsyncComponent(() => import('./views/NotFound.vue'))
 
 const route = useRoute()
 const { page } = useData()
@@ -92,41 +84,66 @@ let lastResizeTimer = ''
 let lastResizeAt = new Date()
 let cancelExtendedFonts = null
 
-// 视图分发（对应原 router.js 路由表）
-const currentView = computed(() => {
-  // VitePress 在 SSR 404 和站内找不到页面时都提供此标记；先分流，避免未知路径误显示首页或文章加载框。
-  if (page.value.isNotFound) return NotFound
-  try {
-    const path = String(route.path || '').replace(/\.html$/, '')
-    if (/^\/post\//.test(path)) return Post
-    if (path === '/archive') return Archive
-    if (path === '/category') return Category
-    if (path === '/tag') return Tag
-    if (path === '/friend') return Friend
-    if (path === '/about') return About
-    if (path === '/search') return Search
-    return Home
-  } catch (e) {
-    return Home
-  }
-})
-// 供全局背景氛围层识别文章详情页：宽屏阅读时主动降低存在感并避让右侧 ArticleToc 目录。
-const isPostView = computed(() => currentView.value === Post)
+// 视图分发（对应原 router.js 路由表）：
+// 首屏与 SSR 直接取对应同步/异步包装组件；站内切页由下方 watch 协调，避免未下载完成时主内容区塌陷为空白。
+const initialViewName = resolveViewName(route.path, page.value.isNotFound)
+const displayedViewName = ref(initialViewName)
+const displayedView = shallowRef(getCachedView(initialViewName) || getAsyncView(initialViewName))
+const displayedKey = ref(route.path)
+const isSwitchingView = ref(false)
+let navigationToken = 0
 
-// 路由监听：站内切入文章页时随新视图即时复位到顶部（无 hash 才复位），
-// 不再使用 500ms 延迟定时器，避免用户进页后刚开始向下阅读又被强行拉回顶部。
+// 供全局背景氛围层识别文章详情页：与当前实际展示的视图保持同步，宽屏阅读时主动降低存在感并避让右侧 ArticleToc 目录。
+const isPostView = computed(() => displayedViewName.value === 'post')
+
+// 路由监听：
+// 1) 目标视图已缓存（如首页或已预加载/访问过的页面）时同步切换；
+// 2) 首次进入未下载的异步视图（如文章详情、搜索页）时，保留上一页内容并点亮顶部细进度条，待分包就绪后原子切换；
+// 3) 切入文章页随新视图即时复位到顶部（无 hash 才复位），避免用户开始阅读后被延迟定时器拉回顶部。
 watch(
-  () => route.path,
-  (val, previousPath) => {
-    // 已有上一条路由才启用入场过渡，让首次打开时的文字与字体直接绘制。
-    if (previousPath !== undefined) hasNavigated.value = true
+  () => [route.path, Boolean(page.value.isNotFound)],
+  async ([val, isNotFound], previous) => {
+    if (!previous) return
+    const [previousPath] = previous
+    hasNavigated.value = true
     portraitGalleryOpen.value = false
-    const path = String(val || '').replace(/\.html$/, '')
-    if (previousPath !== undefined && val !== previousPath && /^\/post\//.test(path)) {
-      nextTick(scrollTopInstant)
+
+    const token = ++navigationToken
+    const nextViewName = resolveViewName(val, isNotFound)
+    const shouldScrollTop = val !== previousPath && nextViewName === 'post'
+    const cached = getCachedView(nextViewName)
+
+    if (cached) {
+      displayedViewName.value = nextViewName
+      displayedView.value = cached
+      displayedKey.value = val
+      isSwitchingView.value = false
+      if (shouldScrollTop) nextTick(scrollTopInstant)
+      return
     }
-  },
-  { immediate: true }
+
+    isSwitchingView.value = true
+    progressStart()
+    progressSet(35)
+    try {
+      const resolved = await loadView(nextViewName)
+      if (token !== navigationToken) return
+      displayedViewName.value = nextViewName
+      displayedView.value = resolved || getAsyncView(nextViewName)
+      displayedKey.value = val
+    } catch {
+      if (token !== navigationToken) return
+      displayedViewName.value = nextViewName
+      displayedView.value = getAsyncView(nextViewName)
+      displayedKey.value = val
+    } finally {
+      if (token === navigationToken) {
+        isSwitchingView.value = false
+        progressFinish()
+        if (shouldScrollTop) nextTick(scrollTopInstant)
+      }
+    }
+  }
 )
 
 // 对应原 created：注册顶部进度条 + 初始化
@@ -192,6 +209,10 @@ onMounted(() => {
   applyBackgroundSelection()
   updateMobileState()
   progressFinish()
+  // 若访客直接打开非首页（如直达文章页或搜索页），补登记当前视图缓存，确保后续站内跳转命中同步快路径。
+  if (initialViewName !== 'home') {
+    loadView(initialViewName).catch(() => null)
+  }
   // 首屏完成挂载后再在浏览器空闲期非阻塞注入扩展汉字与 Nerd Font 字体声明，确保 SSR/水合一致且不重复加载。
   cancelExtendedFonts = scheduleExtendedFontsLoad(withBase(EXTENDED_FONTS_HREF))
   window.addEventListener('resize', handleResize)
