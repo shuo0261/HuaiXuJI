@@ -40,13 +40,117 @@
 @media (prefers-reduced-motion: no-preference) {
   #category .category-selection { animation: view-arrive 160ms ease-out; }
 }
-@media (min-width: 1024px) {
-  #category .category-browser { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; padding-inline: 28px; }
-  #category .category-options { max-height: min(55vh, 28rem); }
-  #category .category-results { border-top: 0; border-left: 1px solid var(--surface-border); padding: 0 0 0 24px; }
+@media (min-width: 768px) {
+  /* 桌面与平板端改为上下自然流布局，避免页内再裂出一道竖栏与全站侧栏叠压；
+     分类入口采用与全站手账风格一致的圆润纸面胶囊，文章结果去除硬横线改用留白与暖灰悬停底色。 */
+  #category .page {
+    padding: 16px 0 24px;
+  }
+  #category .category-browser {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-inline: 32px;
+  }
+  #category .category-browser h2 {
+    margin: 0 0 12px;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-normal);
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+  #category .category-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    max-height: none;
+    overflow: visible;
+  }
+  #category .category-options li {
+    border-bottom: 0;
+  }
+  #category .filter-option {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-height: 38px;
+    padding: 7px 16px;
+    border: 1px solid var(--surface-border);
+    border-radius: 999px;
+    background: var(--surface-reading);
+    transition: border-color 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out, transform 160ms ease-out;
+  }
+  #category .filter-option[aria-pressed='true'] {
+    border-color: rgba(176, 76, 66, 0.45);
+    background: var(--accent-soft);
+    color: var(--link-color);
+  }
+  #category .filter-option[aria-pressed='true'] .category-label small {
+    color: var(--link-color);
+    opacity: 0.88;
+  }
+  #category .category-label {
+    gap: 8px;
+  }
+  #category .category-summary {
+    display: none;
+  }
+  #category .category-results {
+    border-top: 1px dashed var(--surface-border);
+    border-left: 0;
+    padding: 20px 0 0;
+  }
+  #category .clean {
+    margin-bottom: 6px;
+  }
+  #category .clean-btn {
+    min-height: 30px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: var(--font-size-small);
+  }
+  /* 文章结果列表呼应首页去横线极简文字流：以圆角暖灰悬停反馈替代生硬底边线。 */
+  #category .archive ul {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 0 0;
+  }
+  #category .archive .content > li {
+    border-bottom: 0;
+    border-radius: var(--card-radius);
+  }
+  #category .archive ul li > a {
+    padding: 14px 16px;
+  }
+  #category .archive ul li h3 {
+    color: var(--heading-color);
+    transition: color 160ms ease-out;
+  }
+  #category .archive ul li .post-meta {
+    color: var(--text-muted);
+    font-size: var(--font-size-small);
+  }
+  #category .archive ul li:focus-within {
+    background: var(--post-hover-bg);
+  }
 }
-@media (min-width: 768px) and (max-width: 1023px) {
-  #category .category-options { max-height: 8rem; }
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  #category .filter-option:hover {
+    transform: translateY(-1px);
+    border-color: rgba(176, 76, 66, 0.35);
+    background: var(--post-hover-bg);
+  }
+  #category .filter-option[aria-pressed='true']:hover {
+    border-color: rgba(176, 76, 66, 0.5);
+    background: var(--accent-soft);
+  }
+  #category .archive ul li:hover {
+    background: var(--post-hover-bg);
+  }
+  #category .archive ul li:hover h3 {
+    color: var(--link-color);
+  }
 }
 @media (max-width: 767px) {
   /* 手机端改为自然多行胶囊排列，一屏看清全部分类，避免单行横滑造成右侧半截字裁切与手势冲突。 */
