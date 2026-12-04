@@ -28,7 +28,7 @@ export default {
   },
   // Footer 在页脚展示阶段读取改版仓库；留空时不生成链接，地址来自已确认的 origin，不替代原作者仓库。
   rebuiltRepository: 'https://github.com/example-owner/HuaiXuJI',
-  // Header 桌面侧栏手账细节配置：提供默认诗句兜底与底部联系邮箱（默认留空隐藏，填写公开邮箱后同时开放侧栏信封与友链邮件申请入口）。
+  // Header 桌面侧栏手账细节配置：提供默认诗句兜底与底部联系邮箱；留空时不渲染信封入口。
   sidebarOpts: {
     poem: ['劝君莫惜金缕衣，', '劝君惜取少年时。'],
     email: '',
