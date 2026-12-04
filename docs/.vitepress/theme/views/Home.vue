@@ -19,6 +19,8 @@
             <span v-else-if="maxPage <= 1" class="mobile-list-page">纸墨常新</span>
           </div>
         </div>
+        <!-- 首页轻量站点定位语：明确个人博客调性，无重边框不抢正文；未配置时不渲染。 -->
+        <p v-if="homeTagline" class="home-tagline">{{ homeTagline }}</p>
         <div
           class="content"
           ref="postList"
@@ -99,12 +101,14 @@ import Loading from '../components/Loading.vue'
 import Pagination from '../components/Pagination.vue'
 import RouterLink from '../components/RouterLink.vue'
 import UiIcon from '../components/UiIcon.vue'
+import config from '../config'
 import { store, setTotalCount } from '../store'
 import { formatReadingTime } from '../post-reading.js'
 import { queryPosts, queryArchivesCount } from '../posts'
 import './Home.css'
 
 const loading = ref(false)
+const homeTagline = computed(() => String(config.homeOpts?.tagline || '').trim())
 const page = ref(0)
 const pageSize = 10
 const posts = ref([])

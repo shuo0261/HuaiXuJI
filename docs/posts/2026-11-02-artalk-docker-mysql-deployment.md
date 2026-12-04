@@ -14,8 +14,6 @@ coverTitle: "Docker + Artalk + MySQL 评论系统部署"
 hot: 0
 ---
 
-# 槐序霁部署实战：Docker + Artalk + MySQL
-
 ## 一、前言
 
 在上一篇文章中，我已经使用 Xubuntu 24.04 和 Nginx 成功部署了个人博客「槐序霁」。

@@ -2,6 +2,7 @@
 #friend .friend-application { margin-top: 32px; line-height: 1.9; }
 #friend .friend-application > h2 { font-size: 22px; color: var(--heading-color); font-weight: 400; }
 #friend .friend-application > p { margin: 12px 0; overflow-wrap: anywhere; }
+#friend .friend-application-mail a { color: var(--link-color); text-decoration: underline; }
 /* .page 底色、阴影与圆角由 custom.css 聚合页公共规则统一提供，此处仅保留顶距。 */
 #friend .page {
   padding-top: 16px;

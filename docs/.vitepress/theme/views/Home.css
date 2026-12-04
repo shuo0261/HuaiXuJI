@@ -1,3 +1,22 @@
+/* 首页轻量站点定位语：与左侧品牌与正文流保持同一暖纸节奏，避免首屏被误读为纯文档站。 */
+#home .home-tagline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  padding: 2px 22px 10px;
+  color: var(--text-body-soft);
+  font-size: var(--font-size-small);
+  letter-spacing: 0.4px;
+}
+#home .home-tagline::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--link-color);
+  opacity: 0.78;
+}
 /* 首页仅显示极简无框文字摘要流；去底边横线改靠自然留白分段，封面能力保留给文章页。 */
 #home .content { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 8px; background: transparent; }
 /* 提高首页局部规则优先级以覆盖公共卡片表面，保持无框透明底与完整宣纸一体感。 */
@@ -35,11 +54,12 @@
 #home .post-title a::after { content: ''; position: absolute; inset: 0; }
 #home .post-title a:focus-visible { outline: none; }
 #home .post-title a:focus-visible::after { outline: 2px solid var(--link-color); outline-offset: -2px; border-radius: 4px; }
-#home .post-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-height: 5.7em; overflow: hidden; overflow-wrap: anywhere; font-size: var(--font-size-base); line-height: 1.88; color: var(--text-body-soft); }
+#home .post-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-height: 5.7em; overflow: hidden; overflow-wrap: anywhere; font-size: var(--font-size-base); line-height: 1.88; color: var(--text-color); }
 #home .post-body .markdown { font-size: inherit; line-height: inherit; }
 #home .post-body p { margin: 0; }
 #home .post-body a { position: relative; z-index: 1; }
-#home .post-meta { position: relative; z-index: 1; pointer-events: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: var(--font-size-small); color: var(--text-muted); opacity: 0.92; }
+/* 略微加深日期、分类与标签字色，确保压在背景立绘水印之上依然清晰易读。 */
+#home .post-meta { position: relative; z-index: 1; pointer-events: none; display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: var(--font-size-small); color: var(--text-body-soft); opacity: 0.96; }
 #home .post-meta > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 #home .post-meta time { white-space: nowrap; }
 #home .post-meta a { pointer-events: auto; color: inherit; transition: color 140ms ease-out; }
@@ -89,6 +109,7 @@
     white-space: nowrap;
   }
   #home .mobile-gallery-trigger:active { background: var(--accent-soft); }
+  #home .home-tagline { margin: 4px 0 4px; padding: 0 10px 6px; }
   #home .content { gap: 4px; }
   #home .content .post-summary {
     padding: 20px 10px;

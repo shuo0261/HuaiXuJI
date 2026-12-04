@@ -13,8 +13,6 @@ coverTitle: "Xubuntu + Nginx 部署实战"
 hot: 0
 ---
 
-# 槐序霁部署实战：Xubuntu 24.04 + Nginx
-
 ## 一、前言
 
 最近完成了个人博客「槐序霁」的基础开发，准备在正式上线前，先使用 Linux 虚拟机验证静态部署流程。

@@ -7,7 +7,7 @@
           <div class="site-card-head">
             <div class="site-card-intro">
               <h2>本站信息</h2>
-              <p>欢迎各位大佬交换友链 (づ￣ 3￣)づ</p>
+              <p>{{ friendInviteHint }}</p>
             </div>
             <button
               type="button"
@@ -55,11 +55,19 @@
         <p v-else class="empty-state">暂无友链，欢迎在下方留言交换。</p>
       </div>
     </Transition>
-    <!-- 友链与文章复用同一个公开开关；关闭时连申请说明和评论占位也不创建。 -->
+    <!-- 友链申请入口：开启 Artalk 时提供留言区；未开评论但配置了公开邮箱时降级为邮件申请；两者均未配置时不留死胡同。 -->
     <section v-if="config.artalkConfig.enable" class="friend-application">
       <h2>申请友链</h2>
       <p>请留言提供：网站名称、网址、简介和头像地址。申请由站长人工审核并添加，留言不会自动生成友链。</p>
       <ArtalkComment page-key="/friend.html" :title="'友链 · ' + config.title" heading="友链留言" />
+    </section>
+    <section v-else-if="contactEmailHref" class="friend-application friend-application-mail">
+      <h2>申请友链</h2>
+      <p>
+        申请友链请发送邮件至
+        <a :href="contactEmailHref">{{ contactEmailAddress }}</a>
+        ，并附上：网站名称、网址、简介和头像地址（人工审核后添加）。
+      </p>
     </section>
   </div>
 </template>
@@ -86,6 +94,18 @@ const currentOrigin = ref('')
 const copyStatus = ref('')
 const copyButtonLabel = ref('一键复制本站信息')
 let copyResetTimer = 0
+// 与 Header 共用同一邮箱配置：未开评论时作为友链邮件申请入口，空值则隐藏避免暴露占位地址。
+const contactEmailRaw = computed(() => String(config.sidebarOpts?.email || '').trim())
+const contactEmailAddress = computed(() => contactEmailRaw.value.replace(/^mailto:/i, ''))
+const contactEmailHref = computed(() => {
+  if (!contactEmailRaw.value) return ''
+  return /^mailto:/i.test(contactEmailRaw.value) ? contactEmailRaw.value : `mailto:${contactEmailRaw.value}`
+})
+const friendInviteHint = computed(() => {
+  if (config.artalkConfig.enable) return '欢迎各位大佬交换友链 (づ￣ 3￣)づ'
+  if (contactEmailHref.value) return '欢迎交换友链，可复制本站信息并通过下方邮箱联系申请。'
+  return '暂未开放自助留言申请；配置评论或公开联系邮箱后将在此显示友链申请入口。'
+})
 // 外链头像缺失或加载失败时复用仓库内已有本地图标，避免破图，也不额外引入占位资源。
 const fallbackAvatar = withBase(config.defaultShareImage || '/assets/apple-touch-icon.png')
 
