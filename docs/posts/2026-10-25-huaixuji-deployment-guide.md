@@ -56,7 +56,7 @@ post/huaixuji-deployment-guide.html
 | 分类说明、图片 | `theme/config.js` 的 `categories`，按分类名称配置 `summary`、`cover`；未配置时自动回退 |
 | 文章封面 | Frontmatter 的 `cover`、`coverTitle`；显式本地/HTTPS 地址优先，省略时按 slug 稳定映射到本地默认图 |
 | 稳定分享图 | 文章复用稳定的 `cover`；原 `defaultShareImage` 配置保持不变，封面本地兜底见 `docs/public/images/covers/README.txt` |
-| 当前改版仓库 | `theme/config.js` 的 `rebuiltRepository`；已配置为 `https://github.com/example-owner/HuaiXuJI`，留空不显示页脚仓库链接 |
+| 当前改版仓库 | `theme/config.js` 的 `rebuiltRepository`；可填写自己的仓库地址，留空不显示页脚仓库链接 |
 | 背景池 | `docs/public/img/` 与其中 README；启动/构建自动筛选 JPG、PNG、WebP、AVIF，单张不超过 3 MB |
 | Maple 字体 | `theme/assets/maple-mono-nf-cn.css`、`docs/public/fonts/maple-mono-nf-cn/README.txt`；保留 NF CN v7.9、400/700、Unicode 范围和许可 |
 | Live2D | `theme/components/Footer.vue`、`theme/live2d/`、`docs/public/live2d/README.txt`；渲染器、模型与动作为本地文件，服装贴图仍在原远程地址 |

@@ -2,7 +2,7 @@
 
 基于 [VitePress](https://vitepress.dev/) 与 Vue 3 打造的静态博客框架，灵感源自 [Aurora / 蝉时雨](https://github.com/chanshiyucx/aurora)，并在 `v2.0` 进一步演进为**暖米宣纸手账视觉 + 轻量化静态架构**。数据源完全基于本地 Markdown，无后端数据库与重型运行时依赖，开箱即用，也支持按需扩展评论与背景立绘。
 
-仓库地址：[example-owner/HuaiXuJI](https://github.com/example-owner/HuaiXuJI) ｜ 致敬原主题：[chanshiyucx/aurora](https://github.com/chanshiyucx/aurora)
+致敬原主题：[chanshiyucx/aurora](https://github.com/chanshiyucx/aurora)
 
 ![VitePress](https://img.shields.io/badge/VitePress-1.6-646cff) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![CSS Budget](https://img.shields.io/badge/Main%20CSS-%3C180KB-b47b56) ![License](https://img.shields.io/badge/License-MIT-green)
 
@@ -10,19 +10,21 @@
 
 ---
 
+下文的 `REPO_URL` 需设为你自己的仓库克隆地址。
+
 ## 版本与获取方式
 
 | 版本 | 对应分支 | 状态 | 定位与特点 | 获取方式 |
 | --- | --- | --- | --- | --- |
-| **v2.0** | `v2` | **当前主流（默认推荐）** | 后续重点维护分支；包含暖米宣纸手账视觉、长文阅读增强、分档背景立绘与小屏“纯赏立绘”模式、独立诗句文件与生僻字按需预热、移动端手账细节、180 KB 主样式预算与全量自动化验证 | `git clone -b v2 https://github.com/example-owner/HuaiXuJI.git` 或在 Releases / Tag（`v2.0.x`）下载源码包 |
-| **v1.0** | `main` | 已停更（归档保留） | 早期经典 Aurora 复刻历史版本，不再持续维护，保留分支供公开查阅与下载 | `git clone -b main https://github.com/example-owner/HuaiXuJI.git` 或在 Releases / Tag（`v1.0.x`）下载源码包 |
+| **v2.0** | `v2` | **当前主流（默认推荐）** | 后续重点维护分支；包含暖米宣纸手账视觉、长文阅读增强、分档背景立绘与小屏“纯赏立绘”模式、独立诗句文件与生僻字按需预热、移动端手账细节、180 KB 主样式预算与全量自动化验证 | `git clone -b v2 "$REPO_URL"` 或在 Releases / Tag（`v2.0.x`）下载源码包 |
+| **v1.0** | `main` | 已停更（归档保留） | 早期经典 Aurora 复刻历史版本，不再持续维护，保留分支供公开查阅与下载 | `git clone -b main "$REPO_URL"` 或在 Releases / Tag（`v1.0.x`）下载源码包 |
 
 - **网页直下**：默认推荐直接获取 `v2` 分支（点击 **Code → Download ZIP** 或在 **Releases / Tags** 下载 `v2.0.x` 压缩包）；如需回顾或下载历史 `v1.0` 版本，可切换至 `main` 分支或在 Releases / Tags 下载 `v1.0.x`。
 - **命令行切换版本**：
 
 ```bash
 # 默认推荐：直接获取当前主流 v2.0 分支
-git clone -b v2 https://github.com/example-owner/HuaiXuJI.git
+git clone -b v2 "$REPO_URL"
 cd HuaiXuJI
 
 # 如需查看或下载已停更归档的 v1.0 历史版本

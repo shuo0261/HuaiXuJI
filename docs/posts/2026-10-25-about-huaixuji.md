@@ -76,7 +76,7 @@ blog/
 
 ## 本地开发的四个命令
 
-当前改版仓库是 [example-owner/HuaiXuJI](https://github.com/example-owner/HuaiXuJI)，原版仍是 [Aurora / 蝉时雨](https://github.com/chanshiyucx/aurora)。进入本地项目目录后使用 `package-lock.json` 锁定的依赖版本。
+本项目参考了 [Aurora / 蝉时雨](https://github.com/chanshiyucx/aurora)。进入本地项目目录后使用 `package-lock.json` 锁定的依赖版本。
 
 ```powershell
 cd <你的项目目录>/blog

@@ -2,7 +2,7 @@
 
 A lightweight static blog framework built with [VitePress](https://vitepress.dev/) and Vue 3, inspired by [Aurora](https://github.com/chanshiyucx/aurora) and evolved in `v2.0` into a **warm-paper hand-journal visual style** with build-time Markdown parsing, mobile reading polish, and strict asset budgets. No backend database or heavy runtime dependencies required.
 
-Repository: [example-owner/HuaiXuJI](https://github.com/example-owner/HuaiXuJI) ｜ Original inspiration: [chanshiyucx/aurora](https://github.com/chanshiyucx/aurora)
+Original inspiration: [chanshiyucx/aurora](https://github.com/chanshiyucx/aurora)
 
 ![VitePress](https://img.shields.io/badge/VitePress-1.6-646cff) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![CSS Budget](https://img.shields.io/badge/Main%20CSS-%3C180KB-b47b56) ![License](https://img.shields.io/badge/License-MIT-green)
 
@@ -10,19 +10,21 @@ Repository: [example-owner/HuaiXuJI](https://github.com/example-owner/HuaiXuJI) 
 
 ---
 
+Set `REPO_URL` to your repository clone URL before running the commands below.
+
 ## Versions & Downloads
 
 | Version | Branch | Status | Highlights | How to Get It |
 | --- | --- | --- | --- | --- |
-| **v2.0** | `v2` | **Mainstream (Recommended)** | Actively maintained primary branch; warm-paper hand-journal styling, long-article reading enhancements, tiered background portraits & mobile-only "Pure Portrait" immersive mode, standalone `sidebar-poems.txt` with rare-glyph preheating, mobile eyebrow/reading-time/topbar-search polish, `< 180 KB` main CSS budget, and 59 automated tests | `git clone -b v2 https://github.com/example-owner/HuaiXuJI.git` or download a `v2.0.x` Release / Tag archive |
-| **v1.0** | `main` | Discontinued (Archived) | Historical Aurora-style baseline; no longer actively maintained, kept publicly available for reference and download | `git clone -b main https://github.com/example-owner/HuaiXuJI.git` or download a `v1.0.x` Release / Tag archive |
+| **v2.0** | `v2` | **Mainstream (Recommended)** | Actively maintained primary branch; warm-paper hand-journal styling, long-article reading enhancements, tiered background portraits & mobile-only "Pure Portrait" immersive mode, standalone `sidebar-poems.txt` with rare-glyph preheating, mobile eyebrow/reading-time/topbar-search polish, `< 180 KB` main CSS budget, and 59 automated tests | `git clone -b v2 "$REPO_URL"` or download a `v2.0.x` Release / Tag archive |
+| **v1.0** | `main` | Discontinued (Archived) | Historical Aurora-style baseline; no longer actively maintained, kept publicly available for reference and download | `git clone -b main "$REPO_URL"` or download a `v1.0.x` Release / Tag archive |
 
 - **Direct ZIP download**: Download the mainstream `v2` branch by default (**Code → Download ZIP** or `v2.0.x` archives in **Releases / Tags**). To browse or download the archived `v1.0` release, switch to the `main` branch or pick `v1.0.x` under **Releases / Tags**.
 - **Switch versions via Git**:
 
 ```bash
 # Recommended: clone the mainstream v2.0 branch directly
-git clone -b v2 https://github.com/example-owner/HuaiXuJI.git
+git clone -b v2 "$REPO_URL"
 cd HuaiXuJI
 
 # Optional: inspect or download the archived historical v1.0 branch

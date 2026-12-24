@@ -36,7 +36,7 @@ hot: 0
 
 ## 二、部署环境
 
-本次使用的环境如下：
+以下配置仅作示例，部署时请替换地址、端口、站点名称和数据库参数。
 
 | 项目 | 配置 |
 | --- | --- |
@@ -52,9 +52,7 @@ hot: 0
 | Artalk 配置目录 | /opt/artalk |
 | Artalk 数据库 | demo_comments |
 
-本次使用的是局域网测试环境。
-
-其中 `192.0.2.10` 为虚拟机地址，其他读者部署时需要替换成自己的服务器地址。
+192.0.2.10 是文档示例地址。密码和密钥占位文字必须替换。
 
 ## 三、Artalk 是什么？
 
@@ -98,7 +96,7 @@ CREATE USER 'demo_user'@'%'
 IDENTIFIED BY '请替换为独立强密码';
 ```
 
-本次实际部署中，数据库和用户已经提前创建。
+已创建测试数据库和账号时可跳过对应步骤。
 
 ### 4.3 授予数据库权限
 
@@ -210,7 +208,7 @@ locale: zh-CN
 timezone: Asia/Shanghai
 
 # 博客站点
-site_default: "槐序霁"
+site_default: "Demo Blog"
 site_url: "http://192.0.2.10"
 
 # 数据库连接
@@ -425,7 +423,7 @@ sudo docker compose logs --tail=100 artalk
 artalkConfig: {
   enable: true,
   server: 'http://192.0.2.10:23366',
-  site: '槐序霁'
+  site: 'Demo Blog'
 }
 ```
 
@@ -482,7 +480,7 @@ npm run docs:dev
 artalkConfig: {
   enable: false,
   server: '',
-  site: '槐序霁'
+  site: 'Demo Blog'
 }
 ```
 
