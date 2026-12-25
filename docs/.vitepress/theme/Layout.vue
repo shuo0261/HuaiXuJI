@@ -3,7 +3,7 @@
   <!-- #bg 在大屏、中屏与小屏下按屏幕档位呈现淡雅氛围水印；立绘池非空时启用 is-portrait，文章页打上 is-post-view 主动收敛避让。 -->
   <div
     id="bg"
-    :class="{ 'has-art': hasBackgroundArt, 'is-portrait': isPortraitArt, 'is-post-view': isPostView }"
+    :class="{ 'has-art': hasBackgroundArt, 'is-art-ready': backgroundReady, 'is-portrait': isPortraitArt, 'is-post-view': isPostView }"
     :data-screen-tier="screenTier"
     :style="backgroundStyle"
     aria-hidden="true"
@@ -72,6 +72,7 @@ provide('hasInternalHistory', hasNavigated)
 
 const backgroundStyle = ref({})
 const hasBackgroundArt = ref(false)
+const backgroundReady = ref(false)
 const isPortraitArt = ref(false)
 const screenTier = ref('')
 const currentBackgroundPath = ref('')
@@ -83,6 +84,32 @@ const portraitGalleryOpen = ref(false)
 let lastResizeTimer = ''
 let lastResizeAt = new Date()
 let cancelExtendedFonts = null
+let backgroundLoadToken = 0
+let preselectedBackground = null
+let preloadedBgImage = null
+
+/** 使用 Image 对象提前发起背景立绘下载（优先级高于 CSS background-image），不改动初始 DOM 以保证 SSR 水合一致。 */
+function startBackgroundImagePreload(url) {
+  if (typeof Image === 'undefined' || !url) return null
+  const img = new Image()
+  img.decoding = 'async'
+  img.src = url
+  return img
+}
+
+// 浏览器端在 setup 阶段即先完成选图并启动图片下载，不等 onMounted 水合结束才发起 HTTP 请求。
+if (typeof window !== 'undefined') {
+  preselectedBackground = selectBackgroundForViewport({
+    portraitImages,
+    backgroundImages,
+    portraitMeta,
+    backgroundMeta,
+    viewportWidth: window.innerWidth,
+  })
+  if (preselectedBackground?.selected) {
+    preloadedBgImage = startBackgroundImagePreload(withBase(preselectedBackground.selected))
+  }
+}
 
 // 视图分发（对应原 router.js 路由表）：
 // 首屏与 SSR 直接取对应同步/异步包装组件；站内切页由下方 watch 协调，避免未下载完成时主内容区塌陷为空白。
@@ -149,9 +176,36 @@ watch(
 // 对应原 created：注册顶部进度条 + 初始化
 progressStart()
 
+/** 等待当前背景图加载并解码完成后再触发淡入；使用递增 token 防止快速点击“换一张”时旧图回调覆盖新图。 */
+function revealBackgroundWhenReady(url, existingImg = null) {
+  const token = ++backgroundLoadToken
+  const img = existingImg || startBackgroundImagePreload(url)
+  if (!img) {
+    backgroundReady.value = true
+    return
+  }
+  const finish = () => {
+    if (token === backgroundLoadToken) backgroundReady.value = true
+  }
+  const decodeAndFinish = () => {
+    if (typeof img.decode === 'function') {
+      img.decode().then(finish, finish)
+    } else {
+      finish()
+    }
+  }
+  if (img.complete && img.naturalWidth > 0) {
+    decodeAndFinish()
+    return
+  }
+  backgroundReady.value = false
+  img.addEventListener('load', decodeAndFinish, { once: true })
+  img.addEventListener('error', finish, { once: true })
+}
+
 /** 应用分档选图结果（供首次挂载与手动“换一张”共用，始终遵循当前视口三档筛选与回退规则）。 */
-function applyBackgroundSelection(exclude = '') {
-  const picked = selectBackgroundForViewport({
+function applyBackgroundSelection(exclude = '', preselected = null, preloadedImg = null) {
+  const picked = preselected || selectBackgroundForViewport({
     portraitImages,
     backgroundImages,
     portraitMeta,
@@ -162,15 +216,17 @@ function applyBackgroundSelection(exclude = '') {
   screenTier.value = picked.tier
   canSwitchBackground.value = Boolean(picked.canSwitch)
   if (picked.selected) {
+    const resolvedUrl = withBase(picked.selected)
     // 选中立绘时注入按宽高比归一化后的桌面与手机端尺寸变量；普通场景图由 CSS 响应式规则控制。
     const portraitVars = picked.isPortrait ? computePortraitStyleVars(picked.meta) : {}
     backgroundStyle.value = {
-      '--bg-art-image': `url("${withBase(picked.selected)}")`,
+      '--bg-art-image': `url("${resolvedUrl}")`,
       ...portraitVars,
     }
     currentBackgroundPath.value = picked.selected
     isPortraitArt.value = picked.isPortrait
     hasBackgroundArt.value = true
+    revealBackgroundWhenReady(resolvedUrl, preloadedImg)
   }
 }
 
@@ -205,8 +261,10 @@ provide('backgroundArtControl', {
 })
 
 onMounted(() => {
-  // 全局 Layout 只在本次完整打开时按当前视口档位（small/medium/large）自动选图一次；站内切页保持同一背景不闪烁。
-  applyBackgroundSelection()
+  // 全局 Layout 只在本次完整打开时按当前视口档位（small/medium/large）自动选图一次；复用 setup 阶段已提前开跑的预热图片。
+  applyBackgroundSelection('', preselectedBackground, preloadedBgImage)
+  preselectedBackground = null
+  preloadedBgImage = null
   updateMobileState()
   progressFinish()
   // 若访客直接打开非首页（如直达文章页或搜索页），补登记当前视图缓存，确保后续站内跳转命中同步快路径。

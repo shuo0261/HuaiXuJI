@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
 import { backgroundImagesPlugin } from './background-images.js'
 import { postsPlugin } from './posts-plugin.js'
@@ -12,6 +14,34 @@ validateArtalk(theme.artalkConfig)
 
 const siteUrl = getSiteUrl()
 if (!siteUrl) console.warn('[SEO] 正式域名未配置：暂不生成 canonical、og:url、sitemap 及 robots 的 Sitemap 地址。')
+
+/**
+ * 从首屏字体样式表中提取常规字重（400）的拉丁与高频核心汉字分包精确 URL（含 ?v= 哈希），
+ * 在 HTML <head> 中注入 <link rel="preload" as="font">，消除“先下主 CSS 再发现字体”的瀑布延迟；
+ * 与 CSS 中 @font-face 的 src 保持字节级一致，避免浏览器重复下载。
+ */
+function readCoreFontPreloadLinks() {
+  try {
+    const cssPath = fileURLToPath(new URL('./theme/assets/maple-mono-nf-cn.css', import.meta.url))
+    const css = fs.readFileSync(cssPath, 'utf8')
+    const targets = [
+      /\/fonts\/maple-mono-nf-cn\/MapleMono-NF-CN-Regular-latin-symbols\.woff2(?:\?v=[0-9a-f]+)?/,
+      /\/fonts\/maple-mono-nf-cn\/MapleMono-NF-CN-Regular-cjk-common-core\.woff2(?:\?v=[0-9a-f]+)?/,
+    ]
+    const links = []
+    for (const pattern of targets) {
+      const hit = css.match(pattern)
+      if (hit) {
+        links.push(['link', { rel: 'preload', href: hit[0], as: 'font', type: 'font/woff2', crossorigin: '' }])
+      }
+    }
+    return links
+  } catch {
+    return []
+  }
+}
+
+const coreFontPreloads = readCoreFontPreloadLinks()
 
 /**
  * VitePress 站点配置；原生页面数据输出 title/description，SEO 构建钩子补齐 OG 与正式地址。
@@ -37,6 +67,8 @@ export default defineConfig({
     ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/assets/apple-touch-icon.png' }],
     // 浏览器标签沿用标题区的原创槐花印记，触屏图标及封面兜底仍各自独立。
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/assets/huai-mark.svg' }],
+    // 提前并行拉取常规字重拉丁与高频核心汉字分包，消除等待主 CSS 解析后的首屏字体延迟。
+    ...coreFontPreloads,
     // 提供标准 RSS 自动发现入口；正式域名填写后与 feed.xml 同步使用绝对地址。
     ['link', { rel: 'alternate', type: 'application/rss+xml', title: site.title, href: siteUrl ? `${siteUrl}/feed.xml` : '/feed.xml' }],
   ],

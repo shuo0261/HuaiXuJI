@@ -5,6 +5,9 @@
   "scripts": {
     "docs:dev": "vitepress dev docs",
     "docs:build": "node scripts/prepare-build.mjs && vitepress build docs",
+    "docs:patch": "node scripts/export-patch.mjs",
+    "docs:patch:baseline": "node scripts/export-patch.mjs --baseline",
+    "docs:patch:full": "node scripts/export-patch.mjs --full",
     "docs:preview": "vitepress preview docs",
     "test": "node --test scripts"
   },

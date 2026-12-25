@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-patch
+.deploy-manifest*.json
 *.local
 
 # VitePress 构建缓存、测试产物和本机工具文件；源码、静态资源及依赖锁文件继续入库。
